@@ -3,128 +3,1023 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Mini Oway</title>
+  <title>Taikkyi Mini Oway (Kilo Taxi)</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <style>
-    body {
-      margin: 0;
-      font-family: Arial, sans-serif;
-      background: #f3f5f9;
-      color: #172033;
+    :root {
+      --mint: #10b981;
+      --mint-light: #6ee7b7;
+      --sky: #0ea5e9;
+      --sky-light: #7dd3fc;
+      --grad-main: linear-gradient(135deg, #22c55e 0%, #38bdf8 100%);
+      --grad-soft: linear-gradient(135deg, #a7f3d0 0%, #bae6fd 100%);
+      --grad-btn: linear-gradient(90deg, #10b981 0%, #0ea5e9 100%);
+      --bg: #f0f9ff;
+      --text: #0f172a;
+      --muted: #64748b;
     }
-    header {
-      background: #087f5b;
-      color: white;
-      padding: 22px 16px;
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); min-height: 100vh; }
+    .hidden { display: none !important; }
+
+    /* Top Bar */
+    .top-header {
+      background: var(--grad-main);
+      color: #ffffff;
+      padding: 16px;
+      text-align: center;
+      font-weight: 800;
+      font-size: 19px;
+      letter-spacing: -0.3px;
+      box-shadow: 0 3px 12px rgba(14, 165, 233, 0.25);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    /* Landing Dual Sign-in */
+    .landing-wrap {
+      max-width: 440px;
+      margin: 0 auto;
+      background: #ffffff;
+      min-height: calc(100vh - 56px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      padding-bottom: 52px;
+      box-shadow: 0 0 24px rgba(15, 23, 42, 0.06);
+    }
+    .signin-block {
+      padding: 28px 26px;
       text-align: center;
     }
-    header h1 { margin: 0; }
-    .container {
-      max-width: 500px;
-      margin: 22px auto;
-      padding: 16px;
+    .signin-block h2 {
+      margin: 0 0 20px;
+      font-size: 24px;
+      font-weight: 800;
+      color: #0f172a;
     }
-    .card {
-      background: white;
-      padding: 20px;
-      border-radius: 14px;
-      margin-bottom: 16px;
-      box-shadow: 0 3px 12px #00000010;
-    }
-    input, select, button {
+    .pill-input {
       width: 100%;
-      box-sizing: border-box;
-      padding: 13px;
-      margin-top: 10px;
-      border-radius: 8px;
-      font-size: 16px;
+      padding: 14px 20px;
+      border-radius: 999px;
+      border: 1.5px solid #e2e8f0;
+      background: #cbd5e166;
+      font-size: 14px;
+      text-align: center;
+      margin-bottom: 14px;
+      outline: none;
+      transition: 0.2s;
     }
-    input, select { border: 1px solid #ccd2dc; }
-    button {
-      background: #087f5b;
-      color: white;
+    .pill-input:focus {
+      border-color: var(--sky);
+      background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2);
+    }
+    .btn-login-soft {
+      width: 65%;
+      padding: 11px;
+      border-radius: 12px;
       border: none;
-      font-weight: bold;
+      background: var(--grad-soft);
+      color: #0f172a;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      margin: 4px auto 12px;
+      display: block;
+      box-shadow: 0 3px 8px rgba(16, 185, 129, 0.15);
     }
-    .note { color: #667085; font-size: 14px; }
+    .btn-register-grad {
+      width: 48%;
+      padding: 10px;
+      border-radius: 12px;
+      border: none;
+      background: var(--grad-btn);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      display: block;
+      margin: 0 auto;
+      box-shadow: 0 4px 10px rgba(14, 165, 233, 0.25);
+    }
+    .section-divider {
+      height: 2px;
+      background: linear-gradient(90deg, transparent, #94a3b8, transparent);
+      margin: 0 16px;
+    }
+    .about-fab {
+      position: fixed;
+      right: 16px;
+      bottom: 14px;
+      background: #0f172a;
+      color: #ffffff;
+      border: none;
+      padding: 8px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      z-index: 200;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+    .msg-text { font-size: 12px; color: #ef4444; margin-top: 8px; min-height: 16px; }
+
+    /* Register Views */
+    .reg-wrap {
+      max-width: 440px;
+      margin: 0 auto;
+      background: #ffffff;
+      min-height: 100vh;
+      padding-bottom: 30px;
+    }
+    .reg-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 16px;
+      border-bottom: 1.5px solid #e2e8f0;
+      background: var(--grad-soft);
+    }
+    .back-arrow {
+      background: #ffffff;
+      border: none;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      font-size: 18px;
+      font-weight: bold;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    }
+    .reg-header h2 { margin: 0; font-size: 19px; font-weight: 800; }
+    .avatar-picker {
+      text-align: center;
+      padding: 20px 16px 10px;
+    }
+    .avatar-circle {
+      width: 110px;
+      height: 110px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #cbd5e1, #e0f2fe);
+      margin: 0 auto 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #475569;
+      font-size: 13px;
+      font-weight: 600;
+      overflow: hidden;
+      border: 3px solid #7dd3fc;
+      cursor: pointer;
+    }
+    .avatar-circle img { width: 100%; height: 100%; object-fit: cover; }
+    .add-photo-label { font-size: 18px; font-weight: 800; cursor: pointer; color: #0f172a; }
+    .reg-form { padding: 10px 24px; }
+    .field-label { display: block; font-size: 15px; font-weight: 800; margin: 10px 0 6px 8px; }
+    .pill-field {
+      width: 100%;
+      padding: 12px 18px;
+      border-radius: 999px;
+      border: 1.5px solid #cbd5e1;
+      background: #cbd5e155;
+      font-size: 14px;
+      text-align: center;
+      outline: none;
+    }
+    .pill-field:focus { border-color: var(--mint); background: #ffffff; }
+    .btn-confirm {
+      width: 56%;
+      padding: 12px;
+      border-radius: 999px;
+      border: none;
+      background: var(--grad-btn);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 15px;
+      cursor: pointer;
+      display: block;
+      margin: 22px auto 8px;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.28);
+    }
+
+    /* Passenger App Dashboard */
+    .app-shell {
+      max-width: 460px;
+      margin: 0 auto;
+      background: #f8fafc;
+      min-height: 100vh;
+      padding-bottom: 72px;
+      position: relative;
+      box-shadow: 0 0 24px rgba(15, 23, 42, 0.08);
+    }
+    .dash-header {
+      background: var(--grad-main);
+      color: #ffffff;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .dash-brand { display: flex; align-items: center; gap: 10px; }
+    .brand-icon {
+      width: 40px; height: 40px; border-radius: 12px;
+      background: rgba(255,255,255,0.22);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px;
+    }
+    .dash-brand h1 { margin: 0; font-size: 16px; font-weight: 800; line-height: 1.2; }
+    .dash-brand span { font-size: 11px; opacity: 0.92; }
+    .bell-btn {
+      background: rgba(255,255,255,0.2); border: none; color: #fff;
+      width: 36px; height: 36px; border-radius: 50%; font-size: 17px; cursor: pointer;
+    }
+
+    .mode-switch {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+      padding: 12px 14px 8px;
+    }
+    .mode-btn {
+      padding: 10px; border-radius: 999px; border: 1.5px solid #cbd5e1;
+      background: #ffffff; font-weight: 700; font-size: 13px; cursor: pointer; color: #334155;
+    }
+    .mode-btn.active {
+      background: var(--grad-btn); color: #ffffff; border-color: transparent;
+      box-shadow: 0 3px 10px rgba(14, 165, 233, 0.25);
+    }
+    .gps-pill {
+      margin: 0 14px 10px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: var(--grad-soft);
+      font-size: 12px;
+      font-weight: 700;
+      color: #065f46;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    #passengerMap, #tripMap {
+      height: 190px;
+      margin: 0 14px 12px;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 2px solid #bae6fd;
+      z-index: 1;
+    }
+    .card-box {
+      background: #ffffff;
+      margin: 0 14px 12px;
+      padding: 14px;
+      border-radius: 16px;
+      box-shadow: 0 3px 12px rgba(15, 23, 42, 0.05);
+      border: 1px solid #e0f2fe;
+    }
+    .fare-preview {
+      display: flex; align-items: center; gap: 14px;
+      padding-bottom: 10px; border-bottom: 1px solid #f1f5f9; margin-bottom: 10px;
+    }
+    .tuk-badge {
+      width: 68px; height: 56px; border-radius: 14px;
+      background: var(--grad-soft);
+      display: flex; align-items: center; justify-content: center; font-size: 34px;
+    }
+    .fare-stats div { font-size: 13px; margin-bottom: 3px; color: #334155; }
+    .fare-stats strong.price { color: #059669; font-size: 16px; }
+
+    .loc-input-row {
+      display: flex; align-items: center; gap: 10px;
+      background: #f8fafc; border: 1px solid #e2e8f0;
+      padding: 10px 12px; border-radius: 12px; margin-bottom: 8px;
+    }
+    .loc-input-row input, .loc-input-row select {
+      border: none; background: transparent; width: 100%; font-size: 14px; font-weight: 600; outline: none;
+    }
+    .btn-book {
+      width: calc(100% - 28px);
+      margin: 4px 14px 12px;
+      padding: 14px;
+      border-radius: 14px;
+      border: none;
+      background: var(--grad-btn);
+      color: #ffffff;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.3);
+    }
+
+    /* Active Trip & Completed */
+    .metrics-3 {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+      text-align: center; margin-bottom: 10px;
+    }
+    .metric-cell {
+      background: #f0f9ff; padding: 8px; border-radius: 12px; border: 1px solid #bae6fd;
+    }
+    .metric-cell small { display: block; font-size: 11px; color: var(--muted); }
+    .metric-cell strong { font-size: 14px; color: #0284c7; }
+    .driver-strip {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px; background: #f8fafc; border-radius: 12px; margin-bottom: 10px;
+    }
+    .call-pill {
+      background: var(--grad-btn); color: #fff; text-decoration: none;
+      padding: 8px 14px; border-radius: 999px; font-size: 12px; font-weight: 700;
+    }
+    .btn-cancel {
+      width: 100%; padding: 12px; border-radius: 12px; border: none;
+      background: #ef4444; color: #fff; font-weight: 700; cursor: pointer;
+    }
+    .pay-option {
+      display: flex; align-items: center; gap: 12px;
+      padding: 12px; border: 1.5px solid #e2e8f0; border-radius: 12px;
+      margin-bottom: 8px; cursor: pointer;
+    }
+    .pay-option.selected { border-color: var(--mint); background: #ecfdf5; }
+
+    /* News Tab */
+    .cat-pills { display: flex; gap: 8px; padding: 12px 14px; overflow-x: auto; }
+    .cat-pill {
+      padding: 7px 16px; border-radius: 999px; border: 1px solid #cbd5e1;
+      background: #ffffff; font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap;
+    }
+    .cat-pill.active { background: var(--grad-btn); color: #fff; border-color: transparent; }
+    .news-card {
+      display: flex; gap: 12px; background: #ffffff; margin: 0 14px 12px;
+      padding: 12px; border-radius: 14px; box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+      border: 1px solid #e0f2fe;
+    }
+    .news-thumb {
+      width: 82px; height: 82px; border-radius: 12px;
+      background: var(--grad-soft); display: flex; align-items: center; justify-content: center;
+      font-size: 32px; flex-shrink: 0;
+    }
+    .offer-badge {
+      display: inline-block; font-size: 10px; font-weight: 800; padding: 3px 9px;
+      border-radius: 999px; background: var(--grad-btn); color: #fff; margin-bottom: 4px;
+    }
+
+    /* Bottom Nav */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+      width: 100%; max-width: 460px; height: 62px;
+      background: #ffffff; border-top: 1px solid #e2e8f0;
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      z-index: 300;
+    }
+    .nav-btn {
+      background: none; border: none; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 3px;
+      font-size: 11px; font-weight: 700; color: #64748b; cursor: pointer;
+    }
+    .nav-btn.active { color: #0284c7; }
+    .nav-btn.active .nav-ico {
+      background: var(--grad-soft); padding: 3px 12px; border-radius: 999px; color: #065f46;
+    }
+
+    /* Modal */
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6);
+      display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 500;
+    }
+    .modal-box {
+      background: #ffffff; border-radius: 18px; padding: 20px; width: 100%; max-width: 380px;
+      text-align: center; box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    }
   </style>
 </head>
 <body>
-  <header>
-    <h1>🛺 YG Mini Oway 🛺</h1>
-    <p>သင့်ခရီးအတွက် လွယ်ကူလျှင်မြန်စွာ အိုးဝေ ခေါ်ယူပါ</p>
-  </header>
 
-  <main class="container">
-    <section class="card">
-      <h2>👥 ခရီးသည်</h2>
-      <p>သွားလိုသည့်ခရီးကို ထည့်သွင်းပါ။</p>
-      <input id="pickup" placeholder="ခရီးစတင်မည့်နေရာ">
-      <input id="destination" placeholder="သွားမည့်နေရာ">
-      <input id="phone" type="tel" placeholder="ဖုန်းနံပါတ်">
-      <button onclick="bookRide()">ယာဉ်ခေါ်မယ်</button>
-      <p id="message" class="note"></p>
-    </section>
-        <section class="card">
-      <h2>🛺 ယာဉ်မောင်း</h2>
-      <p>ယာဉ်မောင်းဝန်ဆောင်မှု</p>
-      <button onclick="window.location.href='driver.html'">
-        ယာဉ်မောင်းဝင်ရန်
-      </button>
-    </section>
-    <p class="note">
-      Mini Oway — စမ်းသပ်ဗားရှင်း
-    </p>
-  </main>
-<script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.0.0/firebase-app.js";
-  import {
-    getFirestore,
-    collection,
-    addDoc,
-    serverTimestamp
-  } from "https://www.gstatic.com/firebasejs/13.0.0/firebase-firestore.js";
+  <!-- VIEW 1: DUAL SIGN IN LANDING -->
+  <div id="landingView">
+    <div class="top-header">Taikkyi Mini Oway (Kilo Taxi)</div>
+    <div class="landing-wrap">
+      <!-- Passenger Sign In -->
+      <div class="signin-block">
+        <h2>Passenger Sign in</h2>
+        <input id="pLoginPhone" class="pill-input" type="tel" placeholder="phone numbers">
+        <input id="pLoginPass" class="pill-input" type="password" placeholder="passwords">
+        <button class="btn-login-soft" onclick="passengerLogin()">Log in</button>
+        <button class="btn-register-grad" onclick="openView('passengerRegView')">Register</button>
+        <div id="pLoginMsg" class="msg-text"></div>
+      </div>
 
-  const firebaseConfig = {
-    apiKey: "AIzaSyBXoDWq8O4A7yDpk7kYD5miY_0HwWxPKEE",
-    authDomain: "mini-oway-app.firebaseapp.com",
-    projectId: "mini-oway-app",
-    storageBucket: "mini-oway-app.firebasestorage.app",
-    messagingSenderId: "316881153859",
-    appId: "1:316881153859:web:3c67faa66636f7417089f6"
-  };
+      <div class="section-divider"></div>
 
-  const app = initializeApp(firebaseConfig);
-  const db = getFirestore(app);
+      <!-- Driver Sign In -->
+      <div class="signin-block">
+        <h2>Driver Sign in</h2>
+        <input id="dLoginPhone" class="pill-input" type="tel" placeholder="phone numbers">
+        <input id="dLoginPass" class="pill-input" type="password" placeholder="passwords">
+        <button class="btn-login-soft" onclick="driverQuickLogin()">Log in</button>
+        <button class="btn-register-grad" onclick="openView('driverRegView')">Register</button>
+        <div id="dLoginMsg" class="msg-text"></div>
+      </div>
 
-  window.bookRide = async function () {
-    const pickup = document.getElementById("pickup").value.trim();
-    const destination = document.getElementById("destination").value.trim();
-    const phone = document.getElementById("phone").value.trim();
-    const message = document.getElementById("message");
+      <button class="about-fab" onclick="document.getElementById('aboutModal').classList.remove('hidden')">about</button>
+    </div>
+  </div>
 
-    if (!pickup || !destination || !phone) {
-      message.textContent = "အချက်အလက်အားလုံး ဖြည့်ပေးပါ။";
-      return;
+  <!-- VIEW 2: PASSENGER REGISTER -->
+  <div id="passengerRegView" class="reg-wrap hidden">
+    <div class="reg-header">
+      <button class="back-arrow" onclick="openView('landingView')">↩</button>
+      <h2>Passenger Account Register</h2>
+    </div>
+    <div class="avatar-picker">
+      <label for="pPhotoInput" class="avatar-circle" id="pAvatarPreview">Photo</label>
+      <label for="pPhotoInput" class="add-photo-label">+add photo</label>
+      <input type="file" id="pPhotoInput" accept="image/*" class="hidden" onchange="previewPhoto(this, 'pAvatarPreview')">
+    </div>
+    <div class="reg-form">
+      <label class="field-label">name</label>
+      <input id="pRegName" class="pill-field" placeholder="+add nick Name">
+
+      <label class="field-label">phone number</label>
+      <input id="pRegPhone" type="tel" class="pill-field" placeholder="+add phone number">
+
+      <label class="field-label">password</label>
+      <input id="pRegPass" type="password" class="pill-field" placeholder="+add password">
+
+      <label class="field-label">confirm password</label>
+      <input id="pRegConfirm" type="password" class="pill-field" placeholder="+add confirm password">
+
+      <button class="btn-confirm" onclick="registerPassenger()">Confirm</button>
+      <div id="pRegMsg" class="msg-text" style="text-align:center;"></div>
+    </div>
+  </div>
+
+  <!-- VIEW 3: DRIVER REGISTER -->
+  <div id="driverRegView" class="reg-wrap hidden">
+    <div class="reg-header">
+      <button class="back-arrow" onclick="openView('landingView')">↩</button>
+      <h2>Drivers Account Register</h2>
+    </div>
+    <div class="avatar-picker">
+      <label for="dPhotoInput" class="avatar-circle" id="dAvatarPreview">photo</label>
+      <label for="dPhotoInput" class="add-photo-label">+add photo</label>
+      <input type="file" id="dPhotoInput" accept="image/*" class="hidden" onchange="previewPhoto(this, 'dAvatarPreview')">
+    </div>
+    <div class="reg-form">
+      <label class="field-label">name</label>
+      <input id="dRegName" class="pill-field" placeholder="အမည်အပြည့်အစုံ">
+
+      <label class="field-label">phone number</label>
+      <input id="dRegPhone" type="tel" class="pill-field" placeholder="09xxxxxxxxx">
+
+      <label class="field-label">NRC number</label>
+      <input id="dRegNrc" class="pill-field" placeholder="၁၂/တကက(နိုင်)၁၂၃၄၅၆">
+
+      <label class="field-label">driver licence number</label>
+      <input id="dRegLicence" class="pill-field" placeholder="ယာဉ်မောင်းလိုင်စင်နံပါတ်">
+
+      <label class="field-label">car licence number</label>
+      <input id="dRegVehicleNo" class="pill-field" placeholder="YGN 1A/1234">
+
+      <label class="field-label">Birthday</label>
+      <input id="dRegBirthday" type="date" class="pill-field">
+
+      <label class="field-label">password</label>
+      <input id="dRegPass" type="password" class="pill-field" placeholder="အနည်းဆုံး ၆ လုံး">
+
+      <label class="field-label">confirm password</label>
+      <input id="dRegConfirm" type="password" class="pill-field" placeholder="စကားဝှက် ထပ်မံထည့်ပါ">
+
+      <button class="btn-confirm" onclick="registerDriverFromHome()">confirm</button>
+      <div id="dRegMsg" class="msg-text" style="text-align:center;"></div>
+    </div>
+  </div>
+
+  <!-- VIEW 4: PASSENGER DASHBOARD -->
+  <div id="passengerApp" class="app-shell hidden">
+    <div class="dash-header">
+      <div class="dash-brand">
+        <div class="brand-icon">🛺</div>
+        <div>
+          <h1>Taikkyi Mini Oway</h1>
+          <span>(Kilo Taxi)</span>
+        </div>
+      </div>
+      <button class="bell-btn" onclick="alert('သတိပေးချက်အသစ် မရှိသေးပါ။')">🔔</button>
+    </div>
+
+    <!-- TAB: HOME (BOOKING / ACTIVE / COMPLETED) -->
+    <div id="tabHome">
+      <!-- State A: Booking -->
+      <div id="bookingState">
+        <div class="mode-switch">
+          <button class="mode-btn active" id="modeCity" onclick="setRideMode('City Ride')">🏙️ City Ride</button>
+          <button class="mode-btn" id="modeLong" onclick="setRideMode('Long Route')">🛣️ Long Route</button>
+        </div>
+
+        <div class="gps-pill">🎯 GPS Connected • Your location is ready</div>
+        <div id="passengerMap"></div>
+
+        <div class="card-box">
+          <div class="fare-preview">
+            <div class="tuk-badge">🛺</div>
+            <div class="fare-stats">
+              <div>Distance : <strong id="estDistText">3.8 km</strong></div>
+              <div>Time : <strong id="estTimeText">12 min</strong></div>
+              <div>Estimated Fare : <strong class="price" id="estFareText">2,500 MMK</strong></div>
+            </div>
+          </div>
+
+          <div class="loc-input-row">
+            <span>🟢</span>
+            <input id="pickupInput" value="Taikkyi Center" placeholder="Pickup Location" oninput="recalcEstimate()">
+          </div>
+          <div class="loc-input-row">
+            <span>🔴</span>
+            <input id="destInput" placeholder="Drop-off Location (သွားမည့်နေရာ)" oninput="recalcEstimate()">
+          </div>
+          <div class="loc-input-row" style="margin-bottom:0;">
+            <span>👥</span>
+            <select id="personsSelect" onchange="recalcEstimate()">
+              <option value="1">ခရီးသည် ၁ ဦး</option>
+              <option value="2">ခရီးသည် ၂ ဦး</option>
+              <option value="3">ခရီးသည် ၃ ဦး</option>
+              <option value="4">ခရီးသည် ၄ ဦး</option>
+            </select>
+          </div>
+        </div>
+
+        <button class="btn-book" onclick="submitRideBooking()">🛺 Book Ride</button>
+        <div id="bookingMsg" class="msg-text" style="text-align:center;"></div>
+      </div>
+
+      <!-- State B: Trip In Progress -->
+      <div id="inProgressState" class="hidden">
+        <div class="gps-pill" style="margin-top:12px;">🛺 <span id="tripStatusBanner">On the way... Driver is heading to you</span></div>
+        <div id="tripMap"></div>
+        <div class="card-box">
+          <div class="metrics-3">
+            <div class="metric-cell"><small>Status</small><strong id="liveRideStatus">Pending</strong></div>
+            <div class="metric-cell"><small>Persons</small><strong id="liveRidePersons">1 ဦး</strong></div>
+            <div class="metric-cell"><small>Est. Fare</small><strong id="liveRideFare">2,500 MMK</strong></div>
+          </div>
+          <div class="driver-strip">
+            <div>
+              <strong id="assignedDriverName">ယာဉ်မောင်း ရှာဖွေနေပါသည်...</strong>
+              <div style="font-size:12px;color:var(--muted);" id="assignedVehicleNo">Taikkyi Mini Oway</div>
+            </div>
+            <a id="callDriverLink" href="#" class="call-pill hidden">📞 Call</a>
+          </div>
+          <button class="btn-cancel" onclick="cancelActiveRide()">✕ Cancel Ride</button>
+        </div>
+      </div>
+
+      <!-- State C: Trip Completed -->
+      <div id="completedState" class="hidden">
+        <div class="card-box" style="margin-top:14px; text-align:center;">
+          <div style="font-size:48px;">✅</div>
+          <h2 style="margin:6px 0;">Your trip has been completed!</h2>
+          <p style="font-size:13px; color:var(--muted); margin:0 0 12px;" id="completedRouteLabel">Taikkyi Center ➔ Destination</p>
+          <div style="background:var(--grad-soft); padding:12px; border-radius:12px; margin-bottom:14px;">
+            <div style="font-size:13px;">Final Fare</div>
+            <div style="font-size:22px; font-weight:800; color:#065f46;" id="completedFareText">2,500 MMK</div>
+          </div>
+
+          <div style="text-align:left; font-weight:800; font-size:14px; margin-bottom:8px;">💳 Payment Method</div>
+          <div class="pay-option selected" id="payCashOpt" onclick="selectPayMethod('Cash')">
+            <span>💵</span>
+            <div><strong>Cash Payment</strong><div style="font-size:11px;color:var(--muted);">Pay to driver in cash</div></div>
+          </div>
+          <div class="pay-option" id="payMobileOpt" onclick="selectPayMethod('Mobile Banking')">
+            <span>📱</span>
+            <div><strong>Mobile Banking</strong><div style="font-size:11px;color:var(--muted);">KBZPay, Wave, or AYA Pay</div></div>
+          </div>
+
+          <button class="btn-book" style="width:100%; margin:12px 0 0;" onclick="finishCompletedScreen()">✓ Done</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB: MAP -->
+    <div id="tabMap" class="hidden">
+      <div class="card-box" style="margin-top:14px;">
+        <h3 style="margin-top:0;">🗺️ Taikkyi Live Map</h3>
+        <p style="font-size:13px; color:var(--muted);">တိုက်ကြီးမြို့နယ်အတွင်း လက်ရှိ GPS တည်နေရာနှင့် အနီးနား ဂိတ်များ</p>
+        <div id="fullAreaMap" style="height:360px; border-radius:14px; border:2px solid #7dd3fc;"></div>
+      </div>
+    </div>
+
+    <!-- TAB: NEWS -->
+    <div id="tabNews" class="hidden">
+      <div class="cat-pills">
+        <button class="cat-pill active" onclick="filterNews('All', this)">All</button>
+        <button class="cat-pill" onclick="filterNews('Beauty', this)">Beauty</button>
+        <button class="cat-pill" onclick="filterNews('Function', this)">Function</button>
+        <button class="cat-pill" onclick="filterNews('Food', this)">Food</button>
+      </div>
+      <div id="newsListContainer"></div>
+    </div>
+
+    <!-- TAB: ACCOUNT -->
+    <div id="tabAccount" class="hidden">
+      <div class="card-box" style="margin-top:14px; text-align:center;">
+        <div class="avatar-circle" id="accAvatar" style="width:84px; height:84px;">👤</div>
+        <h3 style="margin:6px 0 2px;" id="accName">Passenger</h3>
+        <p style="margin:0 0 14px; color:var(--muted); font-size:13px;" id="accPhone">-</p>
+        <button class="btn-cancel" onclick="passengerLogout()">Logout (အကောင့်မှ ထွက်မည်)</button>
+      </div>
+    </div>
+
+    <!-- BOTTOM NAVIGATION -->
+    <nav class="bottom-nav">
+      <button class="nav-btn active" onclick="switchPassengerTab('tabHome', this)"><span class="nav-ico">🏠</span><span>Home</span></button>
+      <button class="nav-btn" onclick="switchPassengerTab('tabMap', this)"><span class="nav-ico">📍</span><span>Map</span></button>
+      <button class="nav-btn" onclick="switchPassengerTab('tabNews', this)"><span class="nav-ico">📢</span><span>News</span></button>
+      <button class="nav-btn" onclick="switchPassengerTab('tabAccount', this)"><span class="nav-ico">👤</span><span>Account</span></button>
+    </nav>
+  </div>
+
+  <!-- ABOUT MODAL -->
+  <div id="aboutModal" class="modal-bg hidden">
+    <div class="modal-box">
+      <h3 style="margin-top:0;">🛺 Taikkyi Mini Oway (Kilo Taxi)</h3>
+      <p style="font-size:13px; color:var(--muted); line-height:1.6;">
+        တိုက်ကြီးမြို့နယ်အတွင်း ခရီးသည်များနှင့် အိုးဝေယာဉ်မောင်းများ လွယ်ကူလျှင်မြန်စွာ ချိတ်ဆက်သွားလာနိုင်ရန် ဖန်တီးထားသော Kilo Taxi ဝန်ဆောင်မှု ဖြစ်ပါသည်။
+      </p>
+      <button class="btn-confirm" style="margin-top:12px;" onclick="document.getElementById('aboutModal').classList.add('hidden')">ပိတ်မည်</button>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.0.0/firebase-app.js";
+    import {
+      getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword
+    } from "https://www.gstatic.com/firebasejs/13.0.0/firebase-auth.js";
+    import {
+      getFirestore, collection, addDoc, doc, setDoc, getDoc, getDocs,
+      query, where, onSnapshot, updateDoc, serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/13.0.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBXoDWq8O4A7yDpk7kYD5miY_0HwWxPKEE",
+      authDomain: "mini-oway-app.firebaseapp.com",
+      projectId: "mini-oway-app",
+      storageBucket: "mini-oway-app.firebasestorage.app",
+      messagingSenderId: "316881153859",
+      appId: "1:316881153859:web:3c67faa66636f7417089f6"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    let currentPassenger = null;
+    let activeRideId = null;
+    let rideUnsub = null;
+    let rideMode = "City Ride";
+    let selectedPayment = "Cash";
+    let pPhotoDataUrl = "";
+    let dPhotoDataUrl = "";
+    let pMap, tMap, areaMap;
+    let pricingConfig = { baseFare: 2000, perKm: 600, surge: 1 };
+
+    // Load live pricing settings from Firestore
+    getDoc(doc(db, "settings", "pricing")).then(snap => {
+      if (snap.exists()) pricingConfig = { ...pricingConfig, ...snap.data() };
+    }).catch(() => {});
+
+    function phoneToPseudoEmail(phone, role) {
+      const clean = phone.replace(/\D/g, "");
+      return `${role}_${clean}@minioway.app`;
     }
 
-    message.textContent = "ခရီးတောင်းဆိုမှု ပို့နေပါသည်...";
-
-    try {
-      await addDoc(collection(db, "rideRequests"), {
-        pickup: pickup,
-        destination: destination,
-        phone: phone,
-        status: "pending",
-        createdAt: serverTimestamp()
+    window.openView = function(id) {
+      ["landingView", "passengerRegView", "driverRegView", "passengerApp"].forEach(v => {
+        document.getElementById(v).classList.add("hidden");
       });
+      document.getElementById(id).classList.remove("hidden");
+    };
 
-      message.textContent = "ခရီးတောင်းဆိုမှု ပို့ပြီးပါပြီ။";
-    } catch (error) {
-      console.error(error);
-      message.textContent =
-        "မသိမ်းဆည်းနိုင်သေးပါ။ Firebase Database Rules ကို စစ်ဆေးရန် လိုအပ်နိုင်ပါသည်။";
+    window.previewPhoto = function(input, targetId) {
+      const file = input.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        const url = e.target.result;
+        if (targetId === "pAvatarPreview") pPhotoDataUrl = url;
+        else dPhotoDataUrl = url;
+        document.getElementById(targetId).innerHTML = `<img src="${url}" alt="avatar">`;
+      };
+      reader.readAsDataURL(file);
+    };
+
+    // Passenger Register
+    window.registerPassenger = async function() {
+      const name = document.getElementById("pRegName").value.trim();
+      const phone = document.getElementById("pRegPhone").value.trim();
+      const pass = document.getElementById("pRegPass").value.trim();
+      const confirm = document.getElementById("pRegConfirm").value.trim();
+      const msg = document.getElementById("pRegMsg");
+
+      if (!name || !phone || !pass) { msg.textContent = "အချက်အလက်အားလုံး ဖြည့်ပေးပါ။"; return; }
+      if (pass.length < 6) { msg.textContent = "Password အနည်းဆုံး ၆ လုံး ရှိရပါမည်။"; return; }
+      if (pass !== confirm) { msg.textContent = "Password နှစ်ခု မတူညီပါ။"; return; }
+
+      msg.style.color = "#059669";
+      msg.textContent = "အကောင့်ဖွင့်နေပါသည်...";
+      try {
+        const pseudoEmail = phoneToPseudoEmail(phone, "p");
+        const cred = await createUserWithEmailAndPassword(auth, pseudoEmail, pass);
+        const profile = {
+          uid: cred.user.uid,
+          name, phone,
+          photo: pPhotoDataUrl || "",
+          createdAt: serverTimestamp()
+        };
+        await setDoc(doc(db, "passengers", cred.user.uid), profile);
+        enterPassengerDashboard(profile);
+      } catch (err) {
+        console.error(err);
+        msg.style.color = "#ef4444";
+        msg.textContent = "အကောင့်ဖွင့်၍ မရပါ (ဤဖုန်းနံပါတ်ဖြင့် အကောင့်ရှိပြီးသား ဖြစ်နိုင်သည်)။";
+      }
+    };
+
+    // Passenger Login
+    window.passengerLogin = async function() {
+      const phone = document.getElementById("pLoginPhone").value.trim();
+      const pass = document.getElementById("pLoginPass").value.trim();
+      const msg = document.getElementById("pLoginMsg");
+
+      if (!phone || !pass) { msg.textContent = "ဖုန်းနံပါတ်နှင့် Password ထည့်ပါ။"; return; }
+      msg.style.color = "#059669";
+      msg.textContent = "ဝင်ရောက်နေပါသည်...";
+      try {
+        const cred = await signInWithEmailAndPassword(auth, phoneToPseudoEmail(phone, "p"), pass);
+        const snap = await getDoc(doc(db, "passengers", cred.user.uid));
+        const profile = snap.exists() ? snap.data() : { uid: cred.user.uid, name: phone, phone };
+        enterPassengerDashboard(profile);
+      } catch (err) {
+        msg.style.color = "#ef4444";
+        msg.textContent = "ဖုန်းနံပါတ် သို့မဟုတ် Password မှားယွင်းနေပါသည်။";
+      }
+    };
+
+    // Driver Register from Landing
+    window.registerDriverFromHome = async function() {
+      const fullName = document.getElementById("dRegName").value.trim();
+      const phone = document.getElementById("dRegPhone").value.trim();
+      const nrc = document.getElementById("dRegNrc").value.trim();
+      const driverLicence = document.getElementById("dRegLicence").value.trim();
+      const vehicleNo = document.getElementById("dRegVehicleNo").value.trim();
+      const birthday = document.getElementById("dRegBirthday").value;
+      const pass = document.getElementById("dRegPass").value.trim();
+      const confirm = document.getElementById("dRegConfirm").value.trim();
+      const msg = document.getElementById("dRegMsg");
+
+      if (!fullName || !phone || !nrc || !driverLicence || !vehicleNo || !pass) {
+        msg.textContent = "အချက်အလက်အားလုံး ပြည့်စုံစွာ ဖြည့်ပါ။"; return;
+      }
+      if (pass.length < 6 || pass !== confirm) {
+        msg.textContent = "Password အနည်းဆုံး ၆ လုံး ရှိပြီး တူညီရပါမည်။"; return;
+      }
+
+      msg.style.color = "#059669";
+      msg.textContent = "ယာဉ်မောင်းအကောင့် ဖွင့်နေပါသည်...";
+      try {
+        const pseudoEmail = phoneToPseudoEmail(phone, "d");
+        const cred = await createUserWithEmailAndPassword(auth, pseudoEmail, pass);
+        await setDoc(doc(db, "drivers", cred.user.uid), {
+          uid: cred.user.uid,
+          fullName, phone, nrc, driverLicence, vehicleNo, birthday,
+          vehicleType: "Mini Oway",
+          email: pseudoEmail,
+          photo: dPhotoDataUrl || "",
+          rating: 5.0,
+          totalTrips: 0,
+          isOnline: false,
+          status: "active",
+          createdAt: new Date().toISOString()
+        });
+        window.location.href = "driver.html";
+      } catch (err) {
+        console.error(err);
+        msg.style.color = "#ef4444";
+        msg.textContent = "အကောင့်ဖွင့်၍ မရပါ။ ဖုန်းနံပါတ်ကို ပြန်စစ်ပါ။";
+      }
+    };
+
+    // Driver Quick Login from Landing
+    window.driverQuickLogin = async function() {
+      const phone = document.getElementById("dLoginPhone").value.trim();
+      const pass = document.getElementById("dLoginPass").value.trim();
+      const msg = document.getElementById("dLoginMsg");
+
+      if (!phone || !pass) { msg.textContent = "ဖုန်းနံပါတ်နှင့် Password ထည့်ပါ။"; return; }
+      msg.style.color = "#059669";
+      msg.textContent = "Driver Portal သို့ ဝင်နေပါသည်...";
+      try {
+        await signInWithEmailAndPassword(auth, phoneToPseudoEmail(phone, "d"), pass);
+        window.location.href = "driver.html";
+      } catch (err) {
+        msg.style.color = "#ef4444";
+        msg.textContent = "ဖုန်းနံပါတ် သို့မဟုတ် Password မှားယွင်းနေပါသည်။";
+      }
+    };
+
+    function enterPassengerDashboard(profile) {
+      currentPassenger = profile;
+      localStorage.setItem("minioway_passenger", JSON.stringify(profile));
+      document.getElementById("accName").textContent = profile.name || "Passenger";
+      document.getElementById("accPhone").textContent = profile.phone || "-";
+      if (profile.photo) {
+        document.getElementById("accAvatar").innerHTML = `<img src="${profile.photo}" alt="user">`;
+      }
+      openView("passengerApp");
+      initPassengerMaps();
+      renderNews("All");
     }
-  };
-</script>
+
+    window.passengerLogout = function() {
+      localStorage.removeItem("minioway_passenger");
+      currentPassenger = null;
+      openView("landingView");
+    };
+
+    function initPassengerMaps() {
+      if (!pMap) {
+        pMap = L.map("passengerMap").setView([17.3167, 95.8833], 14);
+        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19 }).addTo(pMap);
+        L.marker([17.3167, 95.8833]).addTo(pMap).bindPopup("Your Location (Taikkyi)");
+      }
+      setTimeout(() => pMap.invalidateSize(), 250);
+    }
+
+    window.switchPassengerTab = function(tabId, btn) {
+      ["tabHome", "tabMap", "tabNews", "tabAccount"].forEach(t => document.getElementById(t).classList.add("hidden"));
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById(tabId).classList.remove("hidden");
+      btn.classList.add("active");
+
+      if (tabId === "tabMap") {
+        if (!areaMap) {
+          areaMap = L.map("fullAreaMap").setView([17.3167, 95.8833], 14);
+          L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19 }).addTo(areaMap);
+          L.marker([17.3167, 95.8833]).addTo(areaMap).bindPopup("Taikkyi Center Gate").openPopup();
+        }
+        setTimeout(() => areaMap.invalidateSize(), 250);
+      }
+    };
+
+    window.setRideMode = function(mode) {
+      rideMode = mode;
+      document.getElementById("modeCity").classList.toggle("active", mode === "City Ride");
+      document.getElementById("modeLong").classList.toggle("active", mode === "Long Route");
+      recalcEstimate();
+    };
+
+    window.recalcEstimate = function() {
+      const persons = Number(document.getElementById("personsSelect").value) || 1;
+      const baseKm = rideMode === "Long Route" ? 8.5 : 3.2;
+      const extraPersons = Math.max(0, persons - 1);
+      const rawFare = (pricingConfig.baseFare + (baseKm * pricingConfig.perKm) + (extraPersons * 500)) * pricingConfig.surge;
+      const fare = Math.round(rawFare / 100) * 100;
+      document.getElementById("estDistText").textContent = `${baseKm.toFixed(1)} km`;
+      document.getElementById("estTimeText").textContent = `${Math.round(baseKm * 3.5)} min`;
+      document.getElementById("estFareText").textContent = `${fare.toLocaleString()} MMK`;
+      return fare;
+    };
+
+    window.submitRideBooking = async function() {
+      const pickup = document.getElementById("pickupInput").value.trim();
+      const destination = document.getElementById("destInput").value.trim();
+      const persons = Number(document.getElementById("personsSelect").value) || 1;
+      const msg = document.getElementById("bookingMsg");
+
+      if (!pickup || !destination) { msg.textContent = "သွားမည့်နေရာကို ဖြည့်ပေးပါ။"; return; }
+      const estFare = recalcEstimate();
+
+      try {
+        const docRef = await addDoc(collection(db, "rideRequests"), {
+          pickup, destination, persons,
+          rideMode,
+          price: estFare,
+          paymentMethod: selectedPayment,
+          passengerName: currentPassenger?.name || "Passenger",
+          phone: currentPassenger?.phone || "-",
+          status: "pending",
+          createdAt: serverTimestamp()
+        });
+        activeRideId = docRef.id;
+        watchRideUpdates(docRef.id, pickup, destination, persons, estFare);
+      } catch (err) {
+        console.error(err);
+        msg.textContent = "ခရီးစဉ် ခေါ်ယူ၍ မရပါ။";
+      }
+    };
+
+    function watchRideUpdates(rideId, pickup, destination, persons, estFare) {
+      document.getElementById("bookingState").classList.add("hidden");
+      document.getElementById("inProgressState").classList.remove("hidden");
+      document.getElementById("liveRidePersons").textContent = `${persons} ဦး`;
+      document.getElementById("liveRideFare").textContent = `${estFare.toLocaleString()} MMK`;
+
+      if (!tMap) {
+        tMap = L.map("tripMap").setView([17.3167, 95.8833], 14);
+        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19 }).addTo(tMap);
+      }
+      setTimeout(() => tMap.invalidateSize(), 200);
+
+      if (rideUnsub) rideUnsub();
+      rideUnsub = onSnapshot(doc(db, "rideRequests", rideId), async snap => {
+        if (!snap.exists()) return;
+        const r = snap.data();
+        document.getElementById("liveRideStatus").textContent = r.status || "pending";
+        document.getElementById("liveRideFare").textContent = `${Number(r.price || estFare).toLocaleString()} MMK`;
+
+        if (r.driverUid) {
+          const dSnap = await getDoc(doc(db, "drivers", r.driverUid));
+          if (dSnap.exists()) {
+            const d = dSnap.data();
+            document.getElementById("assignedDriverName").textContent = `Driver: ${d.fullName || "Driver"}`;
+            document.getElementById("assignedVehicleNo").textContent = `Vehicle: ${d.vehicleNo || "-"}`;
+            const callLink = document.getElementById("callDriverLink");
+            callLink.href = `tel:${d.phone}`;
+            callLink.classList.remove("hidden");
+          }
+        }
+
+        if (r.status === "accepted") {
+          document.getElementById("tripStatusBanner").textContent = "Driver accepted! Heading to pickup...";
+        } else if (r.status === "started") {
+          document.getElementById("tripStatusBanner").textContent = "On Trip! Heading to destination...";
+        } else if (r.status === "completed") {
+          document.getElementById("inProgressState").classList.add("hidden");
+          document.getElementById("completedState").classList.remove("hidden");
+          document.getElementById("completedRouteLabel").textContent = `${pickup} ➔ ${destination}`;
+          document.getElementById("completedFareText").textContent = `${Number(r.price || estFare).toLocaleString()} MMK`;
+        } else if (r.status === "cancelled") {
+          finishCompletedScreen();
+        }
+      });
+    }
+
+    window.cancelActiveRide = async function() {
+      if (!activeRideId) return;
+      await updateDoc(doc(db, "rideRequests", activeRideId), { status: "cancelled" });
+      finishCompletedScreen();
+    };
+
+    window.selectPayMethod = function(method) {
+      selectedPayment = method;
+      document.getElementById("payCashOpt").classList.toggle("selected", method === "Cash");
+      document.getElementById("payMobileOpt").classList.toggle("selected", method === "Mobile Banking");
+      if (activeRideId) updateDoc(doc(db, "rideRequests", activeRideId), { paymentMethod: method }).catch(() => {});
+    };
+
+    window.finishCompletedScreen = function() {
+      if (rideUnsub) rideUnsub();
+      activeRideId = null;
+      document.getElementById("inProgressState").classList.add("hidden");
+      document.getElementById("completedState").classList.add("hidden");
+      document.getElementById("bookingState").classList.remove("hidden");
+    };
+
+    const NEWS_ITEMS = [
+      { cat: "Beauty", badge: "Special Offer", icon: "💄", title: "Beauty Paradise (အလှပြင်ဆိုင်)", offer: "20% Off မိတ်ကပ်ဝန်ဆောင်မှုများအတွက်", loc: "Taikkyi Center, 2.5 km" },
+      { cat: "Function", badge: "Hot Deal", icon: "🎊", title: "Golden Dream Function Shop", offer: "Hall Booking 10% Off", loc: "Taikkyi, 3.0 km" },
+      { cat: "Food", badge: "Special Menu", icon: "🍜", title: "Lucky Food Shop", offer: "Free Drink (3,000 MMK နှင့်အထက်မှာယူပါက)", loc: "Taikkyi, 1.8 km" }
+    ];
+
+    window.filterNews = function(cat, btn) {
+      document.querySelectorAll(".cat-pill").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderNews(cat);
+    };
+
+    function renderNews(cat) {
+      const items = cat === "All" ? NEWS_ITEMS : NEWS_ITEMS.filter(i => i.cat === cat);
+      document.getElementById("newsListContainer").innerHTML = items.map(i => `
+        <div class="news-card">
+          <div class="news-thumb">${i.icon}</div>
+          <div>
+            <span class="offer-badge">${i.badge}</span>
+            <div style="font-weight:800; font-size:15px;">${i.title}</div>
+            <div style="color:#0284c7; font-weight:700; font-size:13px; margin:3px 0;">${i.offer}</div>
+            <div style="font-size:12px; color:#64748b;">📍 ${i.loc}</div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    window.addEventListener("load", () => {
+      const saved = localStorage.getItem("minioway_passenger");
+      if (saved) {
+        try { enterPassengerDashboard(JSON.parse(saved)); } catch (e) {}
+      }
+    });
+  </script>
 </body>
 </html>
