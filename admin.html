@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Taikkyi Mini Oway - Admin Panel</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <style>
     :root {
       --primary: #0284c7;
@@ -35,7 +36,8 @@
     .brand { display: flex; align-items: center; gap: 10px; }
     .brand-icon {
       width: 40px; height: 40px; border-radius: 12px; background: rgba(255,255,255,0.22);
-      display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 800;
+      display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 800;
+      border: none; color: #ffffff; cursor: pointer;
     }
     .brand h1 { margin: 0; font-size: 17px; font-weight: 800; }
     .brand p { margin: 2px 0 0; font-size: 12px; opacity: 0.92; }
@@ -98,7 +100,6 @@
     .chart-head h3 { margin: 0; font-size: 15px; font-weight: 800; }
     .chart-head span { font-size: 12px; color: var(--muted); font-weight: 600; }
 
-    /* လေးထောင့်အတုံးလေးများ Grid */
     .tiles-grid {
       display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;
       padding: 14px 14px 0;
@@ -113,18 +114,11 @@
     .tile-ico { font-size: 24px; margin-bottom: 6px; }
     .tile-label { font-size: 11px; font-weight: 800; color: #1e293b; line-height: 1.25; }
 
-    .section-drawer {
-      margin: 14px 14px 0; background: #ffffff; border-radius: 18px; padding: 16px;
-      border: 1.5px solid #bae6fd; box-shadow: 0 4px 14px rgba(14, 165, 233, 0.08);
-    }
-    .drawer-head {
-      display: flex; justify-content: space-between; align-items: center;
-      margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid #f1f5f9;
-    }
-    .drawer-head h3 { margin: 0; font-size: 15px; font-weight: 800; }
-    .close-btn {
-      background: #f1f5f9; color: #475569; border: none; border-radius: 8px;
-      padding: 4px 10px; font-size: 12px; font-weight: 800; cursor: pointer;
+    .page-body { padding: 14px; }
+    .page-card {
+      background: #ffffff; border-radius: 18px; padding: 16px;
+      border: 1px solid #e2e8f0; box-shadow: 0 3px 12px rgba(15, 23, 42, 0.04);
+      margin-bottom: 14px;
     }
 
     .item-card {
@@ -149,6 +143,28 @@
     .btn-success { background: #dcfce7; color: #15803d; }
     .btn-danger { background: #fee2e2; color: #b91c1c; }
 
+    .fb-post-card {
+      background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px;
+      overflow: hidden; margin-bottom: 14px; box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+    }
+    .fb-post-head {
+      padding: 12px 14px; display: flex; justify-content: space-between; align-items: center;
+    }
+    .fb-post-author { font-weight: 800; font-size: 14px; color: #0f172a; }
+    .fb-post-time { font-size: 11px; color: var(--muted); }
+    .fb-post-text { padding: 0 14px 12px; font-size: 13px; line-height: 1.55; white-space: pre-line; color: #1e293b; }
+    .fb-post-img { width: 100%; max-height: 280px; object-fit: cover; display: block; border-top: 1px solid #f1f5f9; }
+    .photo-preview-box {
+      margin-bottom: 12px; border-radius: 12px; overflow: hidden;
+      border: 1.5px dashed #7dd3fc; background: #f0f9ff; text-align: center;
+    }
+    .photo-preview-box img { width: 100%; max-height: 200px; object-fit: cover; display: block; }
+
+    #adminRideMap {
+      height: 210px; width: 100%; border-radius: 14px;
+      border: 2px solid #7dd3fc; margin-top: 12px; z-index: 1;
+    }
+
     .info-row {
       display: flex; justify-content: space-between; gap: 10px;
       padding: 8px 0; border-bottom: 1px solid #f1f5f9; font-size: 13px;
@@ -162,12 +178,13 @@
     }
     .modal-card {
       background: #ffffff; border-radius: 18px; padding: 20px;
-      width: 100%; max-width: 400px; max-height: 86vh; overflow-y: auto;
+      width: 100%; max-width: 420px; max-height: 88vh; overflow-y: auto;
     }
   </style>
 </head>
 <body>
 
+  <!-- AUTH VIEW -->
   <div id="adminAuthView" class="app-shell">
     <div class="topbar" style="border-radius:0;">
       <div class="brand">
@@ -192,171 +209,194 @@
     </div>
   </div>
 
+  <!-- MAIN ADMIN VIEW -->
   <div id="adminMainView" class="app-shell hidden">
-    <header class="topbar">
-      <div class="brand">
-        <div class="brand-icon">☰</div>
-        <div>
-          <h1>Taikkyi Mini Oway</h1>
-          <p id="adminSubTitle">Admin Panel</p>
+    <!-- 1. DASHBOARD HOME VIEW -->
+    <div id="dashboardHomeView">
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-icon">☰</div>
+          <div>
+            <h1>Taikkyi Mini Oway</h1>
+            <p id="adminSubTitle">Admin Panel</p>
+          </div>
+        </div>
+        <div class="top-actions">
+          <button class="bell-btn" onclick="openSubPage('pageNews')">
+            🔔<span class="bell-badge" id="sosBellCount">0</span>
+          </button>
+          <button class="logout-pill" onclick="logoutAdmin()">Logout</button>
+        </div>
+      </header>
+
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-top"><span>🛺</span><span class="kpi-delta">+12%</span></div>
+          <small>Total Rides</small>
+          <strong id="kpiTotalRides">0</strong>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-top"><span>👥</span><span class="kpi-delta">+5%</span></div>
+          <small>Registered Drivers</small>
+          <strong id="kpiRegDrivers">0</strong>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-top"><span>🟢</span><span class="kpi-delta" id="kpiOnlinePct">0%</span></div>
+          <small>Active Drivers</small>
+          <strong id="kpiActiveDrivers">0</strong>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-top"><span>💰</span><span class="kpi-delta">+18%</span></div>
+          <small>Total Revenue</small>
+          <strong id="kpiRevenue">0 MMK</strong>
         </div>
       </div>
-      <div class="top-actions">
-        <button class="bell-btn" onclick="openTileSection('secAlerts')">
-          🔔<span class="bell-badge" id="sosBellCount">0</span>
-        </button>
-        <button class="logout-pill" onclick="logoutAdmin()">Logout</button>
-      </div>
-    </header>
 
-    <!-- KPI CARDS -->
-    <div class="kpi-grid">
-      <div class="kpi-card">
-        <div class="kpi-top"><span>🛺</span><span class="kpi-delta">+12%</span></div>
-        <small>Total Rides</small>
-        <strong id="kpiTotalRides">0</strong>
+      <div class="status-strip">
+        <div>
+          <strong style="font-size:14px;">• Live Operations Status</strong>
+          <div style="font-size:11px;color:#334155;margin-top:2px;">Taikkyi Mini Oway system is running normally</div>
+        </div>
+        <span class="status-pill-online">Online</span>
       </div>
-      <div class="kpi-card">
-        <div class="kpi-top"><span>👥</span><span class="kpi-delta">+5%</span></div>
-        <small>Registered Drivers</small>
-        <strong id="kpiRegDrivers">0</strong>
+
+      <div class="chart-card">
+        <div class="chart-head">
+          <h3>📈 Weekly Activity</h3>
+          <span>This Week</span>
+        </div>
+        <svg viewBox="0 0 360 110" width="100%" height="110">
+          <line x1="20" y1="20" x2="340" y2="20" stroke="#f1f5f9" stroke-width="1" />
+          <line x1="20" y1="50" x2="340" y2="50" stroke="#f1f5f9" stroke-width="1" />
+          <line x1="20" y1="80" x2="340" y2="80" stroke="#f1f5f9" stroke-width="1" />
+          <polyline fill="none" stroke="#0284c7" stroke-width="3"
+            points="30,78 82,66 134,54 186,28 238,38 290,26 335,14" />
+          <circle cx="30" cy="78" r="4" fill="#0284c7" />
+          <circle cx="82" cy="66" r="4" fill="#0284c7" />
+          <circle cx="134" cy="54" r="4" fill="#0284c7" />
+          <circle cx="186" cy="28" r="4" fill="#0284c7" />
+          <circle cx="238" cy="38" r="4" fill="#0284c7" />
+          <circle cx="290" cy="26" r="4" fill="#0284c7" />
+          <circle cx="335" cy="14" r="4" fill="#0284c7" />
+          <text x="20" y="102" font-size="10" fill="#64748b">Mon</text>
+          <text x="72" y="102" font-size="10" fill="#64748b">Tue</text>
+          <text x="122" y="102" font-size="10" fill="#64748b">Wed</text>
+          <text x="176" y="102" font-size="10" fill="#64748b">Thu</text>
+          <text x="230" y="102" font-size="10" fill="#64748b">Fri</text>
+          <text x="280" y="102" font-size="10" fill="#64748b">Sat</text>
+          <text x="325" y="102" font-size="10" fill="#64748b">Sun</text>
+        </svg>
       </div>
-      <div class="kpi-card">
-        <div class="kpi-top"><span>🟢</span><span class="kpi-delta" id="kpiOnlinePct">0%</span></div>
-        <small>Active Drivers</small>
-        <strong id="kpiActiveDrivers">0</strong>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-top"><span>💰</span><span class="kpi-delta">+18%</span></div>
-        <small>Total Revenue</small>
-        <strong id="kpiRevenue">0 MMK</strong>
+
+      <!-- လေးထောင့်အတုံးလေးများ -->
+      <div class="tiles-grid">
+        <div class="tile-box" onclick="openSubPage('pageDrivers')">
+          <div class="tile-ico">👥</div>
+          <div class="tile-label">Manage Drivers</div>
+        </div>
+        <div class="tile-box" onclick="openSubPage('pageRides')">
+          <div class="tile-ico">🛺</div>
+          <div class="tile-label">Manage Rides</div>
+        </div>
+        <div class="tile-box" onclick="openSubPage('pageNews')">
+          <div class="tile-ico">📣</div>
+          <div class="tile-label">News & Promo</div>
+        </div>
+        <div class="tile-box" onclick="openSubPage('pageNews')">
+          <div class="tile-ico">⚠️</div>
+          <div class="tile-label">သတိပေးချက်</div>
+        </div>
+        <div class="tile-box" onclick="openSubPage('pageSettings')">
+          <div class="tile-ico">⚙️</div>
+          <div class="tile-label">System Settings</div>
+        </div>
+        <div class="tile-box" onclick="openSubPage('pageRides')">
+          <div class="tile-ico">📊</div>
+          <div class="tile-label">Reports</div>
+        </div>
+        <div class="tile-box" onclick="openSubPage('pageDrivers')">
+          <div class="tile-ico">🟢</div>
+          <div class="tile-label">Online Fleet</div>
+        </div>
+        <div class="tile-box" onclick="openSubPage('pageNews')">
+          <div class="tile-ico">🎧</div>
+          <div class="tile-label">Support</div>
+        </div>
       </div>
     </div>
 
-    <!-- LIVE OPERATIONS STATUS -->
-    <div class="status-strip">
-      <div>
-        <strong style="font-size:14px;">• Live Operations Status</strong>
-        <div style="font-size:11px;color:#334155;margin-top:2px;">Taikkyi Mini Oway system is running normally</div>
-      </div>
-      <span class="status-pill-online">Online</span>
-    </div>
+    <!-- 2. SUB-PAGE CONTAINER (လေးထောင့်တုံးနှိပ်ရင် ပေါ်လာမယ့် Page) -->
+    <div id="subPageContainer" class="hidden">
+      <header class="topbar">
+        <div class="brand">
+          <button class="brand-icon" onclick="backToDashboardHome()">←</button>
+          <div>
+            <h1 id="subPageTitle">Page Title</h1>
+            <p>Taikkyi Mini Oway Admin</p>
+          </div>
+        </div>
+        <button class="logout-pill" onclick="backToDashboardHome()">Home</button>
+      </header>
 
-    <!-- WEEKLY ACTIVITY CHART -->
-    <div class="chart-card">
-      <div class="chart-head">
-        <h3>📈 Weekly Activity</h3>
-        <span>This Week</span>
+      <!-- PAGE: DRIVERS -->
+      <div id="pageDrivers" class="page-body hidden">
+        <div class="page-card">
+          <input id="driverSearchInput" class="input-field" style="margin-bottom:12px;"
+            placeholder="အမည် / ဖုန်း / ကားနံပါတ် ရှာရန်" oninput="renderDriversPage()">
+          <div id="driversPageList"></div>
+        </div>
       </div>
-      <svg viewBox="0 0 360 110" width="100%" height="110">
-        <line x1="20" y1="20" x2="340" y2="20" stroke="#f1f5f9" stroke-width="1" />
-        <line x1="20" y1="50" x2="340" y2="50" stroke="#f1f5f9" stroke-width="1" />
-        <line x1="20" y1="80" x2="340" y2="80" stroke="#f1f5f9" stroke-width="1" />
-        <polyline fill="none" stroke="#0284c7" stroke-width="3"
-          points="30,78 82,66 134,54 186,28 238,38 290,26 335,14" />
-        <circle cx="30" cy="78" r="4" fill="#0284c7" />
-        <circle cx="82" cy="66" r="4" fill="#0284c7" />
-        <circle cx="134" cy="54" r="4" fill="#0284c7" />
-        <circle cx="186" cy="28" r="4" fill="#0284c7" />
-        <circle cx="238" cy="38" r="4" fill="#0284c7" />
-        <circle cx="290" cy="26" r="4" fill="#0284c7" />
-        <circle cx="335" cy="14" r="4" fill="#0284c7" />
-        <text x="20" y="102" font-size="10" fill="#64748b">Mon</text>
-        <text x="72" y="102" font-size="10" fill="#64748b">Tue</text>
-        <text x="122" y="102" font-size="10" fill="#64748b">Wed</text>
-        <text x="176" y="102" font-size="10" fill="#64748b">Thu</text>
-        <text x="230" y="102" font-size="10" fill="#64748b">Fri</text>
-        <text x="280" y="102" font-size="10" fill="#64748b">Sat</text>
-        <text x="325" y="102" font-size="10" fill="#64748b">Sun</text>
-      </svg>
-    </div>
 
-    <!-- လေးထောင့်အတုံးလေးများ (၈ တုံး) -->
-    <div class="tiles-grid">
-      <div class="tile-box" onclick="openTileSection('secDrivers')">
-        <div class="tile-ico">👥</div>
-        <div class="tile-label">Manage Drivers</div>
+      <!-- PAGE: RIDES HISTORY + VOUCHER + MAP HISTORY -->
+      <div id="pageRides" class="page-body hidden">
+        <div class="page-card">
+          <div id="ridesPageList"></div>
+        </div>
       </div>
-      <div class="tile-box" onclick="openTileSection('secRides')">
-        <div class="tile-ico">🛺</div>
-        <div class="tile-label">Manage Rides</div>
+
+      <!-- PAGE: NEWS & PROMO (FACEBOOK STYLE: TEXT + PHOTO) -->
+      <div id="pageNews" class="page-body hidden">
+        <div class="page-card">
+          <h3 style="margin:0 0 10px;font-size:15px;">📣 Post News (Facebook Style)</h3>
+          <input id="newsTitleInput" class="input-field" placeholder="ခေါင်းစဉ်">
+          <textarea id="newsContentInput" class="input-field" rows="3"
+            placeholder="Facebook မှာ content ရေးသလို အသေးစိတ် ရေးပါ..."></textarea>
+
+          <label style="display:block;font-size:12px;font-weight:700;margin-bottom:6px;">
+            📷 ဓာတ်ပုံ ထည့်ရန် (Photo)
+          </label>
+          <input id="newsPhotoFile" type="file" accept="image/*" class="input-field" style="padding:8px;"
+            onchange="handleNewsPhotoSelect(event)">
+
+          <div id="newsPhotoPreviewWrap" class="photo-preview-box hidden">
+            <img id="newsPhotoPreviewImg" src="" alt="preview">
+          </div>
+
+          <button class="btn-primary" onclick="publishFacebookStyleNews()">Post တင်မည်</button>
+          <p id="newsPostStatus" style="font-size:12px;color:#059669;margin-top:8px;"></p>
+        </div>
+
+        <div id="newsFeedList"></div>
       </div>
-      <div class="tile-box" onclick="openTileSection('secAlerts')">
-        <div class="tile-ico">📣</div>
-        <div class="tile-label">News & Promo</div>
-      </div>
-      <div class="tile-box" onclick="openTileSection('secAlerts')">
-        <div class="tile-ico">⚠️</div>
-        <div class="tile-label">သတိပေးချက်</div>
-      </div>
-      <div class="tile-box" onclick="openTileSection('secSettings')">
-        <div class="tile-ico">⚙️</div>
-        <div class="tile-label">System Settings</div>
-      </div>
-      <div class="tile-box" onclick="openTileSection('secRides')">
-        <div class="tile-ico">📊</div>
-        <div class="tile-label">Reports</div>
-      </div>
-      <div class="tile-box" onclick="openTileSection('secDrivers')">
-        <div class="tile-ico">🟢</div>
-        <div class="tile-label">Online Fleet</div>
-      </div>
-      <div class="tile-box" onclick="openTileSection('secAlerts')">
-        <div class="tile-ico">🎧</div>
-        <div class="tile-label">Support</div>
+
+      <!-- PAGE: SYSTEM SETTINGS (PRICING) -->
+      <div id="pageSettings" class="page-body hidden">
+        <div class="page-card">
+          <h3 style="margin:0 0 12px;font-size:15px;">⚙️ ဘောက်ချာ နှုန်းထားများ</h3>
+          <label style="font-size:12px;font-weight:700;">1 km နှုန်း (MMK)</label>
+          <input id="pricePerKm" class="input-field" type="number" value="2500">
+          <label style="font-size:12px;font-weight:700;">1 Person နှုန်း (MMK)</label>
+          <input id="pricePerPerson" class="input-field" type="number" value="1000">
+          <label style="font-size:12px;font-weight:700;">1 Hour Waiting နှုန်း (MMK)</label>
+          <input id="pricePerHourWait" class="input-field" type="number" value="1000">
+          <button class="btn-primary" onclick="savePricingSettings()">သိမ်းဆည်းမည်</button>
+          <p id="pricingSaveMsg" style="font-size:12px;color:#059669;margin-top:8px;"></p>
+        </div>
       </div>
     </div>
-
-    <!-- 1. MANAGE DRIVERS / ONLINE FLEET -->
-    <section id="secDrivers" class="section-drawer hidden">
-      <div class="drawer-head">
-        <h3>👥 Manage Drivers</h3>
-        <button class="close-btn" onclick="closeAllSections()">✕ ပိတ်ရန်</button>
-      </div>
-      <input id="driverSearchInput" class="input-field" style="padding:9px 12px;font-size:13px;"
-        placeholder="အမည် / ဖုန်း / ကားနံပါတ် ရှာရန်" oninput="renderDriversSection()">
-      <div id="driversSectionList"></div>
-    </section>
-
-    <!-- 2. MANAGE RIDES / REPORTS (EXACT TIME & VOUCHER) -->
-    <section id="secRides" class="section-drawer hidden">
-      <div class="drawer-head">
-        <h3>🛺 ခရီးစဉ် မှတ်တမ်း & ဘောက်ချာ</h3>
-        <button class="close-btn" onclick="closeAllSections()">✕ ပိတ်ရန်</button>
-      </div>
-      <div id="ridesSectionList"></div>
-    </section>
-
-    <!-- 3. SYSTEM SETTINGS (PRICING) -->
-    <section id="secSettings" class="section-drawer hidden">
-      <div class="drawer-head">
-        <h3>⚙️ ဘောက်ချာ နှုန်းထားများ</h3>
-        <button class="close-btn" onclick="closeAllSections()">✕ ပိတ်ရန်</button>
-      </div>
-      <label style="font-size:12px;font-weight:700;">1 km နှုန်း (MMK)</label>
-      <input id="pricePerKm" class="input-field" type="number" value="2500">
-      <label style="font-size:12px;font-weight:700;">1 Person နှုန်း (MMK)</label>
-      <input id="pricePerPerson" class="input-field" type="number" value="1000">
-      <label style="font-size:12px;font-weight:700;">1 Hour Waiting နှုန်း (MMK)</label>
-      <input id="pricePerHourWait" class="input-field" type="number" value="1000">
-      <button class="btn-primary" onclick="savePricingSettings()">သိမ်းဆည်းမည်</button>
-      <p id="pricingSaveMsg" style="font-size:12px;color:#059669;margin-top:8px;"></p>
-    </section>
-
-    <!-- 4. ALERTS / NEWS / SUPPORT -->
-    <section id="secAlerts" class="section-drawer hidden">
-      <div class="drawer-head">
-        <h3>⚠️ သတိပေးချက် & SOS</h3>
-        <button class="close-btn" onclick="closeAllSections()">✕ ပိတ်ရန်</button>
-      </div>
-      <input id="alertTitleInput" class="input-field" placeholder="ခေါင်းစဉ်">
-      <textarea id="alertMsgInput" class="input-field" rows="2" placeholder="သတိပေးချက် ရေးပါ..."></textarea>
-      <button class="btn-primary" onclick="sendDriverAlert()">သတိပေးချက် ပို့မည်</button>
-      <div id="alertsSectionList" style="margin-top:12px;"></div>
-    </section>
   </div>
 
-  <!-- DRIVER FULL INFO MODAL -->
+  <!-- DRIVER FULL REGISTRATION INFO MODAL -->
   <div id="driverInfoModal" class="modal-bg hidden">
     <div class="modal-card">
       <h3 style="margin-top:0;">🪪 ယာဉ်မောင်း အချက်အလက်အပြည့်အစုံ</h3>
@@ -378,16 +418,18 @@
     </div>
   </div>
 
-  <!-- VOUCHER MODAL -->
+  <!-- VOUCHER + MAP HISTORY MODAL -->
   <div id="adminVoucherModal" class="modal-bg hidden">
     <div class="modal-card">
-      <h3 style="margin-top:0;">🧾 ခရီးစဉ် ဘောက်ချာ</h3>
+      <h3 style="margin-top:0;">🧾 ဘောက်ချာ & Map History</h3>
       <div id="adminVoucherBody"></div>
+      <div id="adminRideMap"></div>
       <button class="btn-primary" style="margin-top:14px;"
         onclick="document.getElementById('adminVoucherModal').classList.add('hidden')">ပိတ်မည်</button>
     </div>
   </div>
 
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.0.0/firebase-app.js";
     import {
@@ -411,11 +453,22 @@
     const auth = getAuth(app);
     const db = getFirestore(app);
 
-    const SECTIONS = ["secDrivers", "secRides", "secSettings", "secAlerts"];
+    const TAIKKYI_CENTER = [17.3167, 95.8833];
+    const SUB_PAGES = {
+      pageDrivers: "👥 Manage Drivers",
+      pageRides: "🛺 ခရီးစဉ် History & Map",
+      pageNews: "📣 News & Content",
+      pageSettings: "⚙️ System Settings"
+    };
+
     let driversList = [];
     let ridesList = [];
+    let newsList = [];
     let deletedDriverIds = new Set(JSON.parse(localStorage.getItem("admin_deleted_drivers") || "[]"));
     let resetTargetUid = null;
+    let selectedNewsPhotoDataUrl = "";
+    let adminRideMap = null;
+    let adminRideTileLayer = null;
 
     function formatExactDateTime(raw) {
       if (!raw) return "-";
@@ -467,17 +520,21 @@
       await signOut(auth);
     };
 
-    window.openTileSection = function(secId) {
-      SECTIONS.forEach(id => document.getElementById(id).classList.add("hidden"));
-      const el = document.getElementById(secId);
-      if (el) {
-        el.classList.remove("hidden");
-        el.scrollIntoView({ behavior: "smooth", block: "nearest" });
-      }
+    // လေးထောင့်အတုံးလေးတွေ နှိပ်ရင် Page အသစ်တစ်ခုအနေနဲ့ ပေါ်ခြင်း
+    window.openSubPage = function(pageId) {
+      if (!SUB_PAGES[pageId]) return;
+      document.getElementById("dashboardHomeView").classList.add("hidden");
+      document.getElementById("subPageContainer").classList.remove("hidden");
+      Object.keys(SUB_PAGES).forEach(id => document.getElementById(id).classList.add("hidden"));
+      document.getElementById(pageId).classList.remove("hidden");
+      document.getElementById("subPageTitle").textContent = SUB_PAGES[pageId];
+      window.scrollTo({ top: 0, behavior: "smooth" });
     };
 
-    window.closeAllSections = function() {
-      SECTIONS.forEach(id => document.getElementById(id).classList.add("hidden"));
+    window.backToDashboardHome = function() {
+      document.getElementById("subPageContainer").classList.add("hidden");
+      document.getElementById("dashboardHomeView").classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
     };
 
     function startListeners() {
@@ -498,24 +555,20 @@
           }
         });
         updateKpis();
-        renderDriversSection();
+        renderDriversPage();
       });
 
       onSnapshot(query(collection(db, "rideRequests"), orderBy("createdAt", "desc")), snap => {
         ridesList = [];
         snap.forEach(d => ridesList.push({ id: d.id, ...d.data() }));
         updateKpis();
-        renderRidesSection();
+        renderRidesPage();
       });
 
       onSnapshot(query(collection(db, "adminAlerts"), orderBy("createdAt", "desc")), snap => {
-        const items = [];
-        snap.forEach(d => items.push(d.data()));
-        document.getElementById("alertsSectionList").innerHTML = items.map(a => `
-          <div class="item-card">
-            <strong>⚠️ ${a.title}</strong>
-            <div style="font-size:12px;color:#334155;margin-top:3px;">${a.message}</div>
-          </div>`).join("");
+        newsList = [];
+        snap.forEach(d => newsList.push({ id: d.id, ...d.data() }));
+        renderNewsFeed();
       });
     }
 
@@ -537,7 +590,7 @@
       document.getElementById("sosBellCount").textContent = sosCount;
     }
 
-    function renderDriversSection() {
+    function renderDriversPage() {
       const qStr = (document.getElementById("driverSearchInput").value || "").trim().toLowerCase();
       const filtered = driversList.filter(d => {
         if (!qStr) return true;
@@ -546,7 +599,7 @@
           || (d.vehicleNo || "").toLowerCase().includes(qStr);
       });
 
-      document.getElementById("driversSectionList").innerHTML = filtered.length
+      document.getElementById("driversPageList").innerHTML = filtered.length
         ? filtered.map(d => {
             const online = isDriverOnlinePersistent(d);
             const blocked = isDriverBlocked(d);
@@ -611,7 +664,7 @@
       driversList = driversList.map(d =>
         d.id === driverId ? { ...d, blocked: shouldBlock, status: nextStatus } : d
       );
-      renderDriversSection();
+      renderDriversPage();
       updateKpis();
     };
 
@@ -622,7 +675,7 @@
       localStorage.removeItem(`driver_duty_${driverId}`);
       await deleteDoc(doc(db, "drivers", driverId)).catch(() => {});
       driversList = driversList.filter(d => d.id !== driverId);
-      renderDriversSection();
+      renderDriversPage();
       updateKpis();
     };
 
@@ -644,8 +697,8 @@
       alert("Password reset သတ်မှတ်ပြီးပါပြီ။");
     };
 
-    function renderRidesSection() {
-      document.getElementById("ridesSectionList").innerHTML = ridesList.length
+    function renderRidesPage() {
+      document.getElementById("ridesPageList").innerHTML = ridesList.length
         ? ridesList.map(r => {
             const exactTime = formatExactDateTime(r.completedAt || r.createdAt);
             const badgeClass = r.status === "completed" ? "b-done" : "b-active";
@@ -661,13 +714,13 @@
                 <div style="font-size:12px;color:#475569;margin-top:2px;">
                   👤 ${r.passengerName || "Passenger"} (${r.persons || 1} person) • <strong>${Number(r.price || 0).toLocaleString()} MMK</strong>
                 </div>
-                <button class="btn-sm btn-info" onclick="viewAdminVoucher('${r.id}')">🧾 Voucher</button>
+                <button class="btn-sm btn-info" onclick="viewAdminVoucherAndMap('${r.id}')">🧾 Voucher & Map History</button>
               </div>`;
           }).join("")
         : `<p style="text-align:center;color:var(--muted);font-size:13px;">ခရီးစဉ် မှတ်တမ်း မရှိပါ။</p>`;
     }
 
-    window.viewAdminVoucher = function(rideId) {
+    window.viewAdminVoucherAndMap = function(rideId) {
       const r = ridesList.find(x => x.id === rideId);
       if (!r) return;
       const v = r.voucher || {
@@ -681,28 +734,128 @@
       };
 
       document.getElementById("adminVoucherBody").innerHTML = `
-        <div style="border:2px dashed #0284c7;border-radius:14px;padding:14px;">
-          <div style="text-align:center;font-weight:900;margin-bottom:10px;">🧾 MINI OWAY VOUCHER</div>
-          <div style="font-size:12px;color:var(--muted);margin-bottom:10px;">
+        <div style="border:2px dashed #0284c7;border-radius:14px;padding:12px;">
+          <div style="text-align:center;font-weight:900;margin-bottom:8px;">🧾 MINI OWAY VOUCHER</div>
+          <div style="font-size:12px;color:var(--muted);margin-bottom:8px;">
             <div><strong>Time:</strong> ${formatExactDateTime(r.completedAt || r.createdAt)}</div>
             <div><strong>Passenger:</strong> ${r.passengerName || "-"} | <strong>Driver:</strong> ${r.driverName || "-"}</div>
             <div><strong>Route:</strong> ${r.pickup || "-"} ➔ ${r.destination || "-"}</div>
           </div>
-          <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #f1f5f9;">
+          <div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid #f1f5f9;">
             <span>${v.roundedKm}km</span><strong>${Number(v.kmAmount || 0).toLocaleString()}</strong>
           </div>
-          <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #f1f5f9;">
+          <div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid #f1f5f9;">
             <span>${v.persons}person</span><strong>${Number(v.personAmount || 0).toLocaleString()}</strong>
           </div>
-          <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #f1f5f9;">
+          <div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid #f1f5f9;">
             <span>${v.waitLabel || "waiting"}</span><strong>${Number(v.waitAmount || 0).toLocaleString()}</strong>
           </div>
-          <div style="display:flex;justify-content:space-between;padding-top:10px;margin-top:6px;border-top:2px solid #0f172a;font-size:18px;font-weight:900;color:#059669;">
+          <div style="display:flex;justify-content:space-between;padding-top:8px;margin-top:4px;border-top:2px solid #0f172a;font-size:17px;font-weight:900;color:#059669;">
             <span>Total</span><span>${Number(v.total || r.price || 0).toLocaleString()}</span>
           </div>
         </div>`;
+
       document.getElementById("adminVoucherModal").classList.remove("hidden");
+
+      const pts = Array.isArray(r.routeCoords) && r.routeCoords.length >= 2
+        ? r.routeCoords
+        : [TAIKKYI_CENTER, [TAIKKYI_CENTER[0] + 0.008, TAIKKYI_CENTER[1] + 0.01]];
+
+      setTimeout(() => {
+        if (!adminRideMap) {
+          adminRideMap = L.map("adminRideMap").setView(pts[0], 15);
+          adminRideTileLayer = L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", {
+            maxZoom: 20, attribution: "© OpenStreetMap © CARTO"
+          }).addTo(adminRideMap);
+        }
+        adminRideMap.eachLayer(layer => {
+          if (layer !== adminRideTileLayer) adminRideMap.removeLayer(layer);
+        });
+        L.circleMarker(pts[0], { radius: 7, color: "#065f46", weight: 2, fillColor: "#22c55e", fillOpacity: 1 })
+          .addTo(adminRideMap).bindPopup("START");
+        L.circleMarker(pts[pts.length - 1], { radius: 7, color: "#991b1b", weight: 2, fillColor: "#ef4444", fillOpacity: 1 })
+          .addTo(adminRideMap).bindPopup("END");
+        L.polyline(pts, { color: "#0284c7", weight: 4 }).addTo(adminRideMap);
+        adminRideMap.fitBounds(L.latLngBounds(pts), { padding: [18, 18] });
+        adminRideMap.invalidateSize();
+      }, 150);
     };
+
+    // FACEBOOK STYLE NEWS PHOTO HANDLER
+    window.handleNewsPhotoSelect = function(ev) {
+      const file = ev.target.files?.[0];
+      if (!file) {
+        selectedNewsPhotoDataUrl = "";
+        document.getElementById("newsPhotoPreviewWrap").classList.add("hidden");
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const maxW = 800;
+          const scale = img.width > maxW ? maxW / img.width : 1;
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          selectedNewsPhotoDataUrl = canvas.toDataURL("image/jpeg", 0.72);
+          document.getElementById("newsPhotoPreviewImg").src = selectedNewsPhotoDataUrl;
+          document.getElementById("newsPhotoPreviewWrap").classList.remove("hidden");
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    };
+
+    window.publishFacebookStyleNews = async function() {
+      const title = document.getElementById("newsTitleInput").value.trim();
+      const message = document.getElementById("newsContentInput").value.trim();
+      if (!title && !message && !selectedNewsPhotoDataUrl) {
+        alert("Content သို့မဟုတ် ဓာတ်ပုံ ထည့်ပါ။");
+        return;
+      }
+
+      const payload = {
+        title: title || "Taikkyi Mini Oway",
+        message: message || "",
+        photoUrl: selectedNewsPhotoDataUrl || "",
+        target: "all",
+        createdAt: new Date().toISOString()
+      };
+
+      try {
+        await addDoc(collection(db, "adminAlerts"), payload);
+      } catch (_) {}
+
+      newsList = [{ id: `news_${Date.now()}`, ...payload }, ...newsList];
+      renderNewsFeed();
+
+      document.getElementById("newsTitleInput").value = "";
+      document.getElementById("newsContentInput").value = "";
+      document.getElementById("newsPhotoFile").value = "";
+      selectedNewsPhotoDataUrl = "";
+      document.getElementById("newsPhotoPreviewWrap").classList.add("hidden");
+      document.getElementById("newsPostStatus").textContent = "✓ Post တင်ပြီးပါပြီ။";
+    };
+
+    function renderNewsFeed() {
+      document.getElementById("newsFeedList").innerHTML = newsList.length
+        ? newsList.map(n => `
+            <div class="fb-post-card">
+              <div class="fb-post-head">
+                <div>
+                  <div class="fb-post-author">🛺 ${n.title || "Mini Oway News"}</div>
+                  <div class="fb-post-time">🕒 ${formatExactDateTime(n.createdAt)}</div>
+                </div>
+                <span class="badge b-active">Posted</span>
+              </div>
+              ${n.message ? `<div class="fb-post-text">${n.message}</div>` : ""}
+              ${n.photoUrl ? `<img class="fb-post-img" src="${n.photoUrl}" alt="post photo">` : ""}
+            </div>`).join("")
+        : `<p style="text-align:center;color:var(--muted);font-size:13px;">Post များ မရှိသေးပါ။</p>`;
+    }
 
     window.savePricingSettings = async function() {
       const perKm = Number(document.getElementById("pricePerKm").value || 2500);
@@ -712,21 +865,6 @@
         perKm, perPerson, perHourWaiting, updatedAt: new Date().toISOString()
       }, { merge: true });
       document.getElementById("pricingSaveMsg").textContent = "✓ နှုန်းထားများ သိမ်းဆည်းပြီးပါပြီ။";
-    };
-
-    window.sendDriverAlert = async function() {
-      const title = document.getElementById("alertTitleInput").value.trim();
-      const message = document.getElementById("alertMsgInput").value.trim();
-      if (!title || !message) {
-        alert("ခေါင်းစဉ်နှင့် သတိပေးချက် ထည့်ပါ။");
-        return;
-      }
-      await addDoc(collection(db, "adminAlerts"), {
-        title, message, target: "drivers", createdAt: new Date().toISOString()
-      });
-      document.getElementById("alertTitleInput").value = "";
-      document.getElementById("alertMsgInput").value = "";
-      alert("သတိပေးချက် ပို့ပြီးပါပြီ။");
     };
   </script>
 </body>
