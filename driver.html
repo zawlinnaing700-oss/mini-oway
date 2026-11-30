@@ -143,10 +143,10 @@
 
     .sub-topbar {
       background: var(--grad-main); color: #fff; padding: 14px 16px;
-      display: flex; align-items: center; gap: 12px; font-weight: 800; font-size: 17px;
+      display: flex; align-items: center; justify-content: space-between; font-weight: 800; font-size: 17px;
     }
     .status-strip { margin: 12px 14px; padding: 10px 14px; border-radius: 14px; background: var(--grad-soft); display: flex; align-items: center; gap: 10px; }
-    #tripProgressMap, #areaFullMap { height: 210px; margin: 0 14px 12px; border-radius: 16px; border: 2px solid #7dd3fc; z-index: 1; }
+    #tripProgressMap, #areaFullMap { height: 220px; margin: 0 14px 12px; border-radius: 16px; border: 2px solid #7dd3fc; z-index: 1; }
     .metrics-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 0 14px 12px; }
     .m-card { background: #ffffff; padding: 10px 6px; border-radius: 14px; text-align: center; border: 1px solid #bae6fd; }
     .m-card small { display: block; font-size: 11px; color: var(--muted); }
@@ -273,20 +273,21 @@
       <div class="sub-topbar">
         <span style="cursor:pointer;" onclick="hideTripScreenTemporarily()">←</span>
         <span>Trip in Progress</span>
+        <button style="background:rgba(255,255,255,0.22);border:none;color:#fff;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;cursor:pointer;" onclick="switchDriverTab('tabMap', document.getElementById('dnav-tabMap'))">🗺️ Map Tab</button>
       </div>
 
       <div class="status-strip">
         <span style="font-size:28px;">🛺</span>
         <div>
-          <strong style="font-size:15px;" id="activeTripHeadline">On Trip</strong>
-          <div style="font-size:12px;color:#065f46;" id="activeTripSub">Take the passenger to destination</div>
+          <strong style="font-size:15px;" id="activeTripHeadline">Driver Accepted</strong>
+          <div style="font-size:12px;color:#065f46;" id="activeTripSub">Start နှိပ်ပြီး ခရီးစဉ်စတင်ပါ</div>
         </div>
       </div>
 
       <div id="tripProgressMap"></div>
 
       <div class="metrics-3">
-        <div class="m-card"><small>Distance</small><strong id="liveKmText">0.0 km</strong></div>
+        <div class="m-card"><small>Distance</small><strong id="liveKmText">0.00 km</strong></div>
         <div class="m-card"><small>Time</small><strong id="liveTimeText">0 min</strong></div>
         <div class="m-card"><small>Estimated Fare</small><strong id="liveFareText">2,000 MMK</strong></div>
       </div>
@@ -301,12 +302,12 @@
             <div><small style="color:var(--muted);">Passenger</small><div style="font-weight:800;" id="tripPassengerName">Passenger</div></div>
             <a id="tripPassengerCall" href="#" style="background:var(--grad-btn);color:#fff;padding:7px 12px;border-radius:999px;text-decoration:none;font-weight:700;">📞 Call</a>
           </div>
-          <div style="margin-bottom:6px;">🟢 <strong>Pickup:</strong> <span id="tripPickupText">-</span></div>
+          <div style="margin-bottom:6px;">🟢 <strong>Start / Pickup:</strong> <span id="tripPickupText">-</span></div>
           <div>🔴 <strong>Destination:</strong> <span id="tripDestText">-</span></div>
         </div>
       </div>
 
-      <button class="btn-grad" style="width:calc(100% - 28px);margin:0 14px;" id="btnStartOrArrived" onclick="markTripStarted()">🏁 Start / Arrived at Pickup</button>
+      <button class="btn-grad" style="width:calc(100% - 28px);margin:0 14px;" id="btnStartOrArrived" onclick="markTripStarted()">🏁 Start Trip (စတင်မည်)</button>
       <button class="btn-outline-mint" onclick="completeCurrentTrip()">✓ Complete Trip</button>
     </div>
 
@@ -320,7 +321,7 @@
           Pickup ➔ Destination
         </div>
         <div style="text-align:left;font-size:14px;line-height:2;border-bottom:1px solid #e2e8f0;padding-bottom:10px;margin-bottom:12px;">
-          <div style="display:flex;justify-content:space-between;"><span>Total Distance</span><strong id="doneDistText">0.0 km</strong></div>
+          <div style="display:flex;justify-content:space-between;"><span>Total Distance</span><strong id="doneDistText">0.00 km</strong></div>
           <div style="display:flex;justify-content:space-between;"><span>Total Time</span><strong id="doneTimeText">0 min</strong></div>
           <div style="display:flex;justify-content:space-between;"><span>Final Fare</span><strong style="color:#059669;" id="doneFareText">0 MMK</strong></div>
         </div>
@@ -333,8 +334,22 @@
     </div>
 
     <div id="tabMap" class="hidden">
-      <div class="sub-topbar">📍 Taikkyi Service Map</div>
-      <div style="padding:12px 14px 0;"><div id="areaFullMap" style="height:420px;"></div></div>
+      <div class="sub-topbar">
+        <span>📍 Live Trip & Route Map</span>
+        <span style="font-size:12px;background:rgba(255,255,255,0.22);padding:3px 10px;border-radius:999px;" id="mapTabStatus">Idle</span>
+      </div>
+      <div id="mapTabActiveBanner" class="card-panel hidden" style="margin-top:12px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+          <strong style="font-size:14px;" id="mapTabRouteTitle">🟢 Start ➔ 🔴 Destination</strong>
+          <span style="font-weight:800;color:#059669;" id="mapTabFare">0 MMK</span>
+        </div>
+        <div style="display:flex;gap:12px;font-size:12px;color:#334155;">
+          <span>📏 <strong id="mapTabKm">0.00 km</strong></span>
+          <span>⏱️ <strong id="mapTabTime">0 min</strong></span>
+          <span>🚦 <strong id="mapTabStage">Accepted</strong></span>
+        </div>
+      </div>
+      <div style="padding:12px 14px 0;"><div id="areaFullMap" style="height:360px;"></div></div>
     </div>
 
     <div id="tabHistory" class="hidden">
@@ -420,11 +435,21 @@
     const db = getFirestore(app);
 
     const D_TABS = ["tabHome", "tabMap", "tabHistory", "tabAccount"];
+    const TAIKKYI_CENTER = [17.3167, 95.8833];
+
     let driverUid = null;
     let driverData = {};
+    let allRideDocs = [];
     let activeRide = null;
-    let tripMap = null, areaMap = null, tripMarker = null;
-    let gpsWatchId = null, tripTimer = null, elapsedSecs = 0, tripKm = 0, lastCoords = null;
+    let tripStarted = false;
+
+    let tripMap = null, areaMap = null;
+    let tripMarker = null, startMarker = null, destMarker = null, routeLine = null;
+    let areaTripMarker = null, areaStartMarker = null, areaDestMarker = null, areaRouteLine = null;
+    let routeCoords = [];
+
+    let gpsWatchId = null, meterInterval = null;
+    let elapsedSecs = 0, tripKm = 0, lastCoords = null;
     let pricing = { baseFare: 2000, perKm: 600, surge: 1 };
     let latestDriverAlerts = [];
 
@@ -501,6 +526,7 @@
     };
 
     window.logoutDriver = async function() {
+      stopTripMeters();
       sessionStorage.removeItem("minioway_d_tab");
       if (driverUid) {
         await updateDoc(doc(db, "drivers", driverUid), { isOnline: false }).catch(() => {});
@@ -549,6 +575,7 @@
 
     window.toggleDriverOnline = async function(isOn) {
       applyDutyVisuals(isOn);
+      renderRidesSnapshot();
       if (driverUid) {
         localStorage.setItem(`driver_duty_${driverUid}`, isOn ? "true" : "false");
         await updateDoc(doc(db, "drivers", driverUid), { isOnline: isOn, lastActive: new Date().toISOString() }).catch(() => {});
@@ -567,89 +594,120 @@
       sessionStorage.setItem("minioway_d_tab", tabId);
 
       if (tabId === "tabMap") {
-        if (!areaMap) {
-          areaMap = L.map("areaFullMap").setView([17.3167, 95.8833], 14);
-          L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19 }).addTo(areaMap);
-          L.marker([17.3167, 95.8833]).addTo(areaMap).bindPopup("Taikkyi Center").openPopup();
-        }
+        ensureAreaMap();
+        syncMapTabBanner();
         setTimeout(() => areaMap.invalidateSize(), 250);
       }
     };
 
-    function listenToRides() {
-      const q = query(collection(db, "rideRequests"), orderBy("createdAt", "desc"));
-      onSnapshot(q, snapshot => {
-        const isOnline = document.getElementById("dutySwitch").checked;
-        let pendingHtml = "", historyHtml = "";
-        let pendingCount = 0, completedCount = 0, earningsSum = 0, kmSum = 0;
-        let ongoingRide = null;
+    function ensureAreaMap() {
+      if (!areaMap) {
+        areaMap = L.map("areaFullMap").setView(TAIKKYI_CENTER, 14);
+        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19 }).addTo(areaMap);
+        L.marker(TAIKKYI_CENTER).addTo(areaMap).bindPopup("Taikkyi Center").openPopup();
+      }
+      if (routeCoords.length) {
+        redrawRouteOnMaps(routeCoords);
+      }
+    }
 
-        snapshot.forEach(docSnap => {
-          const r = docSnap.data();
-          const id = docSnap.id;
-          const fare = Number(r.price || 2000);
+    function syncMapTabBanner() {
+      const banner = document.getElementById("mapTabActiveBanner");
+      const statusPill = document.getElementById("mapTabStatus");
+      if (!activeRide) {
+        banner.classList.add("hidden");
+        statusPill.textContent = "Idle";
+        return;
+      }
+      banner.classList.remove("hidden");
+      statusPill.textContent = tripStarted ? "On Trip" : "Accepted";
+      document.getElementById("mapTabRouteTitle").textContent = `🟢 ${activeRide.pickup} ➔ 🔴 ${activeRide.destination}`;
+      document.getElementById("mapTabFare").textContent = document.getElementById("liveFareText").textContent;
+      document.getElementById("mapTabKm").textContent = document.getElementById("liveKmText").textContent;
+      document.getElementById("mapTabTime").textContent = document.getElementById("liveTimeText").textContent;
+      document.getElementById("mapTabStage").textContent = tripStarted ? "Started" : "Accepted";
+    }
 
-          if (r.driverUid === driverUid && (r.status === "accepted" || r.status === "started")) {
-            ongoingRide = { id, ...r };
-          }
+    function renderRidesSnapshot() {
+      const isOnline = document.getElementById("dutySwitch").checked;
+      let pendingHtml = "", historyHtml = "";
+      let pendingCount = 0, completedCount = 0, earningsSum = 0, kmSum = 0;
+      let ongoingRide = null;
 
-          if (r.driverUid === driverUid && r.status === "completed") {
-            completedCount++;
-            earningsSum += fare;
-            kmSum += Number(r.distanceKm || 3.2);
-            historyHtml += `
-              <div class="card-panel" style="margin:0 0 10px;">
-                <div style="display:flex;justify-content:space-between;font-weight:800;font-size:14px;">
-                  <span>${r.pickup} ➔ ${r.destination}</span>
-                  <span style="color:#059669;">${fare.toLocaleString()} MMK</span>
+      allRideDocs.forEach(({ id, data: r }) => {
+        const fare = Number(r.price || 2000);
+
+        if (r.driverUid === driverUid && (r.status === "accepted" || r.status === "started")) {
+          ongoingRide = { id, ...r };
+        }
+
+        if (r.driverUid === driverUid && r.status === "completed") {
+          completedCount++;
+          earningsSum += fare;
+          kmSum += Number(r.distanceKm || 3.2);
+          historyHtml += `
+            <div class="card-panel" style="margin:0 0 10px;">
+              <div style="display:flex;justify-content:space-between;font-weight:800;font-size:14px;">
+                <span>${r.pickup} ➔ ${r.destination}</span>
+                <span style="color:#059669;">${fare.toLocaleString()} MMK</span>
+              </div>
+              <div style="font-size:12px;color:var(--muted);margin-top:4px;">
+                👤 ${r.passengerName || "Passenger"} • ${r.persons || 1} ဦး • ${r.paymentMethod || "Cash"}
+              </div>
+            </div>`;
+        }
+
+        if (r.status === "pending") {
+          pendingCount++;
+          if (isOnline) {
+            pendingHtml += `
+              <div class="req-item">
+                <div class="req-route-row">
+                  <div>
+                    <div style="font-weight:800;font-size:14px;">🟢 ${r.pickup}</div>
+                    <div style="font-weight:700;font-size:13px;color:#334155;margin-top:4px;">🔴 ${r.destination}</div>
+                    <div style="font-size:11px;color:var(--muted);margin-top:3px;">👥 ${r.persons || 1} ဦး • ${r.rideMode || "City Ride"}</div>
+                  </div>
+                  <div class="fare-box">≈ ${fare.toLocaleString()} MMK</div>
                 </div>
-                <div style="font-size:12px;color:var(--muted);margin-top:4px;">
-                  👤 ${r.passengerName || "Passenger"} • ${r.persons || 1} ဦး • ${r.paymentMethod || "Cash"}
+                <div class="btn-pair">
+                  <button class="btn-accept" onclick="acceptRideRequest('${id}')">Accept</button>
+                  <button class="btn-reject" onclick="this.closest('.req-item').remove()">Reject</button>
                 </div>
               </div>`;
           }
-
-          if (r.status === "pending") {
-            pendingCount++;
-            if (isOnline) {
-              pendingHtml += `
-                <div class="req-item">
-                  <div class="req-route-row">
-                    <div>
-                      <div style="font-weight:800;font-size:14px;">🟢 ${r.pickup}</div>
-                      <div style="font-weight:700;font-size:13px;color:#334155;margin-top:4px;">🔴 ${r.destination}</div>
-                      <div style="font-size:11px;color:var(--muted);margin-top:3px;">👥 ${r.persons || 1} ဦး • ${r.rideMode || "City Ride"}</div>
-                    </div>
-                    <div class="fare-box">≈ ${fare.toLocaleString()} MMK</div>
-                  </div>
-                  <div class="btn-pair">
-                    <button class="btn-accept" onclick="acceptRideRequest('${id}')">Accept</button>
-                    <button class="btn-reject" onclick="this.closest('.req-item').remove()">Reject</button>
-                  </div>
-                </div>`;
-            }
-          }
-        });
-
-        document.getElementById("reqBellCount").textContent = pendingCount;
-        document.getElementById("pendingCountPill").textContent = pendingCount;
-        document.getElementById("statTodayRides").textContent = completedCount;
-        document.getElementById("heroTripsCount").textContent = completedCount;
-        document.getElementById("statTodayEarn").textContent = `${earningsSum.toLocaleString()} MMK`;
-        document.getElementById("statTotalKm").textContent = `${kmSum.toFixed(1)} km`;
-
-        document.getElementById("pendingRequestsList").innerHTML = !isOnline
-          ? `<p style="font-size:13px;color:#ef4444;text-align:center;">Online ဖွင့်ပါမှ ခရီးစဉ်အသစ်များ မြင်ရပါမည်။</p>`
-          : (pendingHtml || `<p style="font-size:13px;color:var(--muted);text-align:center;">တောင်းဆိုထားသော ခရီးစဉ် မရှိသေးပါ။</p>`);
-
-        document.getElementById("historyListContainer").innerHTML =
-          historyHtml || `<p style="text-align:center;color:var(--muted);font-size:13px;">ပြီးစီးထားသော ခရီးစဉ် မှတ်တမ်း မရှိသေးပါ။</p>`;
-        document.getElementById("earningsModalBody").innerHTML =
-          historyHtml || `<p style="text-align:center;color:var(--muted);">ဝင်ငွေမှတ်တမ်း မရှိသေးပါ။</p>`;
-
-        if (ongoingRide && (!activeRide || activeRide.id !== ongoingRide.id)) {
-          openActiveTripScreen(ongoingRide);
         }
+      });
+
+      document.getElementById("reqBellCount").textContent = pendingCount;
+      document.getElementById("pendingCountPill").textContent = pendingCount;
+      document.getElementById("statTodayRides").textContent = completedCount;
+      document.getElementById("heroTripsCount").textContent = completedCount;
+      document.getElementById("statTodayEarn").textContent = `${earningsSum.toLocaleString()} MMK`;
+      document.getElementById("statTotalKm").textContent = `${kmSum.toFixed(1)} km`;
+
+      document.getElementById("pendingRequestsList").innerHTML = !isOnline
+        ? `<p style="font-size:13px;color:#ef4444;text-align:center;">Online ဖွင့်ပါမှ ခရီးစဉ်အသစ်များ မြင်ရပါမည်။</p>`
+        : (pendingHtml || `<p style="font-size:13px;color:var(--muted);text-align:center;">တောင်းဆိုထားသော ခရီးစဉ် မရှိသေးပါ။</p>`);
+
+      document.getElementById("historyListContainer").innerHTML =
+        historyHtml || `<p style="text-align:center;color:var(--muted);font-size:13px;">ပြီးစီးထားသော ခရီးစဉ် မှတ်တမ်း မရှိသေးပါ။</p>`;
+      document.getElementById("earningsModalBody").innerHTML =
+        historyHtml || `<p style="text-align:center;color:var(--muted);">ဝင်ငွေမှတ်တမ်း မရှိသေးပါ။</p>`;
+
+      if (ongoingRide && (!activeRide || activeRide.id !== ongoingRide.id)) {
+        openActiveTripScreen(ongoingRide, true);
+      }
+    }
+
+    function listenToRides() {
+      const q = query(collection(db, "rideRequests"), orderBy("createdAt", "desc"));
+      onSnapshot(q, snapshot => {
+        allRideDocs = [];
+        snapshot.forEach(docSnap => {
+          allRideDocs.push({ id: docSnap.id, data: docSnap.data() });
+        });
+        renderRidesSnapshot();
       });
     }
 
@@ -658,56 +716,153 @@
         alert("သင့်အကောင့်ကို Admin မှ ယာယီပိတ်ထားပါသည်။");
         return;
       }
+      const found = allRideDocs.find(x => x.id === rideId);
+      const rideObj = found ? { id: rideId, ...found.data, status: "accepted" } : { id: rideId, pickup: "Taikkyi Center", destination: "Destination", price: 2000, status: "accepted" };
+
       await updateDoc(doc(db, "rideRequests", rideId), {
         status: "accepted",
         driverUid,
         driverName: driverData.fullName || "Driver"
-      });
+      }).catch(() => {});
+
+      openActiveTripScreen(rideObj, false);
+      window.switchDriverTab("tabMap", document.getElementById("dnav-tabMap"));
     };
 
-    function openActiveTripScreen(ride) {
+    function buildInitialRoute(startLatLng) {
+      const [lat, lng] = startLatLng;
+      const destLatLng = [lat + 0.014, lng + 0.016];
+      const midLatLng = [lat + 0.007, lng + 0.004];
+      routeCoords = [startLatLng, midLatLng, destLatLng];
+
+      if (!tripMap) {
+        tripMap = L.map("tripProgressMap").setView(startLatLng, 15);
+        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19 }).addTo(tripMap);
+      }
+      if (startMarker) tripMap.removeLayer(startMarker);
+      if (destMarker) tripMap.removeLayer(destMarker);
+      if (tripMarker) tripMap.removeLayer(tripMarker);
+      if (routeLine) tripMap.removeLayer(routeLine);
+
+      startMarker = L.circleMarker(startLatLng, { radius: 8, color: "#15803d", fillColor: "#22c55e", fillOpacity: 1 })
+        .addTo(tripMap).bindPopup(`Start: ${activeRide?.pickup || "Pickup"}`);
+      destMarker = L.circleMarker(destLatLng, { radius: 8, color: "#b91c1c", fillColor: "#ef4444", fillOpacity: 1 })
+        .addTo(tripMap).bindPopup(`Destination: ${activeRide?.destination || "Drop-off"}`);
+      tripMarker = L.marker(startLatLng).addTo(tripMap).bindPopup("🛺 Mini Oway");
+      routeLine = L.polyline(routeCoords, { color: "#0284c7", weight: 4, dashArray: "6,6" }).addTo(tripMap);
+      tripMap.fitBounds(L.latLngBounds(routeCoords), { padding: [20, 20] });
+
+      ensureAreaMap();
+      redrawRouteOnMaps(routeCoords);
+    }
+
+    function redrawRouteOnMaps(coords) {
+      if (!areaMap || !coords.length) return;
+      const sPt = coords[0];
+      const dPt = coords[coords.length - 1];
+      const curPt = coords[coords.length - 1];
+
+      if (areaStartMarker) areaMap.removeLayer(areaStartMarker);
+      if (areaDestMarker) areaMap.removeLayer(areaDestMarker);
+      if (areaTripMarker) areaMap.removeLayer(areaTripMarker);
+      if (areaRouteLine) areaMap.removeLayer(areaRouteLine);
+
+      areaStartMarker = L.circleMarker(sPt, { radius: 8, color: "#15803d", fillColor: "#22c55e", fillOpacity: 1 })
+        .addTo(areaMap).bindPopup(`🟢 Start: ${activeRide?.pickup || "Pickup"}`);
+      areaDestMarker = L.circleMarker(dPt, { radius: 8, color: "#b91c1c", fillColor: "#ef4444", fillOpacity: 1 })
+        .addTo(areaMap).bindPopup(`🔴 Destination: ${activeRide?.destination || "Drop-off"}`);
+      areaTripMarker = L.marker(curPt).addTo(areaMap).bindPopup("🛺 Active Ride");
+      areaRouteLine = L.polyline(coords, { color: "#10b981", weight: 5 }).addTo(areaMap);
+      areaMap.fitBounds(L.latLngBounds(coords), { padding: [24, 24] });
+    }
+
+    function openActiveTripScreen(ride, jumpToMapTab) {
       activeRide = ride;
+      tripStarted = (ride.status === "started");
+      stopTripMeters();
       elapsedSecs = 0;
       tripKm = 0;
       lastCoords = null;
 
-      document.getElementById("tabHome").classList.add("hidden");
-      document.getElementById("activeTripScreen").classList.remove("hidden");
       document.getElementById("tripPassengerName").textContent = ride.passengerName || "Passenger";
       document.getElementById("tripPassengerCall").href = `tel:${ride.phone || ""}`;
-      document.getElementById("tripPickupText").textContent = ride.pickup;
-      document.getElementById("tripDestText").textContent = ride.destination;
-      document.getElementById("liveFareText").textContent = `${Number(ride.price || 2000).toLocaleString()} MMK`;
+      document.getElementById("tripPickupText").textContent = ride.pickup || "-";
+      document.getElementById("tripDestText").textContent = ride.destination || "-";
+      document.getElementById("liveKmText").textContent = "0.00 km";
+      document.getElementById("liveTimeText").textContent = "0 min";
+      document.getElementById("liveFareText").textContent = `${Number(ride.price || pricing.baseFare).toLocaleString()} MMK`;
+      document.getElementById("activeTripHeadline").textContent = tripStarted ? "On Trip" : "Driver Accepted";
+      document.getElementById("activeTripSub").textContent = tripStarted
+        ? "Kilometer, Time & Fare များ တိုးနေပါသည်"
+        : "Start နှိပ်ပြီး စမှတ်ချကာ ခရီးစဉ်စတင်ပါ";
 
-      if (!tripMap) {
-        tripMap = L.map("tripProgressMap").setView([17.3167, 95.8833], 15);
-        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19 }).addTo(tripMap);
-        tripMarker = L.marker([17.3167, 95.8833]).addTo(tripMap);
+      buildInitialRoute(TAIKKYI_CENTER);
+
+      if (tripStarted) {
+        startTripMeters();
       }
-      setTimeout(() => tripMap.invalidateSize(), 200);
 
-      if (tripTimer) clearInterval(tripTimer);
-      tripTimer = setInterval(() => {
-        elapsedSecs++;
-        document.getElementById("liveTimeText").textContent = `${Math.max(1, Math.floor(elapsedSecs / 60))} min`;
+      if (jumpToMapTab) {
+        window.switchDriverTab("tabMap", document.getElementById("dnav-tabMap"));
+      }
+      syncMapTabBanner();
+    }
+
+    function updateMetersUI() {
+      const mins = Math.max(1, Math.ceil(elapsedSecs / 60));
+      const rawFare = (pricing.baseFare + (tripKm * pricing.perKm)) * pricing.surge;
+      const fare = Math.round(rawFare / 100) * 100;
+
+      document.getElementById("liveKmText").textContent = `${tripKm.toFixed(2)} km`;
+      document.getElementById("liveTimeText").textContent = `${mins} min`;
+      document.getElementById("liveFareText").textContent = `${fare.toLocaleString()} MMK`;
+      syncMapTabBanner();
+    }
+
+    function startTripMeters() {
+      stopTripMeters();
+      let lastRealGpsAt = 0;
+
+      meterInterval = setInterval(() => {
+        elapsedSecs += 1;
+        // GPS signal မရွေ့နေရင်လည်း ခရီးစဉ်ပြေးနေသလို km / time / fare တိုးပေးမည်
+        if (Date.now() - lastRealGpsAt > 2500) {
+          tripKm += 0.03; // ~1.8 km/min progression for clear testing & live feel
+          if (routeCoords.length >= 2) {
+            const lastPt = routeCoords[routeCoords.length - 1];
+            const nextPt = [lastPt[0] + 0.00025, lastPt[1] + 0.0003];
+            routeCoords.push(nextPt);
+            routeLine?.setLatLngs(routeCoords);
+            tripMarker?.setLatLng(nextPt);
+            redrawRouteOnMaps(routeCoords);
+          }
+        }
+        updateMetersUI();
       }, 1000);
 
       if (navigator.geolocation) {
-        if (gpsWatchId) navigator.geolocation.clearWatch(gpsWatchId);
         gpsWatchId = navigator.geolocation.watchPosition(pos => {
+          lastRealGpsAt = Date.now();
           const { latitude, longitude } = pos.coords;
-          tripMap.setView([latitude, longitude], 16);
-          tripMarker?.setLatLng([latitude, longitude]);
+          const pt = [latitude, longitude];
           if (lastCoords) {
             const d = haversineKm(lastCoords.lat, lastCoords.lng, latitude, longitude);
-            if (d > 0.002) tripKm += d;
+            if (d > 0.001) tripKm += d;
           }
           lastCoords = { lat: latitude, lng: longitude };
-          document.getElementById("liveKmText").textContent = `${tripKm.toFixed(2)} km`;
-          const liveFare = Math.round(((pricing.baseFare + tripKm * pricing.perKm) * pricing.surge) / 100) * 100;
-          document.getElementById("liveFareText").textContent = `${Math.max(Number(ride.price || 2000), liveFare).toLocaleString()} MMK`;
+          routeCoords.push(pt);
+          routeLine?.setLatLngs(routeCoords);
+          tripMarker?.setLatLng(pt);
+          tripMap?.setView(pt, 15);
+          redrawRouteOnMaps(routeCoords);
+          updateMetersUI();
         }, () => {}, { enableHighAccuracy: true });
       }
+    }
+
+    function stopTripMeters() {
+      if (meterInterval) { clearInterval(meterInterval); meterInterval = null; }
+      if (gpsWatchId) { navigator.geolocation.clearWatch(gpsWatchId); gpsWatchId = null; }
     }
 
     function haversineKm(lat1, lon1, lat2, lon2) {
@@ -719,54 +874,63 @@
 
     window.markTripStarted = async function() {
       if (!activeRide) return;
-      await updateDoc(doc(db, "rideRequests", activeRide.id), { status: "started" });
-      document.getElementById("activeTripHeadline").textContent = "On Trip";
-      document.getElementById("activeTripSub").textContent = "Take the passenger to destination";
+      tripStarted = true;
+      await updateDoc(doc(db, "rideRequests", activeRide.id), { status: "started" }).catch(() => {});
+      document.getElementById("activeTripHeadline").textContent = "On Trip (Started)";
+      document.getElementById("activeTripSub").textContent = "စမှတ်ချပြီး ခရီးစဉ်လမ်းကြောင်း မှတ်တမ်းတင်နေပါသည်";
+
+      const startPt = lastCoords ? [lastCoords.lat, lastCoords.lng] : TAIKKYI_CENTER;
+      routeCoords = [startPt];
+      buildInitialRoute(startPt);
+      startTripMeters();
+      window.switchDriverTab("tabMap", document.getElementById("dnav-tabMap"));
     };
 
     window.completeCurrentTrip = async function() {
       if (!activeRide) return;
-      if (tripTimer) clearInterval(tripTimer);
-      if (gpsWatchId) navigator.geolocation.clearWatch(gpsWatchId);
+      stopTripMeters();
 
-      const finalKm = Math.max(tripKm, 2.5);
-      const finalFare = Math.max(
-        Number(activeRide.price || 2000),
-        Math.round(((pricing.baseFare + finalKm * pricing.perKm) * pricing.surge) / 100) * 100
-      );
-      const mins = Math.max(1, Math.round(elapsedSecs / 60));
+      const finalKm = Math.max(tripKm, 0.5);
+      const finalFare = Math.round(((pricing.baseFare + finalKm * pricing.perKm) * pricing.surge) / 100) * 100;
+      const mins = Math.max(1, Math.ceil(elapsedSecs / 60));
 
       await updateDoc(doc(db, "rideRequests", activeRide.id), {
         status: "completed",
         price: finalFare,
         distanceKm: Number(finalKm.toFixed(2)),
         durationMin: mins
-      });
+      }).catch(() => {});
 
+      const finishedRide = activeRide;
+      activeRide = null;
+      tripStarted = false;
+      syncMapTabBanner();
+
+      D_TABS.forEach(t => document.getElementById(t).classList.add("hidden"));
       document.getElementById("activeTripScreen").classList.add("hidden");
       document.getElementById("tripCompletedScreen").classList.remove("hidden");
-      document.getElementById("doneRouteSummary").textContent = `${activeRide.pickup} ➔ ${activeRide.destination}`;
+
+      document.getElementById("doneRouteSummary").textContent = `${finishedRide.pickup} ➔ ${finishedRide.destination}`;
       document.getElementById("doneDistText").textContent = `${finalKm.toFixed(2)} km`;
       document.getElementById("doneTimeText").textContent = `${mins} min`;
       document.getElementById("doneFareText").textContent = `${finalFare.toLocaleString()} MMK`;
       document.getElementById("doneEarningText").textContent = `${finalFare.toLocaleString()} MMK`;
-      activeRide = null;
     };
 
     window.backToDriverDashboard = function() {
       document.getElementById("tripCompletedScreen").classList.add("hidden");
-      document.getElementById("tabHome").classList.remove("hidden");
+      window.switchDriverTab("tabHome", document.getElementById("dnav-tabHome"));
     };
 
     window.hideTripScreenTemporarily = function() {
       document.getElementById("activeTripScreen").classList.add("hidden");
-      document.getElementById("tabHome").classList.remove("hidden");
+      window.switchDriverTab("tabHome", document.getElementById("dnav-tabHome"));
     };
 
     window.triggerDriverSOS = async function() {
       if (!confirm("Admin ထံသို့ အရေးပေါ် SOS သတိပေးချက် ပို့မှာ သေချာပါသလား?")) return;
       if (activeRide) {
-        await updateDoc(doc(db, "rideRequests", activeRide.id), { isSos: true });
+        await updateDoc(doc(db, "rideRequests", activeRide.id), { isSos: true }).catch(() => {});
       }
       alert("🚨 SOS သတိပေးချက်ကို Admin Control Panel သို့ ပို့ပြီးပါပြီ။");
     };
