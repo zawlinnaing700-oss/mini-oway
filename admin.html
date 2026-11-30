@@ -133,6 +133,7 @@
     .b-blocked { background: #fee2e2; color: #dc2626; }
     .b-active { background: #e0f2fe; color: #0369a1; }
     .b-done { background: #ecfdf5; color: #047857; }
+    .b-alarm { background: #fef3c7; color: #b45309; }
 
     .btn-sm {
       padding: 6px 9px; border-radius: 8px; border: none; font-size: 11px;
@@ -160,10 +161,11 @@
     }
     .photo-preview-box img { width: 100%; max-height: 200px; object-fit: cover; display: block; }
 
-    #adminRideMap {
-      height: 210px; width: 100%; border-radius: 14px;
-      border: 2px solid #7dd3fc; margin-top: 12px; z-index: 1;
+    .map-box-wrap {
+      margin-top: 12px; border-radius: 14px; overflow: hidden;
+      border: 2px solid #0284c7; background: #e2e8f0;
     }
+    #adminRideMap { height: 240px; width: 100%; z-index: 1; }
 
     .info-row {
       display: flex; justify-content: space-between; gap: 10px;
@@ -222,8 +224,8 @@
           </div>
         </div>
         <div class="top-actions">
-          <button class="bell-btn" onclick="openSubPage('pageNews')">
-            🔔<span class="bell-badge" id="sosBellCount">0</span>
+          <button class="bell-btn" onclick="openSubPage('pageAlerts')">
+            🔔<span class="bell-badge" id="alertBellCount">0</span>
           </button>
           <button class="logout-pill" onclick="logoutAdmin()">Logout</button>
         </div>
@@ -288,7 +290,7 @@
         </svg>
       </div>
 
-      <!-- လေးထောင့်အတုံးလေးများ -->
+      <!-- လေးထောင့်အတုံးလေးများ (News နဲ့ သတိပေးချက်/Alarm သီးခြားစီ) -->
       <div class="tiles-grid">
         <div class="tile-box" onclick="openSubPage('pageDrivers')">
           <div class="tile-ico">👥</div>
@@ -302,8 +304,8 @@
           <div class="tile-ico">📣</div>
           <div class="tile-label">News & Promo</div>
         </div>
-        <div class="tile-box" onclick="openSubPage('pageNews')">
-          <div class="tile-ico">⚠️</div>
+        <div class="tile-box" onclick="openSubPage('pageAlerts')">
+          <div class="tile-ico">🚨</div>
           <div class="tile-label">သတိပေးချက်</div>
         </div>
         <div class="tile-box" onclick="openSubPage('pageSettings')">
@@ -318,7 +320,7 @@
           <div class="tile-ico">🟢</div>
           <div class="tile-label">Online Fleet</div>
         </div>
-        <div class="tile-box" onclick="openSubPage('pageNews')">
+        <div class="tile-box" onclick="openSubPage('pageAlerts')">
           <div class="tile-ico">🎧</div>
           <div class="tile-label">Support</div>
         </div>
@@ -347,17 +349,17 @@
         </div>
       </div>
 
-      <!-- PAGE: RIDES HISTORY + VOUCHER + MAP HISTORY -->
+      <!-- PAGE: RIDES HISTORY + VOUCHER + MAP -->
       <div id="pageRides" class="page-body hidden">
         <div class="page-card">
           <div id="ridesPageList"></div>
         </div>
       </div>
 
-      <!-- PAGE: NEWS & PROMO (FACEBOOK STYLE: TEXT + PHOTO) -->
+      <!-- PAGE: NEWS ONLY (FACEBOOK STYLE: TEXT + PHOTO) -->
       <div id="pageNews" class="page-body hidden">
         <div class="page-card">
-          <h3 style="margin:0 0 10px;font-size:15px;">📣 Post News (Passenger & Driver)</h3>
+          <h3 style="margin:0 0 10px;font-size:15px;">📣 News Post တင်ရန် (News Tab Only)</h3>
           <input id="newsTitleInput" class="input-field" placeholder="ခေါင်းစဉ်">
           <textarea id="newsContentInput" class="input-field" rows="3"
             placeholder="Facebook မှာ content ရေးသလို အသေးစိတ် ရေးပါ..."></textarea>
@@ -372,11 +374,24 @@
             <img id="newsPhotoPreviewImg" src="" alt="preview">
           </div>
 
-          <button class="btn-primary" onclick="publishFacebookStyleNews()">Passenger ဆီ Post တင်မည်</button>
+          <button class="btn-primary" onclick="publishNewsPost()">News Post တင်မည်</button>
           <p id="newsPostStatus" style="font-size:12px;color:#059669;margin-top:8px;"></p>
         </div>
 
         <div id="newsFeedList"></div>
+      </div>
+
+      <!-- PAGE: ALARM / သတိပေးချက် ONLY (SEPARATE FROM NEWS) -->
+      <div id="pageAlerts" class="page-body hidden">
+        <div class="page-card">
+          <h3 style="margin:0 0 10px;font-size:15px;">🚨 သတိပေးချက် / Alarm ပို့ရန်</h3>
+          <input id="alarmTitleInput" class="input-field" placeholder="သတိပေးချက် ခေါင်းစဉ်">
+          <textarea id="alarmMsgInput" class="input-field" rows="2" placeholder="သတိပေးချက် အကြောင်းအရာ..."></textarea>
+          <button class="btn-primary" onclick="publishAlarmAlert()">Alarm / သတိပေးချက် ပို့မည်</button>
+          <p id="alarmPostStatus" style="font-size:12px;color:#059669;margin-top:8px;"></p>
+        </div>
+
+        <div id="alertsFeedList"></div>
       </div>
 
       <!-- PAGE: SYSTEM SETTINGS (PRICING) -->
@@ -418,12 +433,14 @@
     </div>
   </div>
 
-  <!-- VOUCHER + MAP HISTORY MODAL -->
+  <!-- VOUCHER + FULL MAP HISTORY MODAL -->
   <div id="adminVoucherModal" class="modal-bg hidden">
     <div class="modal-card">
-      <h3 style="margin-top:0;">🧾 ဘောက်ချာ & Map History</h3>
+      <h3 style="margin-top:0;">🧾 ဘောက်ချာ & မြေပုံ လမ်းကြောင်း</h3>
       <div id="adminVoucherBody"></div>
-      <div id="adminRideMap"></div>
+      <div class="map-box-wrap">
+        <div id="adminRideMap"></div>
+      </div>
       <button class="btn-primary" style="margin-top:14px;"
         onclick="document.getElementById('adminVoucherModal').classList.add('hidden')">ပိတ်မည်</button>
     </div>
@@ -455,37 +472,40 @@
 
     const TAIKKYI_CENTER = [17.3167, 95.8833];
     const ADMIN_PAGE_KEY = "minioway_admin_page";
-    const SHARED_NEWS_KEY = "minioway_shared_news_posts";
+    const NEWS_LOCAL_KEY = "minioway_news_posts_v2";
+    const ALERTS_LOCAL_KEY = "minioway_alarm_alerts_v2";
 
     const SUB_PAGES = {
       pageDrivers: "👥 Manage Drivers",
       pageRides: "🛺 ခရီးစဉ် History & Map",
-      pageNews: "📣 News & Content",
+      pageNews: "📣 News & Promo",
+      pageAlerts: "🚨 သတိပေးချက် (Alarm)",
       pageSettings: "⚙️ System Settings"
     };
 
     let listenersStarted = false;
     let driversList = [];
     let ridesList = [];
-    let newsList = loadSharedNews();
+    let newsList = loadList(NEWS_LOCAL_KEY);
+    let alarmsList = loadList(ALERTS_LOCAL_KEY);
     let deletedDriverIds = new Set(JSON.parse(localStorage.getItem("admin_deleted_drivers") || "[]"));
     let resetTargetUid = null;
     let selectedNewsPhotoDataUrl = "";
     let adminRideMap = null;
     let adminRideTileLayer = null;
 
-    function loadSharedNews() {
+    function loadList(key) {
       try {
-        const arr = JSON.parse(localStorage.getItem(SHARED_NEWS_KEY) || "[]");
+        const arr = JSON.parse(localStorage.getItem(key) || "[]");
         return Array.isArray(arr) ? arr : [];
       } catch (_) {
         return [];
       }
     }
 
-    function saveSharedNews(list) {
+    function saveList(key, arr) {
       try {
-        localStorage.setItem(SHARED_NEWS_KEY, JSON.stringify(list.slice(0, 20)));
+        localStorage.setItem(key, JSON.stringify(arr.slice(0, 20)));
       } catch (_) {}
     }
 
@@ -537,6 +557,7 @@
         }
 
         renderNewsFeed();
+        renderAlarmsFeed();
         startListeners();
       } else {
         document.getElementById("adminAuthView").classList.remove("hidden");
@@ -603,9 +624,7 @@
         });
         updateKpis();
         renderDriversPage();
-      }, err => {
-        console.warn("drivers snapshot:", err);
-      });
+      }, () => {});
 
       onSnapshot(collection(db, "rideRequests"), snap => {
         const temp = [];
@@ -614,23 +633,45 @@
         ridesList = temp;
         updateKpis();
         renderRidesPage();
-      }, err => {
-        console.warn("rides snapshot:", err);
-      });
+      }, () => {});
 
-      onSnapshot(collection(db, "adminAlerts"), snap => {
-        const fsItems = [];
-        snap.forEach(d => fsItems.push({ id: d.id, ...d.data() }));
-        fsItems.sort((a, b) => toMillis(b.createdAt) - toMillis(a.createdAt));
-        const localOnly = loadSharedNews().filter(l =>
-          !fsItems.some(f => f.id === l.id || (f.title === l.title && f.message === l.message && f.createdAt === l.createdAt))
+      // NEWS ONLY LISTENER ("newsPosts" collection)
+      onSnapshot(collection(db, "newsPosts"), snap => {
+        const fsNews = [];
+        snap.forEach(d => fsNews.push({ id: d.id, ...d.data() }));
+        fsNews.sort((a, b) => toMillis(b.createdAt) - toMillis(a.createdAt));
+        const localOnly = loadList(NEWS_LOCAL_KEY).filter(l =>
+          !fsNews.some(f => f.id === l.id || (f.title === l.title && f.message === l.message && f.createdAt === l.createdAt))
         );
-        newsList = [...fsItems, ...localOnly];
-        saveSharedNews(newsList);
+        newsList = [...fsNews, ...localOnly];
+        saveList(NEWS_LOCAL_KEY, newsList);
         renderNewsFeed();
       }, () => {
-        newsList = loadSharedNews();
+        newsList = loadList(NEWS_LOCAL_KEY);
         renderNewsFeed();
+      });
+
+      // ALARM / သတိပေးချက် ONLY LISTENER ("adminAlerts" collection)
+      onSnapshot(collection(db, "adminAlerts"), snap => {
+        const fsAlarms = [];
+        snap.forEach(d => {
+          const item = d.data();
+          if (item.postType !== "news") {
+            fsAlarms.push({ id: d.id, ...item });
+          }
+        });
+        fsAlarms.sort((a, b) => toMillis(b.createdAt) - toMillis(a.createdAt));
+        const localOnly = loadList(ALERTS_LOCAL_KEY).filter(l =>
+          !fsAlarms.some(f => f.id === l.id || (f.title === l.title && f.message === l.message && f.createdAt === l.createdAt))
+        );
+        alarmsList = [...fsAlarms, ...localOnly];
+        saveList(ALERTS_LOCAL_KEY, alarmsList);
+        updateKpis();
+        renderAlarmsFeed();
+      }, () => {
+        alarmsList = loadList(ALERTS_LOCAL_KEY);
+        updateKpis();
+        renderAlarmsFeed();
       });
     }
 
@@ -649,7 +690,7 @@
       document.getElementById("kpiActiveDrivers").textContent = onlineDrivers;
       document.getElementById("kpiOnlinePct").textContent = `${pct}%`;
       document.getElementById("kpiRevenue").textContent = `${revenue.toLocaleString()} MMK`;
-      document.getElementById("sosBellCount").textContent = sosCount;
+      document.getElementById("alertBellCount").textContent = sosCount + alarmsList.length;
     }
 
     function renderDriversPage() {
@@ -776,10 +817,52 @@
                 <div style="font-size:12px;color:#475569;margin-top:2px;">
                   👤 ${r.passengerName || "Passenger"} (${r.persons || 1} person) • <strong>${Number(r.price || 0).toLocaleString()} MMK</strong>
                 </div>
-                <button class="btn-sm btn-info" onclick="viewAdminVoucherAndMap('${r.id}')">🧾 Voucher & Map History</button>
+                <button class="btn-sm btn-info" onclick="viewAdminVoucherAndMap('${r.id}')">🧾 Voucher & Map</button>
               </div>`;
           }).join("")
         : `<p style="text-align:center;color:var(--muted);font-size:13px;">ခရီးစဉ် မှတ်တမ်း မရှိပါ။</p>`;
+    }
+
+    function ensureAdminMapWithTiles(pts) {
+      const container = document.getElementById("adminRideMap");
+      if (!adminRideMap) {
+        adminRideMap = L.map(container, { center: pts[0], zoom: 15 });
+        adminRideTileLayer = L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", {
+          maxZoom: 20,
+          subdomains: "abcd",
+          attribution: "© OpenStreetMap © CARTO"
+        }).addTo(adminRideMap);
+
+        adminRideTileLayer.on("tileerror", () => {
+          if (adminRideTileLayer && adminRideMap.hasLayer(adminRideTileLayer)) {
+            adminRideMap.removeLayer(adminRideTileLayer);
+          }
+          adminRideTileLayer = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+            maxZoom: 19,
+            attribution: "© OpenStreetMap"
+          }).addTo(adminRideMap);
+        });
+      }
+
+      adminRideMap.eachLayer(layer => {
+        if (layer !== adminRideTileLayer) {
+          adminRideMap.removeLayer(layer);
+        }
+      });
+
+      L.circleMarker(pts[0], { radius: 8, color: "#065f46", weight: 2.5, fillColor: "#22c55e", fillOpacity: 1 })
+        .addTo(adminRideMap).bindPopup("🟢 START");
+      L.circleMarker(pts[pts.length - 1], { radius: 8, color: "#991b1b", weight: 2.5, fillColor: "#ef4444", fillOpacity: 1 })
+        .addTo(adminRideMap).bindPopup("🔴 END");
+      L.polyline(pts, { color: "#0284c7", weight: 5, opacity: 0.95 }).addTo(adminRideMap);
+
+      const bounds = L.latLngBounds(pts);
+      if (bounds.isValid()) {
+        adminRideMap.fitBounds(bounds, { padding: [22, 22] });
+      }
+      adminRideMap.invalidateSize();
+      setTimeout(() => adminRideMap?.invalidateSize(), 120);
+      setTimeout(() => adminRideMap?.invalidateSize(), 350);
     }
 
     window.viewAdminVoucherAndMap = function(rideId) {
@@ -823,26 +906,10 @@
         ? r.routeCoords
         : [TAIKKYI_CENTER, [TAIKKYI_CENTER[0] + 0.008, TAIKKYI_CENTER[1] + 0.01]];
 
-      setTimeout(() => {
-        if (!adminRideMap) {
-          adminRideMap = L.map("adminRideMap").setView(pts[0], 15);
-          adminRideTileLayer = L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", {
-            maxZoom: 20, attribution: "© OpenStreetMap © CARTO"
-          }).addTo(adminRideMap);
-        }
-        adminRideMap.eachLayer(layer => {
-          if (layer !== adminRideTileLayer) adminRideMap.removeLayer(layer);
-        });
-        L.circleMarker(pts[0], { radius: 7, color: "#065f46", weight: 2, fillColor: "#22c55e", fillOpacity: 1 })
-          .addTo(adminRideMap).bindPopup("START");
-        L.circleMarker(pts[pts.length - 1], { radius: 7, color: "#991b1b", weight: 2, fillColor: "#ef4444", fillOpacity: 1 })
-          .addTo(adminRideMap).bindPopup("END");
-        L.polyline(pts, { color: "#0284c7", weight: 4 }).addTo(adminRideMap);
-        adminRideMap.fitBounds(L.latLngBounds(pts), { padding: [18, 18] });
-        adminRideMap.invalidateSize();
-      }, 150);
+      requestAnimationFrame(() => ensureAdminMapWithTiles(pts));
     };
 
+    // NEWS PHOTO HANDLER
     window.handleNewsPhotoSelect = function(ev) {
       const file = ev.target.files?.[0];
       if (!file) {
@@ -870,32 +937,33 @@
       reader.readAsDataURL(file);
     };
 
-    window.publishFacebookStyleNews = async function() {
+    // NEWS ONLY POST ("newsPosts")
+    window.publishNewsPost = async function() {
       const title = document.getElementById("newsTitleInput").value.trim();
       const message = document.getElementById("newsContentInput").value.trim();
       if (!title && !message && !selectedNewsPhotoDataUrl) {
-        alert("Content သို့မဟုတ် ဓာတ်ပုံ ထည့်ပါ။");
+        alert("News content သို့မဟုတ် ဓာတ်ပုံ ထည့်ပါ။");
         return;
       }
 
       const payload = {
-        title: title || "Taikkyi Mini Oway",
+        postType: "news",
+        title: title || "News",
         message: message || "",
         photoUrl: selectedNewsPhotoDataUrl || "",
         target: "all",
-        audience: ["passenger", "drivers"],
         createdAt: new Date().toISOString()
       };
 
       const localEntry = { id: `news_${Date.now()}`, ...payload };
       newsList = [localEntry, ...newsList];
-      saveSharedNews(newsList);
+      saveList(NEWS_LOCAL_KEY, newsList);
       renderNewsFeed();
 
       try {
-        const docRef = await addDoc(collection(db, "adminAlerts"), payload);
+        const docRef = await addDoc(collection(db, "newsPosts"), payload);
         newsList = newsList.map(n => n.id === localEntry.id ? { ...n, id: docRef.id } : n);
-        saveSharedNews(newsList);
+        saveList(NEWS_LOCAL_KEY, newsList);
       } catch (_) {}
 
       document.getElementById("newsTitleInput").value = "";
@@ -903,7 +971,7 @@
       document.getElementById("newsPhotoFile").value = "";
       selectedNewsPhotoDataUrl = "";
       document.getElementById("newsPhotoPreviewWrap").classList.add("hidden");
-      document.getElementById("newsPostStatus").textContent = "✓ Passenger & Driver အားလုံးဆီ Post တင်ပြီးပါပြီ။";
+      document.getElementById("newsPostStatus").textContent = "✓ News ဘက်မှာ သီးခြား တင်ပြီးပါပြီ။";
     };
 
     function renderNewsFeed() {
@@ -912,15 +980,63 @@
             <div class="fb-post-card">
               <div class="fb-post-head">
                 <div>
-                  <div class="fb-post-author">🛺 ${n.title || "Mini Oway News"}</div>
-                  <div class="fb-post-time">🕒 ${formatExactDateTime(n.createdAt)} • Passenger & Driver</div>
+                  <div class="fb-post-author">📣 ${n.title || "News"}</div>
+                  <div class="fb-post-time">🕒 ${formatExactDateTime(n.createdAt)}</div>
                 </div>
-                <span class="badge b-active">All Users</span>
+                <span class="badge b-active">News</span>
               </div>
               ${n.message ? `<div class="fb-post-text">${n.message}</div>` : ""}
-              ${n.photoUrl ? `<img class="fb-post-img" src="${n.photoUrl}" alt="post photo">` : ""}
+              ${n.photoUrl ? `<img class="fb-post-img" src="${n.photoUrl}" alt="news photo">` : ""}
             </div>`).join("")
-        : `<p style="text-align:center;color:var(--muted);font-size:13px;">Post များ မရှိသေးပါ။</p>`;
+        : `<p style="text-align:center;color:var(--muted);font-size:13px;">News Post များ မရှိသေးပါ။</p>`;
+    }
+
+    // ALARM / သတိပေးချက် ONLY POST ("adminAlerts")
+    window.publishAlarmAlert = async function() {
+      const title = document.getElementById("alarmTitleInput").value.trim();
+      const message = document.getElementById("alarmMsgInput").value.trim();
+      if (!title && !message) {
+        alert("သတိပေးချက် ခေါင်းစဉ် သို့မဟုတ် အကြောင်းအရာ ထည့်ပါ။");
+        return;
+      }
+
+      const payload = {
+        postType: "alarm",
+        title: title || "သတိပေးချက်",
+        message: message || "",
+        target: "drivers",
+        createdAt: new Date().toISOString()
+      };
+
+      const localEntry = { id: `alarm_${Date.now()}`, ...payload };
+      alarmsList = [localEntry, ...alarmsList];
+      saveList(ALERTS_LOCAL_KEY, alarmsList);
+      updateKpis();
+      renderAlarmsFeed();
+
+      try {
+        const docRef = await addDoc(collection(db, "adminAlerts"), payload);
+        alarmsList = alarmsList.map(a => a.id === localEntry.id ? { ...a, id: docRef.id } : a);
+        saveList(ALERTS_LOCAL_KEY, alarmsList);
+      } catch (_) {}
+
+      document.getElementById("alarmTitleInput").value = "";
+      document.getElementById("alarmMsgInput").value = "";
+      document.getElementById("alarmPostStatus").textContent = "✓ သတိပေးချက် / Alarm ပို့ပြီးပါပြီ။";
+    };
+
+    function renderAlarmsFeed() {
+      document.getElementById("alertsFeedList").innerHTML = alarmsList.length
+        ? alarmsList.map(a => `
+            <div class="item-card">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <strong>🚨 ${a.title || "သတိပေးချက်"}</strong>
+                <span class="badge b-alarm">Alarm</span>
+              </div>
+              <div style="font-size:12px;color:#334155;margin-top:4px;">${a.message || ""}</div>
+              <div style="font-size:11px;color:var(--muted);margin-top:4px;">🕒 ${formatExactDateTime(a.createdAt)}</div>
+            </div>`).join("")
+        : `<p style="text-align:center;color:var(--muted);font-size:13px;">သတိပေးချက်များ မရှိသေးပါ။</p>`;
     }
 
     window.savePricingSettings = async function() {
