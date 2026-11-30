@@ -325,7 +325,7 @@
       </div>
     </div>
 
-    <!-- 2. SUB-PAGE CONTAINER (လေးထောင့်တုံးနှိပ်ရင် ပေါ်လာမယ့် Page) -->
+    <!-- 2. SUB-PAGE CONTAINER -->
     <div id="subPageContainer" class="hidden">
       <header class="topbar">
         <div class="brand">
@@ -357,7 +357,7 @@
       <!-- PAGE: NEWS & PROMO (FACEBOOK STYLE: TEXT + PHOTO) -->
       <div id="pageNews" class="page-body hidden">
         <div class="page-card">
-          <h3 style="margin:0 0 10px;font-size:15px;">📣 Post News (Facebook Style)</h3>
+          <h3 style="margin:0 0 10px;font-size:15px;">📣 Post News (Passenger & Driver)</h3>
           <input id="newsTitleInput" class="input-field" placeholder="ခေါင်းစဉ်">
           <textarea id="newsContentInput" class="input-field" rows="3"
             placeholder="Facebook မှာ content ရေးသလို အသေးစိတ် ရေးပါ..."></textarea>
@@ -372,7 +372,7 @@
             <img id="newsPhotoPreviewImg" src="" alt="preview">
           </div>
 
-          <button class="btn-primary" onclick="publishFacebookStyleNews()">Post တင်မည်</button>
+          <button class="btn-primary" onclick="publishFacebookStyleNews()">Passenger ဆီ Post တင်မည်</button>
           <p id="newsPostStatus" style="font-size:12px;color:#059669;margin-top:8px;"></p>
         </div>
 
@@ -454,6 +454,10 @@
     const db = getFirestore(app);
 
     const TAIKKYI_CENTER = [17.3167, 95.8833];
+    const ADMIN_SESSION_KEY = "minioway_admin_session";
+    const ADMIN_PAGE_KEY = "minioway_admin_page";
+    const SHARED_NEWS_KEY = "minioway_shared_news_posts";
+
     const SUB_PAGES = {
       pageDrivers: "👥 Manage Drivers",
       pageRides: "🛺 ခရီးစဉ် History & Map",
@@ -461,14 +465,30 @@
       pageSettings: "⚙️ System Settings"
     };
 
+    let listenersStarted = false;
     let driversList = [];
     let ridesList = [];
-    let newsList = [];
+    let newsList = loadSharedNews();
     let deletedDriverIds = new Set(JSON.parse(localStorage.getItem("admin_deleted_drivers") || "[]"));
     let resetTargetUid = null;
     let selectedNewsPhotoDataUrl = "";
     let adminRideMap = null;
     let adminRideTileLayer = null;
+
+    function loadSharedNews() {
+      try {
+        const arr = JSON.parse(localStorage.getItem(SHARED_NEWS_KEY) || "[]");
+        return Array.isArray(arr) ? arr : [];
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function saveSharedNews(list) {
+      try {
+        localStorage.setItem(SHARED_NEWS_KEY, JSON.stringify(list.slice(0, 30)));
+      } catch (_) {}
+    }
 
     function formatExactDateTime(raw) {
       if (!raw) return "-";
@@ -492,13 +512,35 @@
       return Boolean(d.blocked) || d.status === "blocked" || d.status === "suspended";
     }
 
+    function showAuthenticatedAdmin(emailLabel) {
+      document.getElementById("adminAuthView").classList.add("hidden");
+      document.getElementById("adminMainView").classList.remove("hidden");
+      if (emailLabel) {
+        document.getElementById("adminSubTitle").textContent = `Admin Panel • ${emailLabel}`;
+      }
+
+      const savedPage = sessionStorage.getItem(ADMIN_PAGE_KEY);
+      if (savedPage && SUB_PAGES[savedPage]) {
+        window.openSubPage(savedPage, true);
+      } else {
+        window.backToDashboardHome(true);
+      }
+
+      renderNewsFeed();
+      startListeners();
+    }
+
+    // Page refresh လုပ်ချိန် ချက်ချင်း session ပြန်ဖော်ပြရန်
+    const cachedAdminEmail = localStorage.getItem(ADMIN_SESSION_KEY);
+    if (cachedAdminEmail) {
+      showAuthenticatedAdmin(cachedAdminEmail);
+    }
+
     onAuthStateChanged(auth, user => {
       if (user) {
-        document.getElementById("adminAuthView").classList.add("hidden");
-        document.getElementById("adminMainView").classList.remove("hidden");
-        document.getElementById("adminSubTitle").textContent = `Admin Panel • ${user.email}`;
-        startListeners();
-      } else {
+        localStorage.setItem(ADMIN_SESSION_KEY, user.email || "admin");
+        showAuthenticatedAdmin(user.email || "admin");
+      } else if (!localStorage.getItem(ADMIN_SESSION_KEY)) {
         document.getElementById("adminAuthView").classList.remove("hidden");
         document.getElementById("adminMainView").classList.add("hidden");
       }
@@ -510,34 +552,45 @@
       const msg = document.getElementById("adminAuthMsg");
       if (!email || !pass) { msg.textContent = "Email နှင့် Password ထည့်ပါ။"; return; }
       try {
-        await signInWithEmailAndPassword(auth, email, pass);
+        const cred = await signInWithEmailAndPassword(auth, email, pass);
+        const signedEmail = cred.user?.email || email;
+        localStorage.setItem(ADMIN_SESSION_KEY, signedEmail);
+        showAuthenticatedAdmin(signedEmail);
       } catch (_) {
         msg.textContent = "Email သို့မဟုတ် Password မှားယွင်းနေပါသည်။";
       }
     };
 
     window.logoutAdmin = async function() {
-      await signOut(auth);
+      localStorage.removeItem(ADMIN_SESSION_KEY);
+      sessionStorage.removeItem(ADMIN_PAGE_KEY);
+      await signOut(auth).catch(() => {});
+      document.getElementById("adminMainView").classList.add("hidden");
+      document.getElementById("adminAuthView").classList.remove("hidden");
     };
 
-    // လေးထောင့်အတုံးလေးတွေ နှိပ်ရင် Page အသစ်တစ်ခုအနေနဲ့ ပေါ်ခြင်း
-    window.openSubPage = function(pageId) {
+    window.openSubPage = function(pageId, skipScroll = false) {
       if (!SUB_PAGES[pageId]) return;
+      sessionStorage.setItem(ADMIN_PAGE_KEY, pageId);
       document.getElementById("dashboardHomeView").classList.add("hidden");
       document.getElementById("subPageContainer").classList.remove("hidden");
       Object.keys(SUB_PAGES).forEach(id => document.getElementById(id).classList.add("hidden"));
       document.getElementById(pageId).classList.remove("hidden");
       document.getElementById("subPageTitle").textContent = SUB_PAGES[pageId];
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      if (!skipScroll) window.scrollTo({ top: 0, behavior: "smooth" });
     };
 
-    window.backToDashboardHome = function() {
+    window.backToDashboardHome = function(skipScroll = false) {
+      sessionStorage.removeItem(ADMIN_PAGE_KEY);
       document.getElementById("subPageContainer").classList.add("hidden");
       document.getElementById("dashboardHomeView").classList.remove("hidden");
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      if (!skipScroll) window.scrollTo({ top: 0, behavior: "smooth" });
     };
 
     function startListeners() {
+      if (listenersStarted) return;
+      listenersStarted = true;
+
       getDoc(doc(db, "settings", "pricing")).then(snap => {
         if (snap.exists()) {
           const p = snap.data();
@@ -556,18 +609,24 @@
         });
         updateKpis();
         renderDriversPage();
-      });
+      }, () => {});
 
       onSnapshot(query(collection(db, "rideRequests"), orderBy("createdAt", "desc")), snap => {
         ridesList = [];
         snap.forEach(d => ridesList.push({ id: d.id, ...d.data() }));
         updateKpis();
         renderRidesPage();
-      });
+      }, () => {});
 
       onSnapshot(query(collection(db, "adminAlerts"), orderBy("createdAt", "desc")), snap => {
-        newsList = [];
-        snap.forEach(d => newsList.push({ id: d.id, ...d.data() }));
+        const fsItems = [];
+        snap.forEach(d => fsItems.push({ id: d.id, ...d.data() }));
+        const localOnly = loadSharedNews().filter(l => !fsItems.some(f => f.id === l.id || (f.title === l.title && f.message === l.message && f.createdAt === l.createdAt)));
+        newsList = [...fsItems, ...localOnly];
+        saveSharedNews(newsList);
+        renderNewsFeed();
+      }, () => {
+        newsList = loadSharedNews();
         renderNewsFeed();
       });
     }
@@ -781,7 +840,6 @@
       }, 150);
     };
 
-    // FACEBOOK STYLE NEWS PHOTO HANDLER
     window.handleNewsPhotoSelect = function(ev) {
       const file = ev.target.files?.[0];
       if (!file) {
@@ -793,14 +851,14 @@
       reader.onload = function(e) {
         const img = new Image();
         img.onload = function() {
-          const maxW = 800;
+          const maxW = 720;
           const scale = img.width > maxW ? maxW / img.width : 1;
           const canvas = document.createElement("canvas");
           canvas.width = Math.round(img.width * scale);
           canvas.height = Math.round(img.height * scale);
           const ctx = canvas.getContext("2d");
           ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-          selectedNewsPhotoDataUrl = canvas.toDataURL("image/jpeg", 0.72);
+          selectedNewsPhotoDataUrl = canvas.toDataURL("image/jpeg", 0.68);
           document.getElementById("newsPhotoPreviewImg").src = selectedNewsPhotoDataUrl;
           document.getElementById("newsPhotoPreviewWrap").classList.remove("hidden");
         };
@@ -822,22 +880,27 @@
         message: message || "",
         photoUrl: selectedNewsPhotoDataUrl || "",
         target: "all",
+        audience: ["passenger", "drivers"],
         createdAt: new Date().toISOString()
       };
 
-      try {
-        await addDoc(collection(db, "adminAlerts"), payload);
-      } catch (_) {}
-
-      newsList = [{ id: `news_${Date.now()}`, ...payload }, ...newsList];
+      const localEntry = { id: `news_${Date.now()}`, ...payload };
+      newsList = [localEntry, ...newsList];
+      saveSharedNews(newsList);
       renderNewsFeed();
+
+      try {
+        const docRef = await addDoc(collection(db, "adminAlerts"), payload);
+        newsList = newsList.map(n => n.id === localEntry.id ? { ...n, id: docRef.id } : n);
+        saveSharedNews(newsList);
+      } catch (_) {}
 
       document.getElementById("newsTitleInput").value = "";
       document.getElementById("newsContentInput").value = "";
       document.getElementById("newsPhotoFile").value = "";
       selectedNewsPhotoDataUrl = "";
       document.getElementById("newsPhotoPreviewWrap").classList.add("hidden");
-      document.getElementById("newsPostStatus").textContent = "✓ Post တင်ပြီးပါပြီ။";
+      document.getElementById("newsPostStatus").textContent = "✓ Passenger & Driver အားလုံးဆီ Post တင်ပြီးပါပြီ။";
     };
 
     function renderNewsFeed() {
@@ -847,9 +910,9 @@
               <div class="fb-post-head">
                 <div>
                   <div class="fb-post-author">🛺 ${n.title || "Mini Oway News"}</div>
-                  <div class="fb-post-time">🕒 ${formatExactDateTime(n.createdAt)}</div>
+                  <div class="fb-post-time">🕒 ${formatExactDateTime(n.createdAt)} • Passenger & Driver</div>
                 </div>
-                <span class="badge b-active">Posted</span>
+                <span class="badge b-active">All Users</span>
               </div>
               ${n.message ? `<div class="fb-post-text">${n.message}</div>` : ""}
               ${n.photoUrl ? `<img class="fb-post-img" src="${n.photoUrl}" alt="post photo">` : ""}
