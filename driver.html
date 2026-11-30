@@ -3,692 +3,501 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>YG - Driver Portal</title>
-  <!-- Leaflet CSS for Map -->
+  <title>Taikkyi Mini Oway - Driver App</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <style>
-    * {
-      box-sizing: border-box;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    :root {
+      --mint: #10b981;
+      --mint-light: #6ee7b7;
+      --sky: #0ea5e9;
+      --sky-light: #7dd3fc;
+      --grad-main: linear-gradient(135deg, #22c55e 0%, #38bdf8 100%);
+      --grad-soft: linear-gradient(135deg, #a7f3d0 0%, #bae6fd 100%);
+      --grad-btn: linear-gradient(90deg, #10b981 0%, #0ea5e9 100%);
+      --bg: #f0f9ff;
+      --text: #0f172a;
+      --muted: #64748b;
     }
-    body {
-      margin: 0;
-      background-color: #f4f5f7;
-      color: #111827;
-      display: flex;
-      flex-direction: column;
-      min-height: 100vh;
-      padding-bottom: 60px;
-    }
-    header {
-      background: #00b14f;
-      color: white;
-      padding: 14px 16px;
-      text-align: center;
-      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-    }
-    header h1 {
-      margin: 0;
-      font-size: 20px;
-      font-weight: 800;
-      letter-spacing: -0.5px;
-    }
-    header p {
-      margin: 2px 0 0 0;
-      font-size: 11px;
-      opacity: 0.9;
-    }
-    .container {
-      max-width: 480px;
-      width: 100%;
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); min-height: 100vh; }
+    .hidden { display: none !important; }
+
+    /* Shell */
+    .app-shell {
+      max-width: 460px;
       margin: 0 auto;
-      padding: 12px;
-    }
-    .card {
-      background: #ffffff;
-      padding: 20px;
-      border-radius: 12px;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
-      margin-bottom: 14px;
-    }
-    .card h2 {
-      font-size: 18px;
-      margin-top: 0;
-      margin-bottom: 8px;
-      color: #111827;
-      text-align: center;
-    }
-    .sub-title {
-      font-size: 13px;
-      color: #6b7280;
-      margin-bottom: 16px;
-      text-align: center;
-    }
-    input, select {
-      width: 100%;
-      padding: 12px 14px;
-      margin-bottom: 12px;
-      border: 1px solid #e5e7eb;
-      border-radius: 8px;
-      font-size: 14px;
-      outline: none;
-      background: #f9fafb;
-    }
-    input:focus, select:focus {
-      border-color: #00b14f;
-      background: #ffffff;
-    }
-    .password-container {
+      background: #f8fafc;
+      min-height: 100vh;
+      padding-bottom: 74px;
       position: relative;
-      width: 100%;
-    }
-    .password-container input {
-      padding-right: 44px;
-    }
-    .toggle-eye {
-      position: absolute;
-      right: 12px;
-      top: 42%;
-      transform: translateY(-50%);
-      background: none;
-      border: none;
-      cursor: pointer;
-      font-size: 16px;
-      color: #6b7280;
-      padding: 0;
-    }
-    button.btn-primary {
-      width: 100%;
-      background-color: #00b14f;
-      color: white;
-      border: none;
-      border-radius: 8px;
-      font-size: 15px;
-      font-weight: bold;
-      padding: 12px;
-      cursor: pointer;
-    }
-    button.btn-primary:hover {
-      background-color: #009643;
-    }
-    button.btn-secondary {
-      background-color: #ffffff;
-      color: #00b14f;
-      border: 1.5px solid #00b14f;
-      border-radius: 8px;
-      font-size: 14px;
-      font-weight: bold;
-      padding: 11px;
-      cursor: pointer;
-      width: 100%;
-    }
-    .link-btn {
-      display: inline-block;
-      color: #00b14f;
-      font-size: 13px;
-      text-decoration: none;
-      margin-top: 12px;
-      background: none;
-      border: none;
-      cursor: pointer;
-      font-weight: 600;
-    }
-    .divider {
-      border-bottom: 1px solid #f3f4f6;
-      margin: 14px 0;
-    }
-    .note {
-      font-size: 12px;
-      color: #ef4444;
-      margin-top: 8px;
-      text-align: center;
-      word-break: break-all;
-    }
-    .hidden {
-      display: none !important;
+      box-shadow: 0 0 24px rgba(15, 23, 42, 0.08);
     }
 
-    /* Map & Fullscreen Toggle */
-    .map-wrapper {
-      position: relative;
-      width: 100%;
-      margin-bottom: 12px;
-    }
-    #map {
-      width: 100%;
-      height: 180px;
-      border-radius: 12px;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
-      z-index: 1;
-      transition: all 0.3s ease;
-    }
-    .map-wrapper.fullscreen {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100vw;
-      height: 100vh;
-      z-index: 9999;
-      background: #000;
-      padding: 0;
-      margin: 0;
-    }
-    .map-wrapper.fullscreen #map {
-      width: 100vw;
-      height: 100vh;
-      border-radius: 0;
-    }
-    .fullscreen-btn {
-      position: absolute;
-      top: 10px;
-      right: 10px;
-      z-index: 1000;
-      background: white;
-      border: 1px solid #ccc;
-      padding: 6px 10px;
-      border-radius: 6px;
-      font-size: 12px;
-      font-weight: bold;
-      cursor: pointer;
-      box-shadow: 0 2px 4px rgba(0,0,0,0.2);
-    }
-
-    /* Duty Bar */
-    .duty-bar {
+    /* Header */
+    .driver-header {
+      background: var(--grad-main);
+      color: #ffffff;
+      padding: 16px 16px 26px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      background: #ffffff;
-      padding: 10px 14px;
-      border-radius: 12px;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
-      margin-bottom: 12px;
+      border-bottom-left-radius: 22px;
+      border-bottom-right-radius: 22px;
+      box-shadow: 0 4px 14px rgba(14, 165, 233, 0.25);
     }
-    .driver-status-text {
-      font-size: 13px;
-      font-weight: bold;
-      color: #00b14f;
+    .brand-row { display: flex; align-items: center; gap: 10px; }
+    .tuk-logo {
+      width: 44px; height: 44px; border-radius: 14px;
+      background: rgba(255,255,255,0.22);
+      display: flex; align-items: center; justify-content: center; font-size: 24px;
+    }
+    .brand-row h1 { margin: 0; font-size: 17px; font-weight: 800; }
+    .brand-row p { margin: 2px 0 0; font-size: 12px; opacity: 0.92; }
+    .bell-wrap {
+      position: relative; width: 38px; height: 38px; border-radius: 50%;
+      background: rgba(255,255,255,0.22); border: none; color: #fff;
+      font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center;
+    }
+    .bell-badge {
+      position: absolute; top: -3px; right: -3px; background: #ef4444; color: #fff;
+      font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 999px;
+    }
+
+    /* Auth Fallback Card (if opened directly without login) */
+    .auth-card {
+      margin: 24px 16px; background: #ffffff; padding: 24px 20px;
+      border-radius: 20px; box-shadow: 0 4px 16px rgba(15,23,42,0.07); text-align: center;
+    }
+    .pill-input {
+      width: 100%; padding: 13px 18px; border-radius: 999px;
+      border: 1.5px solid #cbd5e1; background: #f8fafc;
+      font-size: 14px; margin-bottom: 12px; outline: none; text-align: center;
+    }
+    .pill-input:focus { border-color: var(--sky); background: #ffffff; }
+    .btn-grad {
+      width: 100%; padding: 13px; border-radius: 14px; border: none;
+      background: var(--grad-btn); color: #ffffff; font-weight: 800;
+      font-size: 15px; cursor: pointer; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25);
+    }
+
+    /* Driver Profile Hero Card */
+    .profile-hero {
+      margin: -18px 14px 12px;
+      background: #ffffff;
+      border-radius: 18px;
+      padding: 14px;
       display: flex;
       align-items: center;
-      gap: 6px;
+      justify-content: space-between;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+      border: 1px solid #e0f2fe;
     }
-    .status-dot {
-      width: 10px;
-      height: 10px;
-      background-color: #00b14f;
-      border-radius: 50%;
+    .hero-left { display: flex; align-items: center; gap: 12px; }
+    .driver-avatar {
+      width: 58px; height: 58px; border-radius: 50%;
+      background: var(--grad-soft); border: 2.5px solid #38bdf8;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 26px; overflow: hidden; flex-shrink: 0;
     }
-    .status-dot.offline {
-      background-color: #9ca3af;
+    .driver-avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .hero-left h2 { margin: 0; font-size: 17px; font-weight: 800; }
+    .rating-sub { font-size: 12px; color: var(--muted); margin-top: 2px; font-weight: 600; }
+    .online-chip {
+      padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 800;
+      background: #dcfce7; color: #15803d; display: inline-flex; align-items: center; gap: 5px;
     }
-    .duty-switch {
-      position: relative;
-      display: inline-block;
-      width: 46px;
-      height: 24px;
+    .online-chip.offline { background: #f1f5f9; color: #64748b; }
+
+    /* 4 Stat Row */
+    .stats-4 {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+      margin: 0 14px 12px;
     }
-    .duty-switch input {
-      opacity: 0;
-      width: 0;
-      height: 0;
+    .stat-mini {
+      background: #ffffff; padding: 10px 6px; border-radius: 14px;
+      text-align: center; box-shadow: 0 2px 8px rgba(15,23,42,0.04);
+      border: 1px solid #e0f2fe;
     }
+    .stat-mini .ico { font-size: 17px; }
+    .stat-mini small { display: block; font-size: 10px; color: var(--muted); margin: 3px 0 2px; }
+    .stat-mini strong { font-size: 13px; font-weight: 800; color: #0f172a; }
+
+    /* Duty Toggle Banner */
+    .duty-banner {
+      margin: 0 14px 12px;
+      padding: 12px 16px;
+      border-radius: 16px;
+      background: var(--grad-soft);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border: 1px solid #7dd3fc;
+    }
+    .duty-banner.off { background: #e2e8f0; border-color: #cbd5e1; }
+    .switch { position: relative; display: inline-block; width: 50px; height: 28px; }
+    .switch input { opacity: 0; width: 0; height: 0; }
     .slider {
-      position: absolute;
-      cursor: pointer;
-      top: 0; left: 0; right: 0; bottom: 0;
-      background-color: #ccc;
-      transition: .3s;
-      border-radius: 34px;
+      position: absolute; cursor: pointer; inset: 0; background: #94a3b8;
+      transition: 0.3s; border-radius: 999px;
     }
     .slider:before {
-      position: absolute;
-      content: "";
-      height: 18px;
-      width: 18px;
-      left: 3px;
-      bottom: 3px;
-      background-color: white;
-      transition: .3s;
-      border-radius: 50%;
+      position: absolute; content: ""; height: 22px; width: 22px; left: 3px; bottom: 3px;
+      background: #fff; transition: 0.3s; border-radius: 50%;
     }
-    input:checked + .slider {
-      background-color: #00b14f;
+    input:checked + .slider { background: var(--grad-btn); }
+    input:checked + .slider:before { transform: translateX(22px); }
+
+    /* New Ride Request Card */
+    .card-panel {
+      background: #ffffff; margin: 0 14px 12px; padding: 14px;
+      border-radius: 16px; box-shadow: 0 3px 12px rgba(15,23,42,0.05);
+      border: 1px solid #bae6fd;
     }
-    input:checked + .slider:before {
-      transform: translateX(22px);
+    .req-header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 10px; font-weight: 800; font-size: 15px;
+    }
+    .count-pill {
+      background: #ef4444; color: #fff; font-size: 11px;
+      padding: 2px 8px; border-radius: 999px;
+    }
+    .req-item {
+      border: 1.5px solid #e0f2fe; border-radius: 14px; padding: 12px;
+      margin-bottom: 10px; background: #f8fafc;
+    }
+    .req-route-row {
+      display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;
+    }
+    .fare-box {
+      background: var(--grad-soft); padding: 7px 11px; border-radius: 12px;
+      text-align: right; font-size: 12px; font-weight: 800; color: #065f46;
+    }
+    .btn-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .btn-accept {
+      padding: 11px; border-radius: 12px; border: none;
+      background: var(--grad-btn); color: #fff; font-weight: 800; font-size: 14px; cursor: pointer;
+    }
+    .btn-reject {
+      padding: 11px; border-radius: 12px; border: none;
+      background: #ef4444; color: #fff; font-weight: 800; font-size: 14px; cursor: pointer;
     }
 
-    /* Ride Cards & Mission Buttons */
-    .yg-ride-card {
-      background: #ffffff;
-      border-radius: 12px;
-      padding: 14px;
-      margin-bottom: 12px;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
-      border: 1px solid #f3f4f6;
+    /* Quick 6-Action Grid */
+    .quick-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+      margin: 0 14px 14px;
     }
-    .card-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding-bottom: 8px;
-      border-bottom: 1px solid #f3f4f6;
-      margin-bottom: 10px;
+    .quick-tile {
+      background: #ffffff; border: 1px solid #e0f2fe; border-radius: 14px;
+      padding: 14px 8px; text-align: center; cursor: pointer;
+      box-shadow: 0 2px 8px rgba(15,23,42,0.04); transition: 0.15s;
     }
-    .service-type {
-      font-size: 12px;
-      font-weight: bold;
-      color: #00b14f;
-      background: #e6f7ed;
-      padding: 3px 8px;
-      border-radius: 20px;
+    .quick-tile:active { transform: scale(0.97); }
+    .quick-tile .q-ico { font-size: 22px; margin-bottom: 5px; }
+    .quick-tile span { font-size: 12px; font-weight: 700; color: #1e293b; }
+
+    /* Trip In Progress Screen */
+    .sub-topbar {
+      background: var(--grad-main); color: #fff; padding: 14px 16px;
+      display: flex; align-items: center; gap: 12px; font-weight: 800; font-size: 17px;
     }
-    .payment-badge {
-      font-size: 11px;
-      font-weight: bold;
-      background: #f3f4f6;
-      color: #374151;
-      padding: 3px 8px;
-      border-radius: 6px;
+    .status-strip {
+      margin: 12px 14px; padding: 10px 14px; border-radius: 14px;
+      background: var(--grad-soft); display: flex; align-items: center; gap: 10px;
     }
-    .route-timeline {
-      position: relative;
-      padding-left: 18px;
-      margin-bottom: 10px;
+    #tripProgressMap, #areaFullMap {
+      height: 210px; margin: 0 14px 12px; border-radius: 16px;
+      border: 2px solid #7dd3fc; z-index: 1;
     }
-    .route-timeline::before {
-      content: '';
-      position: absolute;
-      left: 4px;
-      top: 8px;
-      bottom: 8px;
-      width: 2px;
-      background: #e5e7eb;
+    .metrics-3 {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+      margin: 0 14px 12px;
     }
-    .route-point {
-      position: relative;
-      margin-bottom: 8px;
+    .m-card {
+      background: #ffffff; padding: 10px 6px; border-radius: 14px;
+      text-align: center; border: 1px solid #bae6fd;
     }
-    .route-point:last-child {
-      margin-bottom: 0;
+    .m-card small { display: block; font-size: 11px; color: var(--muted); }
+    .m-card strong { font-size: 15px; color: #0284c7; }
+    .details-box {
+      margin: 0 14px 12px; background: #ffffff; border-radius: 16px;
+      border: 1px solid #bae6fd; overflow: hidden;
     }
-    .point-dot {
-      position: absolute;
-      left: -18px;
-      top: 4px;
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
+    .details-head {
+      background: var(--grad-soft); padding: 10px 14px;
+      display: flex; justify-content: space-between; font-weight: 800; font-size: 14px; cursor: pointer;
     }
-    .dot-start { background: #00b14f; }
-    .dot-end { background: #ef4444; }
-    
-    .point-label {
-      font-size: 10px;
-      color: #9ca3af;
+    .details-body { padding: 12px 14px; font-size: 13px; }
+    .btn-outline-mint {
+      width: calc(100% - 28px); margin: 8px 14px 0; padding: 12px;
+      border-radius: 14px; border: 2px solid var(--mint); background: #ffffff;
+      color: #059669; font-weight: 800; font-size: 15px; cursor: pointer;
     }
-    .point-name {
-      font-size: 14px;
-      font-weight: 600;
-      color: #111827;
-      text-decoration: none;
-      display: flex;
-      align-items: center;
-      gap: 4px;
-    }
-    .point-name:hover {
-      color: #00b14f;
-    }
-    .passenger-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background: #f9fafb;
-      padding: 8px 10px;
-      border-radius: 8px;
-      margin-bottom: 10px;
-    }
-    .yg-call-btn {
-      background: #00b14f;
-      color: white;
-      text-decoration: none;
-      padding: 5px 12px;
-      border-radius: 20px;
-      font-size: 12px;
-      font-weight: bold;
-    }
-    
-    .mission-btn {
-      width: 100%;
-      border: none;
-      padding: 12px;
-      border-radius: 8px;
-      font-size: 14px;
-      font-weight: bold;
-      cursor: pointer;
-      color: white;
-    }
-    .btn-accept { background: #00b14f; }
-    .btn-start { background: #3b82f6; }
-    .btn-complete { background: #ef4444; }
 
     /* Bottom Navigation */
     .bottom-nav {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      height: 56px;
-      background: #ffffff;
-      display: flex;
-      justify-content: space-around;
-      align-items: center;
-      border-top: 1px solid #e5e7eb;
-      box-shadow: 0 -2px 8px rgba(0,0,0,0.05);
-      z-index: 1000;
+      position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+      width: 100%; max-width: 460px; height: 62px;
+      background: #ffffff; border-top: 1px solid #e2e8f0;
+      display: grid; grid-template-columns: repeat(4, 1fr); z-index: 300;
     }
-    .nav-item {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      color: #9ca3af;
-      font-size: 11px;
-      background: none;
-      border: none;
-      cursor: pointer;
-      padding: 4px;
+    .nav-btn {
+      background: none; border: none; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 3px;
+      font-size: 11px; font-weight: 700; color: #64748b; cursor: pointer;
     }
-    .nav-item.active {
-      color: #00b14f;
-      font-weight: bold;
-    }
-    .nav-icon {
-      font-size: 18px;
-      margin-bottom: 2px;
+    .nav-btn.active { color: #0284c7; }
+    .nav-btn.active .nav-ico {
+      background: var(--grad-soft); padding: 3px 12px; border-radius: 999px; color: #065f46;
     }
 
-    /* Modal Styling */
-    .modal-overlay {
-      position: fixed;
-      top: 0; left: 0; right: 0; bottom: 0;
-      background: rgba(0, 0, 0, 0.6);
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      z-index: 10000;
-      padding: 16px;
+    /* Modal */
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6);
+      display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 500;
     }
-    .modal-card {
-      background: #fff;
-      border-radius: 12px;
-      padding: 20px;
-      width: 100%;
-      max-width: 400px;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    .modal-box {
+      background: #ffffff; border-radius: 18px; padding: 20px; width: 100%; max-width: 390px;
+      max-height: 85vh; overflow-y: auto;
     }
   </style>
 </head>
 <body>
-  <header>
-    <h1>🛺 YG</h1>
-    <p>Driver Portal</p>
-  </header>
 
-  <main class="container">
-    <section id="signInCard" class="card">
-      <h2>အကောင့်ဝင်ရန်</h2>
-      <input id="signinEmail" type="email" placeholder="Gmail လိပ်စာ">
-      
-      <div class="password-container">
-        <input id="signinPassword" type="password" placeholder="စကားဝှက် (Password)">
-        <button type="button" class="toggle-eye" onclick="togglePassword('signinPassword', this)">👁️</button>
-      </div>
-
-      <button class="btn-primary" onclick="handleSignIn()">အကောင့်ဝင်မည်</button>
-      
-      <div style="text-align: center;">
-        <button onclick="switchView('resetPasswordCard')" class="link-btn">စကားဝှက် မေ့နေပါသလား?</button>
-      </div>
-
-      <div class="divider"></div>
-
-      <button class="btn-secondary" onclick="switchView('signupStep1')">အကောင့်အသစ်ဖွင့်ရန် (Sign Up)</button>
-      <p id="signinMsg" class="note"></p>
-    </section>
-
-    <section id="resetPasswordCard" class="card hidden">
-      <h2>စကားဝှက် ပြန်လည်ရယူရန်</h2>
-      <p class="sub-title">သင့်အကောင့်၏ Gmail နှင့် ဖုန်းနံပါတ်ကို စစ်ဆေး၍ စကားဝှက်အသစ် ပြောင်းပါမည်။</p>
-      
-      <input id="recoveryEmail" type="email" placeholder="Gmail လိပ်စာ">
-      <input id="recoveryPhone" type="tel" placeholder="ဖုန်းနံပါတ်">
-      
-      <div class="password-container">
-        <input id="recoveryNewPass" type="password" placeholder="စကားဝှက်အသစ် (အနည်းဆုံး ၆ လုံး)">
-        <button type="button" class="toggle-eye" onclick="togglePassword('recoveryNewPass', this)">👁️</button>
-      </div>
-
-      <button class="btn-primary" onclick="handleAccountRecovery()">စကားဝှက်အသစ် ပြောင်းမည်</button>
-      
-      <div style="text-align: center;">
-        <button onclick="switchView('signInCard')" class="link-btn" style="color: #6b7280;">မလုပ်ဆောင်တော့ပါ (နောက်သို့)</button>
-      </div>
-      <p id="recoveryMsg" class="note"></p>
-    </section>
-
-    <section id="signupStep1" class="card hidden">
-      <h2>အကောင့်အသစ်ဖွင့်ခြင်း</h2>
-      <p class="sub-title">အဆင့် ၁/၂ - အခြေခံအချက်အလက်များ</p>
-      
-      <input id="signupFullName" placeholder="နာမည်အပြည့်အစုံ">
-      <input id="signupPhone" type="tel" placeholder="ဖုန်းနံပါတ် (ဥပမာ - 09123456789)">
-      <input id="signupNrc" placeholder="NRC နံပါတ် (ဥပမာ - ၁၂/မဂတ(နိုင်)၁၂၃၄၅၆)">
-      <input id="signupVehicleType" placeholder="ယာဉ်အမျိုးအစား (ဥပမာ - သုံးဘီး/ဆိုင်ကယ်)">
-      <input id="signupVehicleNo" placeholder="ယာဉ်နံပါတ် (ဥပမာ - YGN 1A/1234)">
-      <input id="signupAge" type="number" placeholder="အသက်">
-      <input id="signupEmail" type="email" placeholder="Gmail လိပ်စာ">
-      
-      <div class="password-container">
-        <input id="signupPassword" type="password" placeholder="စကားဝှက် (အနည်းဆုံး ၆ လုံး)">
-        <button type="button" class="toggle-eye" onclick="togglePassword('signupPassword', this)">👁️</button>
-      </div>
-
-      <div class="password-container">
-        <input id="signupConfirmPassword" type="password" placeholder="စကားဝှက်ကို ထပ်မံထည့်ပါ">
-        <button type="button" class="toggle-eye" onclick="togglePassword('signupConfirmPassword', this)">👁️</button>
-      </div>
-
-      <button class="btn-primary" onclick="goToNrcVerifyStep()">ရှေ့သို့ (NRC အတည်ပြုရန်)</button>
-      <div style="text-align: center;">
-        <button onclick="switchView('signInCard')" class="link-btn">ရှိပြီးသားအကောင့်သို့ ပြန်သွားရန်</button>
-      </div>
-      <p id="signupStep1Msg" class="note"></p>
-    </section>
-
-    <section id="nrcVerifyStepCard" class="card hidden">
-      <h2>NRC အတည်ပြုခြင်း</h2>
-      <p class="sub-title" id="nrcInstruction">NRC နံပါတ်၏ <strong>နောက်ဆုံး ဂဏန်း (၆) လုံး</strong> ကို ရိုက်ထည့်ပါ -</p>
-      
-      <input id="nrcLast6Digits" type="text" maxlength="6" placeholder="123456" style="text-align: center; font-size: 22px; letter-spacing: 6px; font-weight: bold;">
-
-      <button class="btn-primary" onclick="verifyNrcAndSignUp()">အတည်ပြုပြီး အကောင့်ဖွင့်မည်</button>
-      <div style="text-align: center;">
-        <button onclick="switchView('signupStep1')" class="link-btn" style="color: #6b7280;">နောက်သို့ ပြန်သွားရန်</button>
-      </div>
-      <p id="nrcVerifyMsg" class="note"></p>
-    </section>
-
-    <section id="dashboardTab" class="dashboard-section hidden">
-      <div class="duty-bar">
-        <div class="driver-status-text" id="statusLabel">
-          <span class="status-dot" id="statusDot"></span>
-          <span id="statusText">အလုပ်စတင်နေသည် (On Duty)</span>
+  <!-- FALLBACK LOGIN VIEW -->
+  <div id="driverAuthView" class="app-shell">
+    <div class="driver-header" style="border-radius:0;">
+      <div class="brand-row">
+        <div class="tuk-logo">🛺</div>
+        <div>
+          <h1>Taikkyi Mini Oway</h1>
+          <p>Driver App Portal</p>
         </div>
-        <label class="duty-switch">
-          <input type="checkbox" id="dutyToggle" onchange="toggleDutyStatus(this)">
+      </div>
+      <a href="index.html" style="color:#fff;font-size:13px;font-weight:700;text-decoration:none;">← Home</a>
+    </div>
+    <div class="auth-card">
+      <h2 style="margin-top:0;">Driver Sign in</h2>
+      <input id="dPhoneInput" class="pill-input" type="tel" placeholder="ဖုန်းနံပါတ် (09xxxxxxxxx)">
+      <input id="dPassInput" class="pill-input" type="password" placeholder="စကားဝှက် (Password)">
+      <button class="btn-grad" onclick="loginDriver()">အကောင့်ဝင်မည်</button>
+      <p id="dAuthMsg" style="color:#ef4444;font-size:12px;margin-top:10px;"></p>
+      <p style="font-size:12px;color:var(--muted);margin-top:14px;">
+        အကောင့်မရှိသေးပါက <a href="index.html" style="color:#0284c7;font-weight:700;">Register စာမျက်နှာ</a> တွင် အသစ်ဖွင့်ပါ။
+      </p>
+    </div>
+  </div>
+
+  <!-- MAIN DRIVER APP -->
+  <div id="driverMainApp" class="app-shell hidden">
+
+    <!-- TAB 1: HOME DASHBOARD -->
+    <div id="tabHome">
+      <div class="driver-header">
+        <div class="brand-row">
+          <div class="tuk-logo">🛺</div>
+          <div>
+            <h1>Taikkyi Mini Oway</h1>
+            <p>Driver App</p>
+          </div>
+        </div>
+        <button class="bell-wrap" onclick="alert('ခရီးစဉ်တောင်းဆိုမှုများကို အောက်တွင် စစ်ဆေးနိုင်ပါသည်။')">
+          🔔<span class="bell-badge" id="reqBellCount">0</span>
+        </button>
+      </div>
+
+      <!-- Profile Hero -->
+      <div class="profile-hero">
+        <div class="hero-left">
+          <div class="driver-avatar" id="heroAvatar">🧑🏽‍✈️</div>
+          <div>
+            <h2 id="heroName">Driver</h2>
+            <div class="rating-sub">⭐ <span id="heroRating">4.9</span> (<span id="heroTripsCount">0</span> trips)</div>
+          </div>
+        </div>
+        <span class="online-chip offline" id="heroOnlineChip">● Offline</span>
+      </div>
+
+      <!-- 4 Stats Grid -->
+      <div class="stats-4">
+        <div class="stat-mini"><div class="ico">🛺</div><small>Today Rides</small><strong id="statTodayRides">0</strong></div>
+        <div class="stat-mini"><div class="ico">💰</div><small>Today Earnings</small><strong id="statTodayEarn">0 MMK</strong></div>
+        <div class="stat-mini"><div class="ico">📍</div><small>Total KM</small><strong id="statTotalKm">0.0 km</strong></div>
+        <div class="stat-mini"><div class="ico">⭐</div><small>Rating</small><strong id="statRating">4.9</strong></div>
+      </div>
+
+      <!-- Online / Offline Switch -->
+      <div class="duty-banner off" id="dutyBanner">
+        <div>
+          <strong style="font-size:15px;" id="dutyTitle">You are Offline</strong>
+          <div style="font-size:12px;color:var(--muted);" id="dutySub">ခရီးစဉ်လက်ခံရန် Online ဖွင့်ပါ</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="dutySwitch" onchange="toggleDriverOnline(this.checked)">
           <span class="slider"></span>
         </label>
       </div>
 
-      <div class="map-wrapper" id="mapWrapper">
-        <button class="fullscreen-btn" onclick="toggleMapFullscreen()">ᛝ Fullscreen</button>
-        <div id="map"></div>
-      </div>
-
-      <h3 style="font-size: 14px; margin: 10px 0 8px 0; color: #374151;">📥 တောင်းဆိုထားသော ခရီးစဉ်များ (Available Requests)</h3>
-      <div id="rideList">
-        <p class="sub-title">ခရီးစဉ်များကို ရှာဖွေနေပါသည်...</p>
-      </div>
-    </section>
-
-    <section id="earningsTab" class="dashboard-section hidden">
-      <div class="card" style="padding: 14px;">
-        <h2>💰 ဝင်ငွေ နှင့် လက်ခံထားသော ခရီးစဉ်များ</h2>
-        <div style="background: #e6f7ed; padding: 16px; border-radius: 10px; text-align: center; margin-bottom: 12px;">
-          <p style="margin:0; font-size: 12px; color: #00b14f;">ဒီနေ့ ရရှိသော ဝင်ငွေစုစုပေါင်း</p>
-          <h1 style="margin:4px 0 0 0; color: #00b14f;" id="todayEarnings">0 KS</h1>
-          <button onclick="openEarningsBreakdown()" class="link-btn" style="margin-top: 8px;">📊 ဝင်ငွေ မှတ်တမ်းအသေးစိတ် ကြည့်မည်</button>
+      <!-- New Ride Request Section -->
+      <div class="card-panel">
+        <div class="req-header">
+          <span>🔔 New Ride Request</span>
+          <span class="count-pill" id="pendingCountPill">0</span>
+        </div>
+        <div id="pendingRequestsList">
+          <p style="font-size:13px;color:var(--muted);text-align:center;margin:8px 0;">တောင်းဆိုထားသော ခရီးစဉ် မရှိသေးပါ။</p>
         </div>
       </div>
 
-      <div id="activeNavigationCard" class="card hidden" style="background: #121212; color: #ffffff; border-radius: 12px; padding: 12px; border: 1px solid #333;">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-          <span style="font-size: 13px; color: #00ff66; font-weight: bold;" id="navRouteTitle">လမ်းကြောင်း</span>
-          <div style="background: #222; padding: 4px 10px; border-radius: 20px; font-size: 15px; font-weight: bold; font-family: monospace; color: #fff;" id="liveTimer">00:00:00</div>
-        </div>
+      <!-- 6 Quick Actions -->
+      <div class="quick-grid">
+        <div class="quick-tile" onclick="switchDriverTab('tabHistory', document.querySelectorAll('.nav-btn')[2])"><div class="q-ico">🕒</div><span>My Trips</span></div>
+        <div class="quick-tile" onclick="openEarningsModal()"><div class="q-ico">👛</div><span>Earnings</span></div>
+        <div class="quick-tile" onclick="switchDriverTab('tabAccount', document.querySelectorAll('.nav-btn')[3])"><div class="q-ico">👤</div><span>Profile</span></div>
+        <div class="quick-tile" onclick="openEditModal()"><div class="q-ico">⚙️</div><span>Settings</span></div>
+        <div class="quick-tile" onclick="triggerDriverSOS()"><div class="q-ico">🚨</div><span>SOS</span></div>
+        <div class="quick-tile" onclick="alert('Taikkyi Mini Oway Support: 09-777-888-999')"><div class="q-ico">🎧</div><span>Support</span></div>
+      </div>
+    </div>
 
-        <div style="display: flex; justify-content: space-between; align-items: center; background: #1a1a1a; padding: 10px 14px; border-radius: 8px; margin-bottom: 10px; border: 1px solid #333;">
-          <span style="font-size: 12px; color: #aaa;">ခန့်မှန်း ဝင်ငွေ (Amount):</span>
-          <span style="font-size: 18px; font-weight: bold; color: #00ff66;" id="liveCalculatedAmount">2000 KS</span>
-        </div>
+    <!-- ACTIVE TRIP IN PROGRESS VIEW (OVERLAY ON HOME/MAP) -->
+    <div id="activeTripScreen" class="hidden">
+      <div class="sub-topbar">
+        <span style="cursor:pointer;" onclick="hideTripScreenTemporarily()">←</span>
+        <span>Trip in Progress</span>
+      </div>
 
-        <div style="position: relative; width: 100%; height: 200px; margin-bottom: 12px; border-radius: 8px; overflow: hidden;">
-          <div id="activeMap" style="width: 100%; height: 100%;"></div>
-          <div style="position: absolute; bottom: 10px; right: 10px; background: rgba(0,0,0,0.8); border: 2px solid #333; padding: 6px 12px; border-radius: 8px; text-align: center; z-index: 1000;">
-            <div style="font-size: 22px; font-weight: bold; color: #ffffff; line-height: 1;" id="liveCurrentSpeed">0</div>
-            <div style="font-size: 9px; color: #aaa; text-transform: uppercase;">km/h</div>
+      <div class="status-strip">
+        <span style="font-size:28px;">🛺</span>
+        <div>
+          <strong style="font-size:15px;" id="activeTripHeadline">On Trip</strong>
+          <div style="font-size:12px;color:#065f46;" id="activeTripSub">Take the passenger to destination</div>
+        </div>
+      </div>
+
+      <div id="tripProgressMap"></div>
+
+      <div class="metrics-3">
+        <div class="m-card"><small>Distance</small><strong id="liveKmText">0.0 km</strong></div>
+        <div class="m-card"><small>Time</small><strong id="liveTimeText">0 min</strong></div>
+        <div class="m-card"><small>Estimated Fare</small><strong id="liveFareText">2,000 MMK</strong></div>
+      </div>
+
+      <div class="details-box">
+        <div class="details-head" onclick="document.getElementById('tripDetailsBody').classList.toggle('hidden')">
+          <span>Trip Details</span>
+          <span>⌃</span>
+        </div>
+        <div class="details-body" id="tripDetailsBody">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <div><small style="color:var(--muted);">Passenger</small><div style="font-weight:800;" id="tripPassengerName">Passenger</div></div>
+            <a id="tripPassengerCall" href="#" style="background:var(--grad-btn);color:#fff;padding:7px 12px;border-radius:999px;text-decoration:none;font-weight:700;">📞 Call</a>
           </div>
+          <div style="margin-bottom:6px;">🟢 <strong>Pickup:</strong> <span id="tripPickupText">-</span></div>
+          <div>🔴 <strong>Destination:</strong> <span id="tripDestText">-</span></div>
         </div>
-
-        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 12px;">
-          <div style="background: #1a1a1a; padding: 10px 4px; border-radius: 8px; text-align: center; border: 1px solid #2a2a2a;">
-            <div style="font-size: 16px; font-weight: bold; color: #00ff66;" id="liveDistance">0.00</div>
-            <div style="font-size: 9px; color: #888; margin-top: 2px;">km</div>
-            <div style="font-size: 10px; font-weight: bold; color: #fff; margin-top: 4px;">Distance</div>
-          </div>
-          <div style="background: #1a1a1a; padding: 10px 4px; border-radius: 8px; text-align: center; border: 1px solid #2a2a2a;">
-            <div style="font-size: 16px; font-weight: bold; color: #00ff66;" id="liveAvgSpeed">0</div>
-            <div style="font-size: 9px; color: #888; margin-top: 2px;">km/h</div>
-            <div style="font-size: 10px; font-weight: bold; color: #fff; margin-top: 4px;">Avg. Speed</div>
-          </div>
-          <div style="background: #1a1a1a; padding: 10px 4px; border-radius: 8px; text-align: center; border: 1px solid #2a2a2a;">
-            <div style="font-size: 16px; font-weight: bold; color: #00ff66;" id="liveMaxSpeed">0</div>
-            <div style="font-size: 9px; color: #888; margin-top: 2px;">km/h</div>
-            <div style="font-size: 10px; font-weight: bold; color: #fff; margin-top: 4px;">Max. Speed</div>
-          </div>
-        </div>
-
-        <button class="mission-btn btn-complete" id="endRideBtn" style="background: #ef4444; color: white; font-weight: bold; padding: 12px; border-radius: 8px; border: none; width: 100%; cursor: pointer;">ခရီးစဉ် ပြီးဆုံးမည် (Complete Ride)</button>
       </div>
 
-      <h3 style="font-size: 14px; margin: 10px 0 8px 0; color: #374151;">🚕 သင်လက်ခံထားသော ခရီးစဉ်များ (Active Missions)</h3>
-      <div id="myActiveRideList">
-        <p class="sub-title">လက်ခံထားသော ခရီးစဉ် မရှိသေးပါ။</p>
-      </div>
-    </section>
+      <button class="btn-grad" style="width:calc(100% - 28px);margin:0 14px;" id="btnStartOrArrived" onclick="markTripStarted()">🏁 Start / Arrived at Pickup</button>
+      <button class="btn-outline-mint" onclick="completeCurrentTrip()">✓ Complete Trip</button>
+    </div>
 
-    <section id="settingsTab" class="dashboard-section hidden">
-      <div class="card">
-        <h2>⚙️ ယာဉ်မောင်း ပြင်ဆင်ချက်များ</h2>
-        <div style="text-align: left; margin-bottom: 16px;">
-          <p><strong>နာမည်:</strong> <span id="profileName">-</span></p>
-          <p><strong>ဖုန်းနံပါတ်:</strong> <span id="profilePhone">-</span></p>
-          <p><strong>Gmail:</strong> <span id="profileEmail">-</span></p>
-          <p><strong>NRC:</strong> <span id="profileNrc">-</span></p>
-          <p><strong>ယာဉ်အမျိုးအစား:</strong> <span id="profileVehicleType">-</span></p>
-          <p><strong>ယာဉ်နံပါတ်:</strong> <span id="profileVehicleNo">-</span></p>
+    <!-- TRIP COMPLETED SUMMARY VIEW -->
+    <div id="tripCompletedScreen" class="hidden">
+      <div class="sub-topbar" style="justify-content:center;">✓ Trip Completed</div>
+      <div class="card-panel" style="margin-top:16px;text-align:center;">
+        <div style="font-size:52px;">🛺</div>
+        <h2 style="margin:6px 0;">Trip Completed!</h2>
+        <p style="font-size:13px;color:var(--muted);margin:0 0 12px;">Thank you for your service!</p>
+
+        <div style="background:var(--grad-soft);padding:10px;border-radius:12px;font-weight:800;font-size:14px;margin-bottom:12px;" id="doneRouteSummary">
+          Pickup ➔ Destination
         </div>
-        <button class="btn-secondary" onclick="openEditProfileModal()">✏️ အချက်အလက်များ ပြင်ဆင်မည်</button>
-        <div class="divider"></div>
-        <button class="btn-primary" style="background: #ef4444;" onclick="driverLogout()">အကောင့်မှ ထွက်မည် (Logout)</button>
-      </div>
-    </section>
-  </main>
 
-  <div id="receiptModal" class="modal-overlay hidden">
-    <div class="modal-card">
-      <h2 style="color: #00b14f; margin-top:0;">🧾 ခရီးစဉ် ပြေစာ (Receipt)</h2>
-      <div class="divider"></div>
-      <p style="display:flex; justify-content:space-between; margin: 8px 0;"><span>ကြာမြင့်ချိန်:</span> <strong id="recTime">00:00:00</strong></p>
-      <p style="display:flex; justify-content:space-between; margin: 8px 0;"><span>အကွာအဝေး:</span> <strong id="recDistance">0.00 km</strong></p>
-      <p style="display:flex; justify-content:space-between; margin: 8px 0;"><span>ခရီးသည် လူဦးရေ:</span> <strong id="recPersons">1 ဦး</strong></p>
-      <div class="divider"></div>
-      <p style="display:flex; justify-content:space-between; font-size: 18px; margin: 12px 0;"><span style="font-weight:bold;">စုစုပေါင်း ရရှိငွေ:</span> <strong id="recAmount" style="color: #00b14f;">0 KS</strong></p>
-      <button class="btn-primary" onclick="closeReceiptModal()">အတည်ပြုပါပြီ (OK)</button>
+        <div style="text-align:left;font-size:14px;line-height:2;border-bottom:1px solid #e2e8f0;padding-bottom:10px;margin-bottom:12px;">
+          <div style="display:flex;justify-content:space-between;"><span>Total Distance</span><strong id="doneDistText">0.0 km</strong></div>
+          <div style="display:flex;justify-content:space-between;"><span>Total Time</span><strong id="doneTimeText">0 min</strong></div>
+          <div style="display:flex;justify-content:space-between;"><span>Final Fare</span><strong style="color:#059669;" id="doneFareText">0 MMK</strong></div>
+        </div>
+
+        <div style="background:#ecfdf5;border:1.5px solid #6ee7b7;border-radius:14px;padding:12px;margin-bottom:14px;">
+          <div style="font-size:12px;color:#065f46;font-weight:700;">👛 Your Earning</div>
+          <div style="font-size:24px;font-weight:800;color:#059669;" id="doneEarningText">0 MMK</div>
+        </div>
+
+        <button class="btn-grad" onclick="backToDriverDashboard()">🏠 Back to Dashboard</button>
+      </div>
+    </div>
+
+    <!-- TAB 2: MAP -->
+    <div id="tabMap" class="hidden">
+      <div class="sub-topbar">📍 Taikkyi Service Map</div>
+      <div style="padding:12px 14px 0;">
+        <div id="areaFullMap" style="height:420px;"></div>
+      </div>
+    </div>
+
+    <!-- TAB 3: HISTORY -->
+    <div id="tabHistory" class="hidden">
+      <div class="sub-topbar">🕒 Trip History</div>
+      <div id="historyListContainer" style="padding:12px 14px;">
+        <p style="text-align:center;color:var(--muted);font-size:13px;">မှတ်တမ်းများ ရယူနေပါသည်...</p>
+      </div>
+    </div>
+
+    <!-- TAB 4: ACCOUNT -->
+    <div id="tabAccount" class="hidden">
+      <div class="sub-topbar">👤 Driver Account</div>
+      <div class="card-panel" style="margin-top:14px;">
+        <h3 style="margin-top:0;">ယာဉ်မောင်း အချက်အလက်</h3>
+        <p style="font-size:14px;line-height:1.9;">
+          <strong>အမည်:</strong> <span id="accFullName">-</span><br>
+          <strong>ဖုန်းနံပါတ်:</strong> <span id="accPhone">-</span><br>
+          <strong>NRC:</strong> <span id="accNrc">-</span><br>
+          <strong>ယာဉ်နံပါတ်:</strong> <span id="accVehicle">-</span><br>
+          <strong>လိုင်စင်နံပါတ်:</strong> <span id="accLicence">-</span>
+        </p>
+        <button class="btn-outline-mint" style="width:100%;margin:0 0 10px;" onclick="openEditModal()">✏️ အချက်အလက် ပြင်ဆင်မည်</button>
+        <button class="btn-reject" style="width:100%;" onclick="logoutDriver()">🚪 Logout (ထွက်မည်)</button>
+      </div>
+    </div>
+
+    <!-- BOTTOM NAV -->
+    <nav class="bottom-nav">
+      <button class="nav-btn active" onclick="switchDriverTab('tabHome', this)"><span class="nav-ico">🏠</span><span>Home</span></button>
+      <button class="nav-btn" onclick="switchDriverTab('tabMap', this)"><span class="nav-ico">📍</span><span>Map</span></button>
+      <button class="nav-btn" onclick="switchDriverTab('tabHistory', this)"><span class="nav-ico">🕒</span><span>History</span></button>
+      <button class="nav-btn" onclick="switchDriverTab('tabAccount', this)"><span class="nav-ico">👤</span><span>Account</span></button>
+    </nav>
+  </div>
+
+  <!-- EDIT PROFILE MODAL -->
+  <div id="editModal" class="modal-bg hidden">
+    <div class="modal-box">
+      <h3 style="margin-top:0;">✏️ ယာဉ်မောင်းအချက်အလက် ပြင်ဆင်ရန်</h3>
+      <input id="editNameInput" class="pill-input" placeholder="အမည်">
+      <input id="editPhoneInput" class="pill-input" placeholder="ဖုန်းနံပါတ်">
+      <input id="editVehicleInput" class="pill-input" placeholder="ယာဉ်နံပါတ်">
+      <button class="btn-grad" onclick="saveDriverProfile()">သိမ်းဆည်းမည်</button>
+      <button class="btn-outline-mint" style="width:100%;margin:8px 0 0;" onclick="document.getElementById('editModal').classList.add('hidden')">ပိတ်မည်</button>
     </div>
   </div>
 
-  <div id="editProfileModal" class="modal-overlay hidden">
-    <div class="modal-card">
-      <h2>✏️ အချက်အလက် ပြင်ဆင်ရန်</h2>
-      <input id="editName" placeholder="နာမည်အပြည့်အစုံ">
-      <input id="editPhone" placeholder="ဖုန်းနံပါတ်">
-      <input id="editVehicleType" placeholder="ယာဉ်အမျိုးအစား">
-      <input id="editVehicleNo" placeholder="ယာဉ်နံပါတ်">
-      <button class="btn-primary" onclick="saveProfileChanges()">သိမ်းဆည်းမည်</button>
-      <button class="btn-secondary" style="margin-top: 8px; border-color: #6b7280; color: #6b7280;" onclick="closeEditProfileModal()">မလုပ်ဆောင်တော့ပါ</button>
+  <!-- EARNINGS MODAL -->
+  <div id="earningsModal" class="modal-bg hidden">
+    <div class="modal-box">
+      <h3 style="margin-top:0;">👛 ဝင်ငွေ မှတ်တမ်းအသေးစိတ်</h3>
+      <div id="earningsModalBody" style="font-size:13px;"></div>
+      <button class="btn-grad" style="margin-top:12px;" onclick="document.getElementById('earningsModal').classList.add('hidden')">ပိတ်မည်</button>
     </div>
   </div>
 
-  <div id="earningsModal" class="modal-overlay hidden">
-    <div class="modal-card" style="max-height: 80vh; overflow-y: auto;">
-      <h2>📊 ဝင်ငွေ မှတ်တမ်းအသေးစိတ်</h2>
-      <div id="earningsBreakdownList">
-        <p class="sub-title">မှတ်တမ်းများကို ရယူနေပါသည်...</p>
-      </div>
-      <button class="btn-secondary" style="margin-top: 12px;" onclick="closeEarningsModal()">ပိတ်မည်</button>
-    </div>
-  </div>
-
-  <nav id="bottomNav" class="bottom-nav hidden">
-    <button class="nav-item active" onclick="switchTab('dashboardTab', this)">
-      <span class="nav-icon">🏠</span>
-      <span>Home</span>
-    </button>
-    <button class="nav-item" onclick="switchTab('earningsTab', this)">
-      <span class="nav-icon">💰</span>
-      <span>Earnings</span>
-    </button>
-    <button class="nav-item" onclick="switchTab('settingsTab', this)">
-      <span class="nav-icon">⚙️</span>
-      <span>Settings</span>
-    </button>
-  </nav>
-
-  <!-- Leaflet Map JS -->
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.0.0/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.0.0/firebase-auth.js";
     import {
-      getAuth,
-      signInWithEmailAndPassword,
-      createUserWithEmailAndPassword,
-      signOut,
-      onAuthStateChanged
-    } from "https://www.gstatic.com/firebasejs/13.0.0/firebase-auth.js";
-    import {
-      getFirestore,
-      collection,
-      doc,
-      setDoc,
-      getDoc,
-      query,
-      where,
-      getDocs,
-      orderBy,
-      onSnapshot,
-      updateDoc
+      getFirestore, collection, doc, getDoc, updateDoc, query, orderBy, onSnapshot
     } from "https://www.gstatic.com/firebasejs/13.0.0/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -704,760 +513,327 @@
     const auth = getAuth(app);
     const db = getFirestore(app);
 
-    let tempSignupData = {};
-    let currentDriverUid = null;
-    let currentDriverData = {};
-    let map, driverMarker;
-    let totalEarnings = 0;
-    let hasActiveMission = false;
-    let previousRideCount = 0;
+    let driverUid = null;
+    let driverData = {};
+    let activeRide = null;
+    let tripMap = null, areaMap = null, tripMarker = null;
+    let gpsWatchId = null, tripTimer = null, elapsedSecs = 0, tripKm = 0, lastCoords = null;
+    let pricing = { baseFare: 2000, perKm: 600, surge: 1 };
 
-    let activeMap = null;
-    let activeMarker = null;
-    let watchId = null;
-    let lastLat = null;
-    let lastLng = null;
-    let lastTimestamp = null;
-    let totalDistanceKm = 0;
-    let maxSpeed = 0;
-    let speedSamples = [];
-    let timerInterval = null;
-    let secondsElapsed = 0;
-    let activePersons = 1;
+    getDoc(doc(db, "settings", "pricing")).then(s => {
+      if (s.exists()) pricing = { ...pricing, ...s.data() };
+    }).catch(() => {});
 
-    function playOrderAlertSound() {
-      try {
-        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(880, audioCtx.currentTime);
-        gain.gain.setValueAtTime(0.5, audioCtx.currentTime);
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start();
-        osc.stop(audioCtx.currentTime + 0.6);
-      } catch (e) {
-        console.log("Audio play error", e);
-      }
+    function toDriverEmail(phoneOrEmail) {
+      if (phoneOrEmail.includes("@")) return phoneOrEmail;
+      return `d_${phoneOrEmail.replace(/\D/g, "")}@minioway.app`;
     }
 
-    window.togglePassword = function(fieldId, btn) {
-      const inputField = document.getElementById(fieldId);
-      if (inputField.type === "password") {
-        inputField.type = "text";
-        btn.textContent = "🙈";
-      } else {
-        inputField.type = "password";
-        btn.textContent = "👁️";
-      }
-    };
-
-    window.toggleMapFullscreen = function() {
-      const wrapper = document.getElementById("mapWrapper");
-      wrapper.classList.toggle("fullscreen");
-      const isFull = wrapper.classList.contains("fullscreen");
-      document.querySelector(".fullscreen-btn").textContent = isFull ? "✕ ပုံမှန်အတိုင်း" : "ᛝ Fullscreen";
-      setTimeout(() => {
-        if (map) map.invalidateSize();
-      }, 300);
-    };
-
-    window.toggleDutyStatus = function(checkbox) {
-  const statusText = document.getElementById("statusText");
-  const statusDot = document.getElementById("statusDot");
-  const isOn = checkbox.checked;
-
-  if (isOn) {
-    statusText.textContent = "အလုပ်စတင်နေသည် (On Duty)";
-    statusText.style.color = "#00b14f";
-    statusDot.classList.remove("offline");
-  } else {
-    statusText.textContent = "နားနေသည် (Offline)";
-    statusText.style.color = "#6b7280";
-    statusDot.classList.add("offline");
-  }
-
-  if (currentDriverUid) {
-    localStorage.setItem(`driver_duty_${currentDriverUid}`, isOn ? "true" : "false");
-    
-    // await မခံဘဲ တိုက်ရိုက် Background Async ပို့ခြင်းဖြင့် တုံ့ပြန်မှု မြန်ဆန်စေသည်
-    const docRef = doc(db, "drivers", currentDriverUid);
-    updateDoc(docRef, { 
-      isOnline: isOn,
-      lastActive: new Date().toISOString()
-    }).catch(e => console.error("Duty status sync error:", e));
-  }
-  
-  loadRideRequests  ();
-};
-
-    window.switchTab = function(tabId, btn) {
-      document.querySelectorAll('.dashboard-section').forEach(sec => sec.classList.add('hidden'));
-      document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
-      document.getElementById(tabId).classList.remove('hidden');
-      if (btn) btn.classList.add('active');
-
-      if (tabId === 'dashboardTab' && map) {
-        setTimeout(() => map.invalidateSize(), 300);
-      }
-    };
-
-    onAuthStateChanged(auth, async (user) => {
+    onAuthStateChanged(auth, async user => {
       if (user) {
-        currentDriverUid = user.uid;
-        const docRef = doc(db, "drivers", user.uid);
-        const docSnap = await getDoc(docRef);
-        if (docSnap.exists()) {
-          currentDriverData = docSnap.data();
-          showDashboard(currentDriverData);
-        } else {
-          currentDriverData = { fullName: user.email, phone: "-", email: user.email, nrc: "-", vehicleType: "-", vehicleNo: "-" };
-          showDashboard(currentDriverData);
-        }
+        driverUid = user.uid;
+        const snap = await getDoc(doc(db, "drivers", user.uid));
+        driverData = snap.exists() ? snap.data() : { fullName: user.email, phone: "-" };
+        initDriverUI();
       } else {
-        document.getElementById('bottomNav').classList.add('hidden');
-        switchView('signInCard');
+        document.getElementById("driverAuthView").classList.remove("hidden");
+        document.getElementById("driverMainApp").classList.add("hidden");
       }
     });
 
-    window.switchView = function(viewId) {
-      document.getElementById('signInCard').classList.add('hidden');
-      document.getElementById('resetPasswordCard').classList.add('hidden');
-      document.getElementById('signupStep1').classList.add('hidden');
-      document.getElementById('nrcVerifyStepCard').classList.add('hidden');
-      document.getElementById('dashboardTab').classList.add('hidden');
-      document.getElementById('earningsTab').classList.add('hidden');
-      document.getElementById('settingsTab').classList.add('hidden');
-      document.getElementById('bottomNav').classList.add('hidden');
-
-      document.getElementById(viewId).classList.remove('hidden');
-    };
-
-    window.handleSignIn = async function() {
-      const email = document.getElementById('signinEmail').value.trim();
-      const pass = document.getElementById('signinPassword').value.trim();
-      const msg = document.getElementById('signinMsg');
-
-      if (!email || !pass) {
-        msg.textContent = "Gmail နှင့် စကားဝှက် ဖြည့်ပေးပါ။";
-        return;
-      }
-
-      msg.style.color = "#00b14f";
-      msg.textContent = "အကောင့်ဝင်နေပါသည်...";
+    window.loginDriver = async function() {
+      const idVal = document.getElementById("dPhoneInput").value.trim();
+      const pass = document.getElementById("dPassInput").value.trim();
+      const msg = document.getElementById("dAuthMsg");
+      if (!idVal || !pass) { msg.textContent = "ဖုန်းနံပါတ်နှင့် Password ထည့်ပါ။"; return; }
       try {
-        const cred = await signInWithEmailAndPassword(auth, email, pass);
-        currentDriverUid = cred.user.uid;
-        const docRef = doc(db, "drivers", cred.user.uid);
-        const docSnap = await getDoc(docRef);
-        if (docSnap.exists()) {
-          currentDriverData = docSnap.data();
-          showDashboard(currentDriverData);
-        } else {
-          currentDriverData = { fullName: email, phone: "-", email: email, nrc: "-", vehicleType: "-", vehicleNo: "-" };
-          showDashboard(currentDriverData);
-        }
-      } catch (error) {
-        console.error(error);
-        msg.style.color = "#ef4444";
-        msg.textContent = "Gmail သို့မဟုတ် စကားဝှက် မှားယွင်းနေပါသည်။";
+        await signInWithEmailAndPassword(auth, toDriverEmail(idVal), pass);
+      } catch (e) {
+        msg.textContent = "ဖုန်းနံပါတ် သို့မဟုတ် Password မှားယွင်းနေပါသည်။";
       }
     };
 
-    window.handleAccountRecovery = async function() {
-      const email = document.getElementById('recoveryEmail').value.trim();
-      const phone = document.getElementById('recoveryPhone').value.trim();
-      const newPass = document.getElementById('recoveryNewPass').value.trim();
-      const msg = document.getElementById('recoveryMsg');
-
-      if (!email || !phone || !newPass) {
-        msg.style.color = "#ef4444";
-        msg.textContent = "အချက်အလက်အားလုံး ပြည့်စုံစွာ ဖြည့်ပါ။";
-        return;
-      }
-      if (newPass.length < 6) {
-        msg.style.color = "#ef4444";
-        msg.textContent = "စကားဝှက်အသစ်သည် အနည်းဆုံး ၆ လုံး ရှိရပါမည်။";
-        return;
-      }
-
-      msg.style.color = "#00b14f";
-      msg.textContent = "အကောင့်အချက်အလက်များကို စစ်ဆေးနေပါသည်...";
-
-      try {
-        const q = query(collection(db, "drivers"), where("email", "==", email), where("phone", "==", phone));
-        const querySnapshot = await getDocs(q);
-
-        if (querySnapshot.empty) {
-          msg.style.color = "#ef4444";
-          msg.textContent = "ဤ Gmail နှင့် ဖုန်းနံပါတ်ဖြင့် မှတ်ပုံတင်ထားသော အကောင့်မရှိပါ။";
-          return;
-        }
-
-        let driverData = null;
-        querySnapshot.forEach((docSnap) => {
-          driverData = docSnap.data();
-        });
-
-        let cred;
-        try {
-          cred = await createUserWithEmailAndPassword(auth, email, newPass);
-        } catch (err) {
-          try {
-            cred = await signInWithEmailAndPassword(auth, email, newPass);
-          } catch (e) {
-            msg.style.color = "#ef4444";
-            msg.textContent = "အကောင့်စနစ် အမှားအယွင်းရှိပါသည်။ ကျေးဇူးပြု၍ Admin သို့ ဆက်သွယ်ပါ။";
-            return;
-          }
-        }
-
-        const uid = cred.user.uid;
-        currentDriverUid = uid;
-        driverData.uid = uid;
-        await setDoc(doc(db, "drivers", uid), driverData);
-
-        msg.style.color = "#00b14f";
-        msg.textContent = "အောင်မြင်ပါသည်။ ဒက်ရှ်ဘုတ်သို့ ဝင်ရောက်နေပါပြီ...";
-        setTimeout(() => {
-          currentDriverData = driverData;
-          showDashboard(driverData);
-        }, 1200);
-      } catch (error) {
-        console.error(error);
-        msg.style.color = "#ef4444";
-        msg.textContent = "အမှားအယွင်းရှိပါသည်၊ ထပ်မံကြိုးစားပါ။";
-      }
-    };
-
-    window.goToNrcVerifyStep = function() {
-      const fullName = document.getElementById('signupFullName').value.trim();
-      const phone = document.getElementById('signupPhone').value.trim();
-      const nrc = document.getElementById('signupNrc').value.trim();
-      const vehicleType = document.getElementById('signupVehicleType').value.trim();
-      const vehicleNo = document.getElementById('signupVehicleNo').value.trim();
-      const age = document.getElementById('signupAge').value.trim();
-      const email = document.getElementById('signupEmail').value.trim();
-      const pass = document.getElementById('signupPassword').value.trim();
-      const confirmPass = document.getElementById('signupConfirmPassword').value.trim();
-      const msg = document.getElementById('signupStep1Msg');
-
-      if (!fullName || !phone || !nrc || !age || !email || !pass || !confirmPass) {
-        msg.textContent = "အချက်အလက်အားလုံး ဖြည့်ပေးပါ။";
-        return;
-      }
-      if (pass.length < 6) {
-        msg.textContent = "စကားဝှက်သည် အနည်းဆုံး ၆ လုံး ရှိရပါမည်။";
-        return;
-      }
-      if (pass !== confirmPass) {
-        msg.textContent = "စကားဝှက် နှစ်ခု မတူညီပါ။";
-        return;
-      }
-
-      const digitsOnly = nrc.replace(/\D/g, "");
-      if (digitsOnly.length < 6) {
-        msg.textContent = "NRC နံပါတ်တွင် ဂဏန်း အနည်းဆုံး ၆ လုံး ပါဝင်ရပါမည်။";
-        return;
-      }
-
-      const expectedLast6 = digitsOnly.slice(-6);
-      tempSignupData = { fullName, phone, nrc, vehicleType, vehicleNo, age, email, pass, expectedLast6 };
-      document.getElementById('nrcLast6Digits').value = "";
-      switchView('nrcVerifyStepCard');
-    };
-
-    window.verifyNrcAndSignUp = async function() {
-      const enteredLast6 = document.getElementById('nrcLast6Digits').value.trim();
-      const msg = document.getElementById('nrcVerifyMsg');
-
-      if (enteredLast6.length < 6) {
-        msg.textContent = "ဂဏန်း ၆ လုံး အပြည့်အစုံ ရိုက်ထည့်ပါ။";
-        return;
-      }
-
-      if (enteredLast6 !== tempSignupData.expectedLast6) {
-        msg.textContent = "ရိုက်ထည့်ထားသော ဂဏန်း ၆ လုံးသည် NRC နောက်ဆုံး ၆ လုံးနှင့် မတူပါ။";
-        return;
-      }
-
-      msg.style.color = "#00b14f";
-      msg.textContent = "အကောင့်ဖွင့်နေပါသည်...";
-      try {
-        const cred = await createUserWithEmailAndPassword(auth, tempSignupData.email, tempSignupData.pass);
-        const uid = cred.user.uid;
-        currentDriverUid = uid;
-
-        const driverProfile = {
-          uid,
-          fullName: tempSignupData.fullName,
-          phone: tempSignupData.phone,
-          email: tempSignupData.email,
-          age: tempSignupData.age,
-          nrc: tempSignupData.nrc,
-          vehicleType: tempSignupData.vehicleType || "-",
-          vehicleNo: tempSignupData.vehicleNo || "-",
-          isOnline: false,
-          createdAt: new Date().toISOString()
-        };
-
-        await setDoc(doc(db, "drivers", uid), driverProfile);
-        currentDriverData = driverProfile;
-        showDashboard(driverProfile);
-      } catch (error) {
-        console.error(error);
-        msg.style.color = "#ef4444";
-        msg.textContent = "အကောင့်ဖွင့်၍ မရပါ။ (ဤ Gmail ဖြင့် အကောင့်ရှိပြီးသား ဖြစ်နေနိုင်သည်)";
-      }
-    };
-
-    function showDashboard(driver) {
-      document.getElementById('signInCard').classList.add('hidden');
-      document.getElementById('resetPasswordCard').classList.add('hidden');
-      document.getElementById('signupStep1').classList.add('hidden');
-      document.getElementById('nrcVerifyStepCard').classList.add('hidden');
-
-      document.getElementById('bottomNav').classList.remove('hidden');
-      switchTab('dashboardTab');
-
-      updateProfileUI(driver);
-
-      // Load Duty Status from localStorage (Default is false / Off)
-      const savedDuty = localStorage.getItem(`driver_duty_${currentDriverUid}`);
-      const dutyCheckbox = document.getElementById("dutyToggle");
-      
-      if (savedDuty === "true") {
-        dutyCheckbox.checked = true;
-      } else {
-        dutyCheckbox.checked = false;
-      }
-      toggleDutyStatus(dutyCheckbox);
-
-      initMap();
-      loadRideRequests();
-    }
-
-    function updateProfileUI(driver) {
-      document.getElementById("profileName").textContent = driver.fullName || '-';
-      document.getElementById("profilePhone").textContent = driver.phone || '-';
-      document.getElementById("profileEmail").textContent = driver.email || '-';
-      document.getElementById("profileNrc").textContent = driver.nrc || '-';
-      document.getElementById("profileVehicleType").textContent = driver.vehicleType || '-';
-      document.getElementById("profileVehicleNo").textContent = driver.vehicleNo || '-';
-    }
-
-    function initMap() {
-      if (map) return;
-      map = L.map('map').setView([16.8661, 96.1951], 12);
-      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        maxZoom: 19
-      }).addTo(map);
-
-      if (navigator.geolocation) {
-        navigator.geolocation.getCurrentPosition((pos) => {
-          const lat = pos.coords.latitude;
-          const lng = pos.coords.longitude;
-          map.setView([lat, lng], 14);
-          driverMarker = L.marker([lat, lng]).addTo(map).bindPopup("သင့်လက်ရှိနေရာ").openPopup();
-        }, (err) => {
-          console.log("Location access denied.");
-        });
-      }
-    }
-
-    window.driverLogout = async function() {
-      if (currentDriverUid) {
-        localStorage.removeItem(`driver_duty_${currentDriverUid}`);
-        try {
-          await updateDoc(doc(db, "drivers", currentDriverUid), { isOnline: false });
-        } catch (e) {}
+    window.logoutDriver = async function() {
+      if (driverUid) {
+        await updateDoc(doc(db, "drivers", driverUid), { isOnline: false }).catch(() => {});
       }
       await signOut(auth);
-      currentDriverUid = null;
-      switchView('signInCard');
     };
 
-    function calculateDistance(lat1, lon1, lat2, lon2) {
-      const R = 6371;
-      const dLat = (lat2 - lat1) * (Math.PI / 180);
-      const dLon = (lon2 - lon1) * (Math.PI / 180);
-      const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-                Math.cos(lat1 * (Math.PI / 180)) * Math.cos(lat2 * (Math.PI / 180)) *
-                Math.sin(dLon / 2) * Math.sin(dLon / 2);
-      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-      return R * c;
-    }
+    function initDriverUI() {
+      document.getElementById("driverAuthView").classList.add("hidden");
+      document.getElementById("driverMainApp").classList.remove("hidden");
 
-    function formatTime(totalSecs) {
-      const hrs = Math.floor(totalSecs / 3600).toString().padStart(2, '0');
-      const mins = Math.floor((totalSecs % 3600) / 60).toString().padStart(2, '0');
-      const secs = (totalSecs % 60).toString().padStart(2, '0');
-      return `${hrs}:${mins}:${secs}`;
-    }
-
-    function startActiveNavigation(rideId, pickup, destination, basePersons = 1) {
-      activePersons = basePersons;
-      document.getElementById('myActiveRideList').classList.add('hidden');
-      const navCard = document.getElementById('activeNavigationCard');
-      navCard.classList.remove('hidden');
-      document.getElementById('navRouteTitle').textContent = `${pickup} ➔ ${destination}`;
-      
-      document.getElementById('endRideBtn').setAttribute('onclick', `updateRideStatus('${rideId}', 'completed', '${pickup}', '${destination}', ${basePersons})`);
-
-      if (!activeMap) {
-        activeMap = L.map('activeMap').setView([16.8661, 96.1951], 15);
-        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(activeMap);
+      document.getElementById("heroName").textContent = driverData.fullName || "Driver";
+      document.getElementById("heroRating").textContent = driverData.rating || "4.9";
+      document.getElementById("statRating").textContent = driverData.rating || "4.9";
+      if (driverData.photo) {
+        document.getElementById("heroAvatar").innerHTML = `<img src="${driverData.photo}" alt="driver">`;
       }
 
-      totalDistanceKm = 0;
-      maxSpeed = 0;
-      speedSamples = [];
-      lastLat = null;
-      lastLng = null;
-      lastTimestamp = null;
-      secondsElapsed = 0;
+      document.getElementById("accFullName").textContent = driverData.fullName || "-";
+      document.getElementById("accPhone").textContent = driverData.phone || "-";
+      document.getElementById("accNrc").textContent = driverData.nrc || "-";
+      document.getElementById("accVehicle").textContent = driverData.vehicleNo || "-";
+      document.getElementById("accLicence").textContent = driverData.driverLicence || "-";
 
-      if (timerInterval) clearInterval(timerInterval);
-      timerInterval = setInterval(() => {
-        secondsElapsed++;
-        document.getElementById('liveTimer').textContent = formatTime(secondsElapsed);
-      }, 1000);
+      const isOn = Boolean(driverData.isOnline);
+      document.getElementById("dutySwitch").checked = isOn;
+      applyDutyVisuals(isOn);
 
-      if (navigator.geolocation) {
-        watchId = navigator.geolocation.watchPosition((pos) => {
-          const lat = pos.coords.latitude;
-          const lng = pos.coords.longitude;
-          const currentTimestamp = pos.timestamp || Date.now();
-
-          activeMap.setView([lat, lng], 16);
-          if (!activeMarker) {
-            activeMarker = L.marker([lat, lng]).addTo(activeMap);
-          } else {
-            activeMarker.setLatLng([lat, lng]);
-          }
-
-          if (lastLat !== null && lastLng !== null && lastTimestamp !== null) {
-            const distKm = calculateDistance(lastLat, lastLng, lat, lng);
-            const timeDiffHours = (currentTimestamp - lastTimestamp) / 3600000;
-
-            if (distKm > 0.001 && timeDiffHours > 0) {
-              totalDistanceKm += distKm;
-              const currentSpeedKmh = distKm / timeDiffHours;
-
-              if (currentSpeedKmh < 150) {
-                document.getElementById('liveCurrentSpeed').textContent = Math.round(currentSpeedKmh);
-                
-                if (currentSpeedKmh > maxSpeed) {
-                  maxSpeed = currentSpeedKmh;
-                  document.getElementById('liveMaxSpeed').textContent = Math.round(maxSpeed);
-                }
-
-                speedSamples.push(currentSpeedKmh);
-                const avg = speedSamples.reduce((a, b) => a + b, 0) / speedSamples.length;
-                document.getElementById('liveAvgSpeed').textContent = Math.round(avg);
-              }
-            }
-          }
-
-          lastLat = lat;
-          lastLng = lng;
-          lastTimestamp = currentTimestamp;
-
-          document.getElementById('liveDistance').textContent = totalDistanceKm.toFixed(2);
-
-          const extraPersons = Math.max(0, basePersons - 1);
-          const currentAmount = 2000 + (extraPersons * 1000) + Math.floor(totalDistanceKm * 1000);
-          document.getElementById('liveCalculatedAmount').textContent = `${currentAmount} KS`;
-        }, (err) => {
-          console.error(err);
-        }, { enableHighAccuracy: true });
-      }
+      listenToRides();
     }
 
-    function loadRideRequests() {
-      const rideListEl = document.getElementById("rideList");
-      const myActiveRideListEl = document.getElementById("myActiveRideList");
+    function applyDutyVisuals(isOn) {
+      const chip = document.getElementById("heroOnlineChip");
+      const banner = document.getElementById("dutyBanner");
+      chip.textContent = isOn ? "● Online" : "● Offline";
+      chip.classList.toggle("offline", !isOn);
+      banner.classList.toggle("off", !isOn);
+      document.getElementById("dutyTitle").textContent = isOn ? "You are Online" : "You are Offline";
+      document.getElementById("dutySub").textContent = isOn ? "Ready to receive bookings" : "ခရီးစဉ်လက်ခံရန် Online ဖွင့်ပါ";
+    }
 
+    window.toggleDriverOnline = async function(isOn) {
+      applyDutyVisuals(isOn);
+      if (driverUid) {
+        await updateDoc(doc(db, "drivers", driverUid), { isOnline: isOn, lastActive: new Date().toISOString() }).catch(() => {});
+      }
+    };
+
+    window.switchDriverTab = function(tabId, btn) {
+      ["tabHome", "tabMap", "tabHistory", "tabAccount"].forEach(t => document.getElementById(t).classList.add("hidden"));
+      document.getElementById("activeTripScreen").classList.add("hidden");
+      document.getElementById("tripCompletedScreen").classList.add("hidden");
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById(tabId).classList.remove("hidden");
+      if (btn) btn.classList.add("active");
+
+      if (tabId === "tabMap") {
+        if (!areaMap) {
+          areaMap = L.map("areaFullMap").setView([17.3167, 95.8833], 14);
+          L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19 }).addTo(areaMap);
+          L.marker([17.3167, 95.8833]).addTo(areaMap).bindPopup("Taikkyi Center").openPopup();
+        }
+        setTimeout(() => areaMap.invalidateSize(), 250);
+      }
+    };
+
+    function listenToRides() {
       const q = query(collection(db, "rideRequests"), orderBy("createdAt", "desc"));
+      onSnapshot(q, snapshot => {
+        const isOnline = document.getElementById("dutySwitch").checked;
+        let pendingHtml = "", historyHtml = "";
+        let pendingCount = 0, completedCount = 0, earningsSum = 0, kmSum = 0;
+        let ongoingRide = null;
 
-      onSnapshot(q, (snapshot) => {
-        let homeAvailableHtml = "";
-        let activeMissionsHtml = "";
-        totalEarnings = 0;
-        hasActiveMission = false;
-        let currentAvailableCount = 0;
+        snapshot.forEach(docSnap => {
+          const r = docSnap.data();
+          const id = docSnap.id;
+          const fare = Number(r.price || 2000);
 
-        const isOnDuty = document.getElementById("dutyToggle").checked;
-
-        if (snapshot.empty) {
-          rideListEl.innerHTML = `<p class="sub-title">ယခုလက်ရှိ ခရီးစဉ် တောင်းဆိုမှု မရှိသေးပါ။</p>`;
-          myActiveRideListEl.innerHTML = `<p class="sub-title">လက်ခံထားသော ခရီးစဉ် မရှိသေးပါ။</p>`;
-          document.getElementById("todayEarnings").textContent = "0 KS";
-          return;
-        }
-
-        snapshot.forEach((docSnap) => {
-          const ride = docSnap.data();
-          const driverUid = ride.driverUid || null;
-          const status = ride.status || "pending";
-          if (driverUid === currentDriverUid && (status === "accepted" || status === "started")) {
-            hasActiveMission = true;
+          if (r.driverUid === driverUid && (r.status === "accepted" || r.status === "started")) {
+            ongoingRide = { id, ...r };
           }
-          if (status === "pending") {
-            currentAvailableCount++;
+
+          if (r.driverUid === driverUid && r.status === "completed") {
+            completedCount++;
+            earningsSum += fare;
+            kmSum += Number(r.distanceKm || 3.2);
+            historyHtml += `
+              <div class="card-panel" style="margin:0 0 10px;">
+                <div style="display:flex;justify-content:space-between;font-weight:800;font-size:14px;">
+                  <span>${r.pickup} ➔ ${r.destination}</span>
+                  <span style="color:#059669;">${fare.toLocaleString()} MMK</span>
+                </div>
+                <div style="font-size:12px;color:var(--muted);margin-top:4px;">
+                  👤 ${r.passengerName || "Passenger"} • ${r.persons || 1} ဦး • ${r.paymentMethod || "Cash"}
+                </div>
+              </div>`;
+          }
+
+          if (r.status === "pending") {
+            pendingCount++;
+            if (isOnline) {
+              pendingHtml += `
+                <div class="req-item">
+                  <div class="req-route-row">
+                    <div>
+                      <div style="font-weight:800;font-size:14px;">🟢 ${r.pickup}</div>
+                      <div style="font-weight:700;font-size:13px;color:#334155;margin-top:4px;">🔴 ${r.destination}</div>
+                      <div style="font-size:11px;color:var(--muted);margin-top:3px;">👥 ${r.persons || 1} ဦး • ${r.rideMode || "City Ride"}</div>
+                    </div>
+                    <div class="fare-box">≈ ${fare.toLocaleString()} MMK</div>
+                  </div>
+                  <div class="btn-pair">
+                    <button class="btn-accept" onclick="acceptRideRequest('${id}')">Accept</button>
+                    <button class="btn-reject" onclick="this.closest('.req-item').remove()">Reject</button>
+                  </div>
+                </div>`;
+            }
           }
         });
 
-        if (isOnDuty && currentAvailableCount > previousRideCount) {
-          playOrderAlertSound();
+        document.getElementById("reqBellCount").textContent = pendingCount;
+        document.getElementById("pendingCountPill").textContent = pendingCount;
+        document.getElementById("statTodayRides").textContent = completedCount;
+        document.getElementById("heroTripsCount").textContent = completedCount;
+        document.getElementById("statTodayEarn").textContent = `${earningsSum.toLocaleString()} MMK`;
+        document.getElementById("statTotalKm").textContent = `${kmSum.toFixed(1)} km`;
+
+        document.getElementById("pendingRequestsList").innerHTML = !isOnline
+          ? `<p style="font-size:13px;color:#ef4444;text-align:center;">Online ဖွင့်ပါမှ ခရီးစဉ်အသစ်များ မြင်ရပါမည်။</p>`
+          : (pendingHtml || `<p style="font-size:13px;color:var(--muted);text-align:center;">တောင်းဆိုထားသော ခရီးစဉ် မရှိသေးပါ။</p>`);
+
+        document.getElementById("historyListContainer").innerHTML =
+          historyHtml || `<p style="text-align:center;color:var(--muted);font-size:13px;">ပြီးစီးထားသော ခရီးစဉ် မှတ်တမ်း မရှိသေးပါ။</p>`;
+        document.getElementById("earningsModalBody").innerHTML =
+          historyHtml || `<p style="text-align:center;color:var(--muted);">ဝင်ငွေမှတ်တမ်း မရှိသေးပါ။</p>`;
+
+        if (ongoingRide && (!activeRide || activeRide.id !== ongoingRide.id)) {
+          openActiveTripScreen(ongoingRide);
         }
-        previousRideCount = currentAvailableCount;
-
-        snapshot.forEach((docSnap) => {
-          const ride = docSnap.data();
-          const rideId = docSnap.id;
-          const status = ride.status || "pending";
-          const driverUid = ride.driverUid || null;
-          const persons = Number(ride.persons) || 1; 
-          const paymentMethod = ride.paymentMethod || "Cash";
-          const extraP = Math.max(0, persons - 1);
-          const baseEstimatedPrice = 2000 + (extraP * 1000);
-
-          if (driverUid === currentDriverUid && status === "completed") {
-            totalEarnings += Number(ride.price || baseEstimatedPrice);
-          }
-
-          if (status === "pending" && isOnDuty) {
-            let acceptBtnHtml = `<button class="mission-btn btn-accept" onclick="acceptRide('${rideId}')">ခရီးစဉ် လက်ခံမည် (Accept)</button>`;
-            if (hasActiveMission) {
-              acceptBtnHtml = `<button class="mission-btn" style="background: #9ca3af; cursor: not-allowed;" disabled>မစ်ရှင်တစ်ခု ပြီးဆုံးမှသာ အသစ်လက်ခံနိုင်မည်</button>`;
-            }
-
-            const pickupMapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(ride.pickup)}`;
-            const destMapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(ride.destination)}`;
-
-            homeAvailableHtml += `
-              <div class="yg-ride-card">
-                <div class="card-top">
-                  <span class="service-type">🛺 YG Express</span>
-                  <span class="payment-badge">💳 ${paymentMethod}</span>
-                </div>
-                <div style="font-size: 11px; color: #00b14f; font-weight: bold; margin-bottom: 8px;">
-                  လူဦးရေ: ${persons} ဦး (အစပြုဈေး ~ ${baseEstimatedPrice} KS)
-                </div>
-                <div class="route-timeline">
-                  <div class="route-point">
-                    <span class="point-dot dot-start"></span>
-                    <div class="point-label">အစမှတ် (PICK UP - နှိပ်ပါ)</div>
-                    <a href="${pickupMapUrl}" target="_blank" class="point-name">${ride.pickup} 🗺️</a>
-                  </div>
-                  <div class="route-point">
-                    <span class="point-dot dot-end"></span>
-                    <div class="point-label">အဆုံးမှတ် (DROP OFF - နှိပ်ပါ)</div>
-                    <a href="${destMapUrl}" target="_blank" class="point-name">${ride.destination} 🗺️</a>
-                  </div>
-                </div>
-                ${acceptBtnHtml}
-              </div>
-            `;
-          }
-
-          if (driverUid === currentDriverUid && status !== "completed") {
-            let missionBtnHtml = "";
-            let statusText = "";
-
-            if (status === "accepted") {
-              statusText = "လက်ခံပြီး (Accepted)";
-              missionBtnHtml = `<button class="mission-btn btn-start" onclick="updateRideStatus('${rideId}', 'started', '${ride.pickup}', '${ride.destination}', ${persons})">ခရီးစဉ် စတင်မည် (Start Ride)</button>`;
-            } else if (status === "started") {
-              statusText = "ခရီးစဉ် စတင်နေပြီ (In Progress)";
-              missionBtnHtml = `<button class="mission-btn btn-complete" onclick="updateRideStatus('${rideId}', 'completed', '${ride.pickup}', '${ride.destination}', ${persons})">ခရီးစဉ် ပြီးဆုံးမည် (Complete Ride)</button>`;
-            }
-
-            const pickupMapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(ride.pickup)}`;
-            const destMapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(ride.destination)}`;
-
-            activeMissionsHtml += `
-              <div class="yg-ride-card" style="border: 1.5px solid #00b14f;">
-                <div class="card-top">
-                  <span class="service-type">${statusText}</span>
-                  <span class="payment-badge">💳 ${paymentMethod}</span>
-                </div>
-                <div style="font-size: 11px; color: #00b14f; font-weight: bold; margin-bottom: 8px;">
-                  လူဦးရေ: ${persons} ဦး
-                </div>
-                <div class="route-timeline">
-                  <div class="route-point">
-                    <span class="point-dot dot-start"></span>
-                    <div class="point-label">အစမှတ် (PICK UP - နှိပ်ပါ)</div>
-                    <a href="${pickupMapUrl}" target="_blank" class="point-name">${ride.pickup} 🗺️</a>
-                  </div>
-                  <div class="route-point">
-                    <span class="point-dot dot-end"></span>
-                    <div class="point-label">အဆုံးမှတ် (DROP OFF - နှိပ်ပါ)</div>
-                    <a href="${destMapUrl}" target="_blank" class="point-name">${ride.destination} 🗺️</a>
-                  </div>
-                </div>
-                <div class="passenger-bar">
-                  <span style="font-size: 12px; font-weight: 600; color: #374151;">👤 ခရီးသည် ဖုန်း</span>
-                  <a href="tel:${ride.phone}" class="yg-call-btn">📞 ${ride.phone}</a>
-                </div>
-                ${missionBtnHtml}
-              </div>
-            `;
-          }
-        });
-
-        if (!isOnDuty) {
-          rideListEl.innerHTML = `<p class="sub-title" style="color: #ef4444;">အလုပ်စတင်ရန် (On Duty) ကို ဖွင့်ပါမှ ခရီးစဉ်များ ပေါ်လာပါမည်။</p>`;
-        } else {
-          rideListEl.innerHTML = homeAvailableHtml || `<p class="sub-title">ယခုလက်ရှိ တောင်းဆိုထားသော ခရီးစဉ် မရှိသေးပါ။</p>`;
-        }
-
-        myActiveRideListEl.innerHTML = activeMissionsHtml || `<p class="sub-title">လက်ခံထားသော ခရီးစဉ် မရှိသေးပါ။</p>`;
-        document.getElementById("todayEarnings").textContent = `${totalEarnings} KS`;
       });
     }
 
-    window.acceptRide = async function (rideId) {
-      if (hasActiveMission) {
-        alert("သင့်တွင် လက်ရှိဆောင်ရွက်ဆဲ မစ်ရှင်တစ်ခု ရှိနေပါသည်!");
+    window.acceptRideRequest = async function(rideId) {
+      if (driverData.status === "suspended") {
+        alert("သင့်အကောင့်ကို Admin မှ ယာယီပိတ်ထားပါသည်။");
         return;
       }
-      try {
-        const rideRef = doc(db, "rideRequests", rideId);
-        await updateDoc(rideRef, {
-          status: "accepted",
-          driverUid: currentDriverUid
-        });
-        const earningsTabBtn = document.querySelectorAll('.nav-item')[1];
-        switchTab('earningsTab', earningsTabBtn);
-      } catch (error) {
-        console.error(error);
+      await updateDoc(doc(db, "rideRequests", rideId), {
+        status: "accepted",
+        driverUid,
+        driverName: driverData.fullName || "Driver"
+      });
+    };
+
+    function openActiveTripScreen(ride) {
+      activeRide = ride;
+      elapsedSecs = 0;
+      tripKm = 0;
+      lastCoords = null;
+
+      document.getElementById("tabHome").classList.add("hidden");
+      document.getElementById("activeTripScreen").classList.remove("hidden");
+      document.getElementById("tripPassengerName").textContent = ride.passengerName || "Passenger";
+      document.getElementById("tripPassengerCall").href = `tel:${ride.phone || ""}`;
+      document.getElementById("tripPickupText").textContent = ride.pickup;
+      document.getElementById("tripDestText").textContent = ride.destination;
+      document.getElementById("liveFareText").textContent = `${Number(ride.price || 2000).toLocaleString()} MMK`;
+
+      if (!tripMap) {
+        tripMap = L.map("tripProgressMap").setView([17.3167, 95.8833], 15);
+        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19 }).addTo(tripMap);
+        tripMarker = L.marker([17.3167, 95.8833]).addTo(tripMap);
       }
-    };
+      setTimeout(() => tripMap.invalidateSize(), 200);
 
-    window.updateRideStatus = async function (rideId, newStatus, pickup, destination, persons = 1) {
-      try {
-        const rideRef = doc(db, "rideRequests", rideId);
-        
-        if (newStatus === "completed") {
-          const extraP = Math.max(0, persons - 1);
-          const finalPrice = 2000 + (extraP * 1000) + Math.floor(totalDistanceKm * 1000);
-          await updateDoc(rideRef, { status: newStatus, price: finalPrice });
+      if (tripTimer) clearInterval(tripTimer);
+      tripTimer = setInterval(() => {
+        elapsedSecs++;
+        document.getElementById("liveTimeText").textContent = `${Math.max(1, Math.floor(elapsedSecs / 60))} min`;
+      }, 1000);
 
-          document.getElementById("recTime").textContent = formatTime(secondsElapsed);
-          document.getElementById("recDistance").textContent = `${totalDistanceKm.toFixed(2)} km`;
-          document.getElementById("recPersons").textContent = `${persons} ဦး`;
-          document.getElementById("recAmount").textContent = `${finalPrice} KS`;
-          document.getElementById("receiptModal").classList.remove("hidden");
-        } else {
-          await updateDoc(rideRef, { status: newStatus });
-        }
-
-        if (newStatus === "started") {
-          startActiveNavigation(rideId, pickup, destination, persons);
-        } else if (newStatus === "completed") {
-          if (watchId !== null) navigator.geolocation.clearWatch(watchId);
-          if (timerInterval) clearInterval(timerInterval);
-          document.getElementById('activeNavigationCard').classList.add('hidden');
-          document.getElementById('myActiveRideList').classList.remove('hidden');
-        }
-      } catch (error) {
-        console.error(error);
+      if (navigator.geolocation) {
+        if (gpsWatchId) navigator.geolocation.clearWatch(gpsWatchId);
+        gpsWatchId = navigator.geolocation.watchPosition(pos => {
+          const { latitude, longitude } = pos.coords;
+          tripMap.setView([latitude, longitude], 16);
+          tripMarker?.setLatLng([latitude, longitude]);
+          if (lastCoords) {
+            const d = haversineKm(lastCoords.lat, lastCoords.lng, latitude, longitude);
+            if (d > 0.002) tripKm += d;
+          }
+          lastCoords = { lat: latitude, lng: longitude };
+          document.getElementById("liveKmText").textContent = `${tripKm.toFixed(2)} km`;
+          const liveFare = Math.round(((pricing.baseFare + tripKm * pricing.perKm) * pricing.surge) / 100) * 100;
+          document.getElementById("liveFareText").textContent = `${Math.max(Number(ride.price || 2000), liveFare).toLocaleString()} MMK`;
+        }, () => {}, { enableHighAccuracy: true });
       }
+    }
+
+    function haversineKm(lat1, lon1, lat2, lon2) {
+      const R = 6371, rad = Math.PI / 180;
+      const dLat = (lat2 - lat1) * rad, dLon = (lon2 - lon1) * rad;
+      const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * rad) * Math.cos(lat2 * rad) * Math.sin(dLon / 2) ** 2;
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    window.markTripStarted = async function() {
+      if (!activeRide) return;
+      await updateDoc(doc(db, "rideRequests", activeRide.id), { status: "started" });
+      document.getElementById("activeTripHeadline").textContent = "On Trip";
+      document.getElementById("activeTripSub").textContent = "Take the passenger to destination";
     };
 
-    window.closeReceiptModal = function() {
-      document.getElementById("receiptModal").classList.add("hidden");
+    window.completeCurrentTrip = async function() {
+      if (!activeRide) return;
+      if (tripTimer) clearInterval(tripTimer);
+      if (gpsWatchId) navigator.geolocation.clearWatch(gpsWatchId);
+
+      const finalKm = Math.max(tripKm, 2.5);
+      const finalFare = Math.max(
+        Number(activeRide.price || 2000),
+        Math.round(((pricing.baseFare + finalKm * pricing.perKm) * pricing.surge) / 100) * 100
+      );
+      const mins = Math.max(1, Math.round(elapsedSecs / 60));
+
+      await updateDoc(doc(db, "rideRequests", activeRide.id), {
+        status: "completed",
+        price: finalFare,
+        distanceKm: Number(finalKm.toFixed(2)),
+        durationMin: mins
+      });
+
+      document.getElementById("activeTripScreen").classList.add("hidden");
+      document.getElementById("tripCompletedScreen").classList.remove("hidden");
+      document.getElementById("doneRouteSummary").textContent = `${activeRide.pickup} ➔ ${activeRide.destination}`;
+      document.getElementById("doneDistText").textContent = `${finalKm.toFixed(2)} km`;
+      document.getElementById("doneTimeText").textContent = `${mins} min`;
+      document.getElementById("doneFareText").textContent = `${finalFare.toLocaleString()} MMK`;
+      document.getElementById("doneEarningText").textContent = `${finalFare.toLocaleString()} MMK`;
+      activeRide = null;
     };
 
-    window.openEditProfileModal = function() {
-      document.getElementById("editName").value = currentDriverData.fullName || "";
-      document.getElementById("editPhone").value = currentDriverData.phone || "";
-      document.getElementById("editVehicleType").value = currentDriverData.vehicleType || "";
-      document.getElementById("editVehicleNo").value = currentDriverData.vehicleNo || "";
-      document.getElementById("editProfileModal").classList.remove("hidden");
+    window.backToDriverDashboard = function() {
+      document.getElementById("tripCompletedScreen").classList.add("hidden");
+      document.getElementById("tabHome").classList.remove("hidden");
     };
 
-    window.closeEditProfileModal = function() {
-      document.getElementById("editProfileModal").classList.add("hidden");
+    window.hideTripScreenTemporarily = function() {
+      document.getElementById("activeTripScreen").classList.add("hidden");
+      document.getElementById("tabHome").classList.remove("hidden");
     };
 
-    window.saveProfileChanges = async function() {
-      const name = document.getElementById("editName").value.trim();
-      const phone = document.getElementById("editPhone").value.trim();
-      const vehicleType = document.getElementById("editVehicleType").value.trim();
-      const vehicleNo = document.getElementById("editVehicleNo").value.trim();
-
-      if (!name || !phone) {
-        alert("နာမည်နှင့် ဖုန်းနံပါတ် ဖြည့်ပေးပါ။");
-        return;
+    window.triggerDriverSOS = async function() {
+      if (!confirm("Admin ထံသို့ အရေးပေါ် SOS သတိပေးချက် ပို့မှာ သေချာပါသလား?")) return;
+      if (activeRide) {
+        await updateDoc(doc(db, "rideRequests", activeRide.id), { isSos: true });
       }
-
-      try {
-        const docRef = doc(db, "drivers", currentDriverUid);
-        const updatedData = {
-          ...currentDriverData,
-          fullName: name,
-          phone: phone,
-          vehicleType: vehicleType,
-          vehicleNo: vehicleNo
-        };
-        await updateDoc(docRef, updatedData);
-        currentDriverData = updatedData;
-        updateProfileUI(updatedData);
-        closeEditProfileModal();
-        alert("အချက်အလက်များ အောင်မြင်စွာ ပြင်ဆင်ပြီးပါပြီ။");
-      } catch (e) {
-        console.error(e);
-        alert("ပြင်ဆင်ရာတွင် အမှားအယွင်း ရှိပါသည်း။");
-      }
+      alert("🚨 SOS သတိပေးချက်ကို Admin Control Panel သို့ ပို့ပြီးပါပြီ။");
     };
 
-    window.openEarningsBreakdown = async function() {
+    window.openEditModal = function() {
+      document.getElementById("editNameInput").value = driverData.fullName || "";
+      document.getElementById("editPhoneInput").value = driverData.phone || "";
+      document.getElementById("editVehicleInput").value = driverData.vehicleNo || "";
+      document.getElementById("editModal").classList.remove("hidden");
+    };
+
+    window.saveDriverProfile = async function() {
+      const fullName = document.getElementById("editNameInput").value.trim();
+      const phone = document.getElementById("editPhoneInput").value.trim();
+      const vehicleNo = document.getElementById("editVehicleInput").value.trim();
+      if (!fullName || !phone) return;
+      await updateDoc(doc(db, "drivers", driverUid), { fullName, phone, vehicleNo });
+      driverData = { ...driverData, fullName, phone, vehicleNo };
+      initDriverUI();
+      document.getElementById("editModal").classList.add("hidden");
+    };
+
+    window.openEarningsModal = function() {
       document.getElementById("earningsModal").classList.remove("hidden");
-      const listEl = document.getElementById("earningsBreakdownList");
-      listEl.innerHTML = `<p class="sub-title">မှတ်တမ်းများကို ရယူနေပါသည်...</p>`;
-
-      try {
-        const q = query(
-          collection(db, "rideRequests"),
-          where("driverUid", "==", currentDriverUid),
-          where("status", "==", "completed")
-        );
-        const querySnapshot = await getDocs(q);
-
-        if (querySnapshot.empty) {
-          listEl.innerHTML = `<p class="sub-title">ပြီးစီးခဲ့သော ခရီးစဉ် မှတ်တမ်း မရှိသေးပါ။</p>`;
-          return;
-        }
-
-        let html = "";
-        querySnapshot.forEach((docSnap) => {
-          const r = docSnap.data();
-          html += `
-            <div style="background: #f9fafb; padding: 10px; border-radius: 8px; margin-bottom: 8px; border: 1px solid #e5e7eb; text-align: left;">
-              <div style="display: flex; justify-content: space-between; font-weight: bold; font-size: 13px;">
-                <span>${r.pickup} ➔ ${r.destination}</span>
-                <span style="color: #00b14f;">${r.price || 2000} KS</span>
-              </div>
-              <div style="font-size: 11px; color: #6b7280; margin-top: 4px;">
-                လူဦးရေ: ${r.persons || 1} ဦး | ငွေပေးချေမှု: ${r.paymentMethod || 'Cash'}
-              </div>
-            </div>
-          `;
-        });
-        listEl.innerHTML = html;
-      } catch (e) {
-        console.error(e);
-        listEl.innerHTML = `<p class="sub-title" style="color:#ef4444;">မှတ်တမ်း ရယူ၍ မရပါ။</p>`;
-      }
-    };
-
-    window.closeEarningsModal = function() {
-      document.getElementById("earningsModal").classList.add("hidden");
     };
   </script>
 </body>
