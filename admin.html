@@ -22,43 +22,29 @@
     body { margin: 0; background: var(--bg); color: var(--text); min-height: 100vh; }
     .hidden { display: none !important; }
 
-    /* SOS Banner */
     #sosBanner {
       background: #fee2e2; color: #991b1b; padding: 11px 16px;
       text-align: center; font-weight: 800; font-size: 13px;
-      border-bottom: 2px solid var(--danger); display: none;
-      animation: pulse 1.4s infinite;
+      border-bottom: 2px solid var(--danger); display: none; animation: pulse 1.4s infinite;
     }
     @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.55} }
 
-    /* Shell */
     .admin-shell {
-      max-width: 520px;
-      margin: 0 auto;
-      background: #f8fafc;
-      min-height: 100vh;
-      padding-bottom: 74px;
-      box-shadow: 0 0 24px rgba(15, 23, 42, 0.08);
+      max-width: 520px; margin: 0 auto; background: #f8fafc;
+      min-height: 100vh; padding-bottom: 74px; box-shadow: 0 0 24px rgba(15, 23, 42, 0.08);
     }
 
-    /* Header */
     .admin-header {
-      background: var(--grad-main);
-      color: #ffffff;
-      padding: 14px 16px 24px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border-bottom-left-radius: 22px;
-      border-bottom-right-radius: 22px;
+      background: var(--grad-main); color: #ffffff; padding: 14px 16px 24px;
+      display: flex; justify-content: space-between; align-items: center;
+      border-bottom-left-radius: 22px; border-bottom-right-radius: 22px;
       box-shadow: 0 4px 14px rgba(14, 165, 233, 0.25);
     }
     .hdr-left { display: flex; align-items: center; gap: 10px; }
     .icon-btn {
       background: rgba(255,255,255,0.22); border: none; color: #fff;
       width: 36px; height: 36px; border-radius: 10px; font-size: 18px;
-      cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
-      position: relative;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; position: relative;
     }
     .hdr-title h1 { margin: 0; font-size: 17px; font-weight: 800; line-height: 1.2; }
     .hdr-title span { font-size: 11px; opacity: 0.92; }
@@ -68,7 +54,6 @@
       font-size: 10px; font-weight: 800; padding: 1px 5px; border-radius: 999px;
     }
 
-    /* Top Pill Tabs */
     .pill-tabs {
       display: flex; gap: 6px; padding: 10px 14px; overflow-x: auto;
       background: #ffffff; margin: -14px 14px 12px; border-radius: 16px;
@@ -84,11 +69,7 @@
       box-shadow: 0 2px 8px rgba(14, 165, 233, 0.25);
     }
 
-    /* Stats Grid */
-    .stats-4 {
-      display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;
-      margin: 0 14px 12px;
-    }
+    .stats-4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 0 14px 12px; }
     .stat-box {
       background: #ffffff; padding: 12px; border-radius: 16px;
       box-shadow: 0 2px 8px rgba(15,23,42,0.04); border: 1px solid #bae6fd;
@@ -98,55 +79,37 @@
     .stat-box strong { display: block; font-size: 18px; font-weight: 800; color: #0f172a; margin-top: 2px; }
     .growth { font-size: 11px; font-weight: 700; color: #059669; }
 
-    /* Live Status Banner */
     .live-banner {
       margin: 0 14px 12px; padding: 10px 14px; border-radius: 14px;
       background: var(--grad-soft); border: 1px solid #7dd3fc;
       display: flex; justify-content: space-between; align-items: center;
     }
-    .live-chip {
-      background: #10b981; color: #fff; font-size: 11px; font-weight: 800;
-      padding: 4px 12px; border-radius: 999px;
-    }
+    .live-chip { background: #10b981; color: #fff; font-size: 11px; font-weight: 800; padding: 4px 12px; border-radius: 999px; }
 
-    /* Card Panel */
     .panel {
       background: #ffffff; margin: 0 14px 12px; padding: 14px;
-      border-radius: 16px; box-shadow: 0 3px 12px rgba(15,23,42,0.05);
-      border: 1px solid #e0f2fe;
+      border-radius: 16px; box-shadow: 0 3px 12px rgba(15,23,42,0.05); border: 1px solid #e0f2fe;
     }
-    .panel-head {
-      display: flex; justify-content: space-between; align-items: center;
-      margin-bottom: 10px;
-    }
+    .panel-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
     .panel-head h3 { margin: 0; font-size: 15px; font-weight: 800; }
 
-    /* Table */
     .tbl { width: 100%; border-collapse: collapse; font-size: 12px; }
     .tbl th { background: #f0f9ff; color: #0369a1; padding: 8px 6px; text-align: left; font-weight: 800; }
     .tbl td { padding: 8px 6px; border-bottom: 1px solid #f1f5f9; }
-    .st-pill {
-      padding: 3px 8px; border-radius: 999px; font-size: 10px; font-weight: 800; display: inline-block;
-    }
+    .st-pill { padding: 3px 8px; border-radius: 999px; font-size: 10px; font-weight: 800; display: inline-block; }
     .st-ontrip, .st-started, .st-completed { background: #dcfce7; color: #15803d; }
     .st-accepted { background: #dbeafe; color: #1d4ed8; }
     .st-pending { background: #fef3c7; color: #b45309; }
     .st-suspended, .st-cancelled { background: #fee2e2; color: #b91c1c; }
 
-    /* Quick Actions Grid */
-    .qa-grid {
-      display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
-      margin: 0 14px 12px;
-    }
+    .qa-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 0 14px 12px; }
     .qa-btn {
       background: #ffffff; border: 1px solid #bae6fd; border-radius: 14px;
-      padding: 10px 4px; text-align: center; cursor: pointer;
-      box-shadow: 0 2px 6px rgba(15,23,42,0.04);
+      padding: 10px 4px; text-align: center; cursor: pointer; box-shadow: 0 2px 6px rgba(15,23,42,0.04);
     }
     .qa-btn .qa-ico { font-size: 20px; margin-bottom: 4px; }
     .qa-btn span { display: block; font-size: 10px; font-weight: 800; color: #1e293b; line-height: 1.25; }
 
-    /* Filter Pills & Search */
     .filter-row { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
     .f-btn {
       padding: 6px 14px; border-radius: 999px; border: 1px solid #cbd5e1;
@@ -155,31 +118,31 @@
     .f-btn.active { background: var(--grad-btn); color: #fff; border-color: transparent; }
     .search-inp {
       width: 100%; padding: 10px 14px; border-radius: 999px;
-      border: 1.5px solid #cbd5e1; background: #f8fafc; font-size: 13px;
-      margin-bottom: 10px; outline: none;
+      border: 1.5px solid #cbd5e1; background: #f8fafc; font-size: 13px; margin-bottom: 10px; outline: none;
     }
     .search-inp:focus { border-color: var(--sky); background: #fff; }
 
-    /* Ride & Driver Cards */
-    .op-card {
-      border: 1.5px solid #e0f2fe; border-radius: 14px; padding: 12px;
-      margin-bottom: 10px; background: #f8fafc;
-    }
+    .op-card { border: 1.5px solid #e0f2fe; border-radius: 14px; padding: 12px; margin-bottom: 10px; background: #f8fafc; }
     .act-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 10px; }
+    .act-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
     .act-btn {
       padding: 7px 6px; border-radius: 10px; border: none; font-size: 11px;
       font-weight: 800; cursor: pointer; text-decoration: none; text-align: center;
     }
     .act-call { background: #e0f2fe; color: #0369a1; }
     .act-map { background: #dcfce7; color: #15803d; }
+    .act-pass { background: #fef3c7; color: #92400e; }
     .act-sos { background: #fee2e2; color: #b91c1c; }
 
-    /* Bottom Nav */
+    .post-item {
+      border: 1px solid #e2e8f0; border-radius: 12px; padding: 10px;
+      margin-bottom: 8px; background: #f8fafc; font-size: 12px;
+    }
+
     .bottom-nav {
       position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
-      width: 100%; max-width: 520px; height: 62px;
-      background: #ffffff; border-top: 1px solid #e2e8f0;
-      display: grid; grid-template-columns: repeat(4, 1fr); z-index: 300;
+      width: 100%; max-width: 520px; height: 62px; background: #ffffff;
+      border-top: 1px solid #e2e8f0; display: grid; grid-template-columns: repeat(4, 1fr); z-index: 300;
     }
     .b-btn {
       background: none; border: none; display: flex; flex-direction: column;
@@ -187,23 +150,14 @@
       font-size: 11px; font-weight: 700; color: #64748b; cursor: pointer;
     }
     .b-btn.active { color: #0284c7; }
-    .b-btn.active .b-ico {
-      background: var(--grad-soft); padding: 3px 12px; border-radius: 999px; color: #065f46;
-    }
+    .b-btn.active .b-ico { background: var(--grad-soft); padding: 3px 12px; border-radius: 999px; color: #065f46; }
 
-    /* Modals */
     .modal-bg {
       position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65);
       display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 600;
     }
-    .modal-card {
-      background: #ffffff; border-radius: 18px; padding: 20px; width: 100%; max-width: 400px;
-      max-height: 88vh; overflow-y: auto;
-    }
-    .m-inp {
-      width: 100%; padding: 10px 12px; border-radius: 10px;
-      border: 1.5px solid #cbd5e1; margin: 5px 0 12px; font-size: 13px;
-    }
+    .modal-card { background: #ffffff; border-radius: 18px; padding: 20px; width: 100%; max-width: 400px; max-height: 88vh; overflow-y: auto; }
+    .m-inp { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1.5px solid #cbd5e1; margin: 5px 0 12px; font-size: 13px; }
     .btn-grad {
       width: 100%; padding: 12px; border-radius: 12px; border: none;
       background: var(--grad-btn); color: #fff; font-weight: 800; cursor: pointer;
@@ -214,7 +168,6 @@
 
   <div id="sosBanner">🚨 SOS သတိပေးချက်! <span id="sosBannerText">-</span></div>
 
-  <!-- LOGIN MODAL -->
   <div id="adminLoginModal" class="modal-bg">
     <div class="modal-card" style="text-align:center;">
       <div style="font-size:38px;">🛺</div>
@@ -226,7 +179,6 @@
     </div>
   </div>
 
-  <!-- PRICING SETTINGS MODAL -->
   <div id="settingsModal" class="modal-bg hidden">
     <div class="modal-card">
       <h3 style="margin-top:0;">⚙️ Fare & System Settings</h3>
@@ -247,7 +199,6 @@
     </div>
   </div>
 
-  <!-- DRIVER DETAIL MODAL -->
   <div id="driverDetailModal" class="modal-bg hidden">
     <div class="modal-card">
       <h3 style="margin-top:0;">👤 Driver Details</h3>
@@ -256,7 +207,19 @@
     </div>
   </div>
 
-  <!-- MAIN ADMIN SHELL -->
+  <!-- DRIVER PASSWORD RESET MODAL -->
+  <div id="driverPassModal" class="modal-bg hidden">
+    <div class="modal-card">
+      <h3 style="margin-top:0;">🔑 Driver Password ပြောင်းပေးရန်</h3>
+      <p style="font-size:12px;color:var(--muted);margin:0 0 10px;" id="passTargetDriverInfo">-</p>
+      <label style="font-size:12px;font-weight:700;">New Password (အနည်းဆုံး ၆ လုံး)</label>
+      <input id="newDriverPassInput" type="text" class="m-inp" placeholder="ဥပမာ - Driver@123">
+      <button class="btn-grad" onclick="submitDriverPasswordChange()">Password ပြောင်းသိမ်းမည်</button>
+      <button class="btn-grad" style="background:#94a3b8;margin-top:8px;" onclick="document.getElementById('driverPassModal').classList.add('hidden')">ပိတ်မည်</button>
+      <p id="driverPassMsg" style="font-size:12px;color:#059669;margin-top:8px;"></p>
+    </div>
+  </div>
+
   <div class="admin-shell">
     <header class="admin-header">
       <div class="hdr-left">
@@ -267,23 +230,23 @@
         </div>
       </div>
       <div class="hdr-right">
-        <button class="icon-btn" onclick="openTab('tabRides')">
+        <button class="icon-btn" onclick="openTab('tabAlerts')">
           🔔<span class="badge-dot" id="adminAlertBadge">0</span>
         </button>
         <button class="icon-btn" style="width:auto;padding:0 10px;font-size:12px;font-weight:800;" onclick="logoutAdmin()">Logout</button>
       </div>
     </header>
 
-    <!-- Top Scrollable Tabs -->
     <div class="pill-tabs">
       <button class="p-tab active" id="ptab-tabDashboard" onclick="openTab('tabDashboard', this)">🏠 Dashboard</button>
       <button class="p-tab" id="ptab-tabRides" onclick="openTab('tabRides', this)">🛺 Rides</button>
       <button class="p-tab" id="ptab-tabDrivers" onclick="openTab('tabDrivers', this)">👥 Drivers</button>
       <button class="p-tab" id="ptab-tabReports" onclick="openTab('tabReports', this)">📊 Reports</button>
-      <button class="p-tab" id="ptab-tabPromos" onclick="openTab('tabPromos', this)">🎟️ Promos</button>
+      <button class="p-tab" id="ptab-tabPromos" onclick="openTab('tabPromos', this)">📢 News & Promo</button>
+      <button class="p-tab" id="ptab-tabAlerts" onclick="openTab('tabAlerts', this)">⚠️ သတိပေးချက်</button>
     </div>
 
-    <!-- SECTION 1: DASHBOARD OVERVIEW -->
+    <!-- SECTION 1: DASHBOARD -->
     <section id="tabDashboard">
       <div class="stats-4">
         <div class="stat-box">
@@ -316,7 +279,6 @@
         <span class="live-chip">Online</span>
       </div>
 
-      <!-- Weekly Activity Chart -->
       <div class="panel">
         <div class="panel-head">
           <h3>📈 Weekly Activity</h3>
@@ -342,7 +304,6 @@
         </svg>
       </div>
 
-      <!-- Recent Bookings Table -->
       <div class="panel">
         <div class="panel-head">
           <h3>📋 Recent Bookings</h3>
@@ -360,20 +321,19 @@
         </div>
       </div>
 
-      <!-- Quick Actions Grid -->
       <div class="qa-grid">
         <div class="qa-btn" onclick="openTab('tabDrivers')"><div class="qa-ico">👥</div><span>Manage Drivers</span></div>
         <div class="qa-btn" onclick="openTab('tabRides')"><div class="qa-ico">🛺</div><span>Manage Rides</span></div>
         <div class="qa-btn" onclick="openTab('tabPromos')"><div class="qa-ico">📢</div><span>News & Promo</span></div>
+        <div class="qa-btn" onclick="openTab('tabAlerts')"><div class="qa-ico">⚠️</div><span>သတိပေးချက်</span></div>
         <div class="qa-btn" onclick="openSettingsModal()"><div class="qa-ico">⚙️</div><span>System Settings</span></div>
         <div class="qa-btn" onclick="openTab('tabReports')"><div class="qa-ico">📊</div><span>Reports</span></div>
-        <div class="qa-btn" onclick="alert('SOS Alerts များကို အပေါ် Banner တွင် စစ်ဆေးနိုင်ပါသည်။')"><div class="qa-ico">🚨</div><span>SOS Alerts</span></div>
         <div class="qa-btn" onclick="openTab('tabDrivers')"><div class="qa-ico">🟢</div><span>Online Fleet</span></div>
         <div class="qa-btn" onclick="alert('Taikkyi Mini Oway Support Desk Active')"><div class="qa-ico">🎧</div><span>Support</span></div>
       </div>
     </section>
 
-    <!-- SECTION 2: MANAGE RIDES -->
+    <!-- SECTION 2: RIDES -->
     <section id="tabRides" class="panel hidden">
       <h3 style="margin-top:0;">🛺 Manage Live & All Rides</h3>
       <div class="filter-row">
@@ -385,7 +345,7 @@
       <div id="ridesCardsList"></div>
     </section>
 
-    <!-- SECTION 3: MANAGE DRIVERS -->
+    <!-- SECTION 3: DRIVERS (WITH PASSWORD CHANGE BUTTON) -->
     <section id="tabDrivers" class="panel hidden">
       <h3 style="margin-top:0;">👥 Manage Drivers</h3>
       <div class="filter-row">
@@ -397,7 +357,7 @@
       <div id="driversCardsList"></div>
     </section>
 
-    <!-- SECTION 4: REPORTS & FINANCIAL LEDGER -->
+    <!-- SECTION 4: REPORTS -->
     <section id="tabReports" class="panel hidden">
       <h3 style="margin-top:0;">📊 Financial Ledger & Reports</h3>
       <div style="background:#f0f9ff;padding:14px;border-radius:14px;font-size:14px;line-height:2;border:1px solid #bae6fd;">
@@ -408,25 +368,53 @@
       </div>
     </section>
 
-    <!-- SECTION 5: PROMO CODES -->
+    <!-- SECTION 5: NEWS & PROMO -->
     <section id="tabPromos" class="panel hidden">
-      <h3 style="margin-top:0;">🎟️ Promo Codes</h3>
-      <div style="display:flex;gap:8px;margin-bottom:10px;">
-        <input id="promoCodeInp" class="m-inp" style="margin:0;" placeholder="PROMO CODE">
-        <input id="promoDiscInp" type="number" class="m-inp" style="margin:0;max-width:120px;" placeholder="MMK">
-        <button class="btn-grad" style="width:auto;padding:0 16px;" onclick="addPromo()">Add</button>
-      </div>
-      <ul id="promoListUl" style="padding-left:18px;font-size:13px;color:var(--muted);">
-        <li>Promo Code မထည့်ရသေးပါ။</li>
-      </ul>
+      <h3 style="margin-top:0;">📢 News & Promo တင်ရန်</h3>
+      <label style="font-size:12px;font-weight:700;">Category</label>
+      <select id="newsCatInp" class="m-inp">
+        <option value="Food">Food</option>
+        <option value="Beauty">Beauty</option>
+        <option value="Function">Function</option>
+      </select>
+      <label style="font-size:12px;font-weight:700;">Badge</label>
+      <input id="newsBadgeInp" class="m-inp" placeholder="ဥပမာ - Special Offer / Hot Deal">
+      <label style="font-size:12px;font-weight:700;">Title (သတင်း / ဆိုင်အမည်)</label>
+      <input id="newsTitleInp" class="m-inp" placeholder="သတင်းခေါင်းစဉ် ထည့်ပါ">
+      <label style="font-size:12px;font-weight:700;">Offer / Details</label>
+      <input id="newsOfferInp" class="m-inp" placeholder="ဥပမာ - 15% Off သို့မဟုတ် အသေးစိတ်">
+      <label style="font-size:12px;font-weight:700;">Location</label>
+      <input id="newsLocInp" class="m-inp" value="Taikkyi Center">
+      <button class="btn-grad" onclick="publishNewsPost()">News တင်မည်</button>
+
+      <h4 style="margin:16px 0 8px;">တင်ထားသော News များ</h4>
+      <div id="adminNewsList"><p style="font-size:12px;color:var(--muted);">News မရှိသေးပါ။</p></div>
     </section>
 
-    <!-- BOTTOM NAVIGATION -->
+    <!-- SECTION 6: သတိပေးချက် (NOTICES / ALERTS) -->
+    <section id="tabAlerts" class="panel hidden">
+      <h3 style="margin-top:0;">⚠️ သတိပေးချက် (Notice / Alert) တင်ရန်</h3>
+      <label style="font-size:12px;font-weight:700;">ပို့မည့်သူများ</label>
+      <select id="alertTargetInp" class="m-inp">
+        <option value="all">All (Drivers & Passengers)</option>
+        <option value="drivers">Drivers သာ</option>
+        <option value="passengers">Passengers သာ</option>
+      </select>
+      <label style="font-size:12px;font-weight:700;">သတိပေးချက် ခေါင်းစဉ်</label>
+      <input id="alertTitleInp" class="m-inp" placeholder="ဥပမာ - လမ်းပိတ်ဆို့မှု သတိပေးချက်">
+      <label style="font-size:12px;font-weight:700;">သတိပေးချက် အကြောင်းအရာ</label>
+      <textarea id="alertBodyInp" rows="3" class="m-inp" placeholder="အသေးစိတ် သတိပေးချက် ရေးပါ..."></textarea>
+      <button class="btn-grad" onclick="publishAdminAlert()">သတိပေးချက် တင်မည်</button>
+
+      <h4 style="margin:16px 0 8px;">တင်ထားသော သတိပေးချက်များ</h4>
+      <div id="adminAlertsList"><p style="font-size:12px;color:var(--muted);">သတိပေးချက် မရှိသေးပါ။</p></div>
+    </section>
+
     <nav class="bottom-nav">
-      <button class="b-btn active" onclick="openTab('tabDashboard', null, this)"><span class="b-ico">🏠</span><span>Dashboard</span></button>
-      <button class="b-btn" onclick="openTab('tabRides', null, this)"><span class="b-ico">🛺</span><span>Rides</span></button>
-      <button class="b-btn" onclick="openTab('tabDrivers', null, this)"><span class="b-ico">👥</span><span>Drivers</span></button>
-      <button class="b-btn" onclick="openTab('tabReports', null, this)"><span class="b-ico">📊</span><span>Reports</span></button>
+      <button class="b-btn active" id="bnav-tabDashboard" onclick="openTab('tabDashboard', null, this)"><span class="b-ico">🏠</span><span>Dashboard</span></button>
+      <button class="b-btn" id="bnav-tabRides" onclick="openTab('tabRides', null, this)"><span class="b-ico">🛺</span><span>Rides</span></button>
+      <button class="b-btn" id="bnav-tabDrivers" onclick="openTab('tabDrivers', null, this)"><span class="b-ico">👥</span><span>Drivers</span></button>
+      <button class="b-btn" id="bnav-tabAlerts" onclick="openTab('tabAlerts', null, this)"><span class="b-ico">⚠️</span><span>Alerts</span></button>
     </nav>
   </div>
 
@@ -434,7 +422,7 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.0.0/firebase-app.js";
     import {
       getFirestore, collection, query, orderBy, onSnapshot,
-      doc, updateDoc, setDoc, getDoc, serverTimestamp
+      doc, updateDoc, setDoc, getDoc, addDoc, deleteDoc, serverTimestamp
     } from "https://www.gstatic.com/firebasejs/13.0.0/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -449,9 +437,11 @@
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
 
+    const ADMIN_TABS = ["tabDashboard", "tabRides", "tabDrivers", "tabReports", "tabPromos", "tabAlerts"];
     const ADMIN_PASS = localStorage.getItem("yg_admin_custom_pass") || "admin123";
     let allDrivers = [];
     let allRides = [];
+    let selectedDriverForPass = null;
     let rideFilter = "active";
     let driverFilter = "all";
     let commissionPct = 10;
@@ -469,32 +459,43 @@
       if (val === ADMIN_PASS) {
         sessionStorage.setItem("yg_admin_logged", "true");
         document.getElementById("adminLoginModal").classList.add("hidden");
+        restoreAdminTab();
         startAdminStreams();
       } else {
         document.getElementById("adminLoginErr").textContent = "စကားဝှက် မှားယွင်းနေပါသည်။";
       }
     };
+    document.getElementById("adminPassInput").addEventListener("keydown", e => {
+      if (e.key === "Enter") window.verifyAdminLogin();
+    });
 
     window.logoutAdmin = function() {
       sessionStorage.removeItem("yg_admin_logged");
+      sessionStorage.removeItem("yg_admin_active_tab");
       location.reload();
     };
 
     window.openTab = function(tabId, topBtn, botBtn) {
-      ["tabDashboard", "tabRides", "tabDrivers", "tabReports", "tabPromos"].forEach(id => {
-        document.getElementById(id).classList.add("hidden");
-      });
+      if (!ADMIN_TABS.includes(tabId)) return;
+      ADMIN_TABS.forEach(id => document.getElementById(id).classList.add("hidden"));
       document.getElementById(tabId).classList.remove("hidden");
 
       document.querySelectorAll(".p-tab").forEach(b => b.classList.remove("active"));
       const matchedTop = topBtn || document.getElementById("ptab-" + tabId);
       if (matchedTop) matchedTop.classList.add("active");
 
-      if (botBtn) {
-        document.querySelectorAll(".b-btn").forEach(b => b.classList.remove("active"));
-        botBtn.classList.add("active");
-      }
+      document.querySelectorAll(".b-btn").forEach(b => b.classList.remove("active"));
+      const matchedBot = botBtn || document.getElementById("bnav-" + tabId);
+      if (matchedBot) matchedBot.classList.add("active");
+
+      sessionStorage.setItem("yg_admin_active_tab", tabId);
     };
+
+    function restoreAdminTab() {
+      const saved = sessionStorage.getItem("yg_admin_active_tab");
+      const tab = ADMIN_TABS.includes(saved) ? saved : "tabDashboard";
+      window.openTab(tab, document.getElementById("ptab-" + tab), document.getElementById("bnav-" + tab));
+    }
 
     window.openSettingsModal = async function() {
       document.getElementById("settingsModal").classList.remove("hidden");
@@ -564,15 +565,81 @@
       document.getElementById("driverDetailModal").classList.remove("hidden");
     };
 
-    window.addPromo = function() {
-      const code = document.getElementById("promoCodeInp").value.trim().toUpperCase();
-      const disc = Number(document.getElementById("promoDiscInp").value);
-      if (!code || !disc) return;
-      const ul = document.getElementById("promoListUl");
-      if (ul.textContent.includes("မထည့်ရသေးပါ")) ul.innerHTML = "";
-      ul.innerHTML += `<li><strong>${esc(code)}</strong> — ${money(disc)} off</li>`;
-      document.getElementById("promoCodeInp").value = "";
-      document.getElementById("promoDiscInp").value = "";
+    window.openDriverPassModal = function(idx) {
+      const d = allDrivers[idx];
+      if (!d) return;
+      selectedDriverForPass = d;
+      document.getElementById("passTargetDriverInfo").textContent =
+        `Driver: ${d.fullName || "-"} (${d.phone || "-"})`;
+      document.getElementById("newDriverPassInput").value = d.resetPassword || "";
+      document.getElementById("driverPassMsg").textContent = "";
+      document.getElementById("driverPassModal").classList.remove("hidden");
+    };
+
+    window.submitDriverPasswordChange = async function() {
+      const newPass = document.getElementById("newDriverPassInput").value.trim();
+      const msgEl = document.getElementById("driverPassMsg");
+      if (!selectedDriverForPass) return;
+      if (newPass.length < 6) {
+        msgEl.style.color = "#ef4444";
+        msgEl.textContent = "Password အနည်းဆုံး ၆ လုံး ရှိရပါမည်။";
+        return;
+      }
+      try {
+        await updateDoc(doc(db, "drivers", selectedDriverForPass.id), {
+          resetPassword: newPass,
+          passwordResetAt: new Date().toISOString()
+        });
+        msgEl.style.color = "#059669";
+        msgEl.textContent = "Password ပြောင်းလဲမှု သိမ်းဆည်းပြီးပါပြီ (Driver Login ဝင်သည့်အခါ အသစ်ဖြင့် ဝင်နိုင်ပါမည်)။";
+      } catch (e) {
+        msgEl.style.color = "#ef4444";
+        msgEl.textContent = "မရပါ — " + (e.message || "");
+      }
+    };
+
+    window.publishNewsPost = async function() {
+      const category = document.getElementById("newsCatInp").value;
+      const badge = document.getElementById("newsBadgeInp").value.trim() || "News";
+      const title = document.getElementById("newsTitleInp").value.trim();
+      const offer = document.getElementById("newsOfferInp").value.trim();
+      const loc = document.getElementById("newsLocInp").value.trim() || "Taikkyi Center";
+      if (!title || !offer) {
+        alert("Title နှင့် Offer/Details ထည့်ပေးပါ။");
+        return;
+      }
+      await addDoc(collection(db, "newsPosts"), {
+        category, badge, title, offer, loc,
+        createdAt: serverTimestamp()
+      });
+      document.getElementById("newsTitleInp").value = "";
+      document.getElementById("newsOfferInp").value = "";
+      alert("News တင်ပြီးပါပြီ။");
+    };
+
+    window.deleteNewsPost = async function(id) {
+      await deleteDoc(doc(db, "newsPosts", id));
+    };
+
+    window.publishAdminAlert = async function() {
+      const target = document.getElementById("alertTargetInp").value;
+      const title = document.getElementById("alertTitleInp").value.trim();
+      const message = document.getElementById("alertBodyInp").value.trim();
+      if (!title || !message) {
+        alert("သတိပေးချက် ခေါင်းစဉ်နှင့် အကြောင်းအရာ ထည့်ပါ။");
+        return;
+      }
+      await addDoc(collection(db, "adminAlerts"), {
+        target, title, message,
+        createdAt: serverTimestamp()
+      });
+      document.getElementById("alertTitleInp").value = "";
+      document.getElementById("alertBodyInp").value = "";
+      alert("သတိပေးချက် တင်ပြီးပါပြီ။");
+    };
+
+    window.deleteAdminAlert = async function(id) {
+      await deleteDoc(doc(db, "adminAlerts", id));
     };
 
     function startAdminStreams() {
@@ -596,24 +663,54 @@
 
       onSnapshot(query(collection(db, "rideRequests"), orderBy("createdAt", "desc")), snap => {
         allRides = [];
-        let rev = 0, sosMsg = "", alertCount = 0;
+        let rev = 0, sosMsg = "", pendingCount = 0;
         snap.forEach(s => {
           const item = { id: s.id, ...s.data() };
           allRides.push(item);
           if (item.status === "completed") rev += Number(item.price || 2000);
-          if (item.status === "pending") alertCount++;
+          if (item.status === "pending") pendingCount++;
           if (item.isSos) sosMsg = `${item.phone || "Driver/Passenger"} ထံမှ SOS တောင်းခံမှု ရှိပါသည်။`;
         });
 
         document.getElementById("admTotalRides").textContent = allRides.length;
         document.getElementById("admTotalRevenue").textContent = money(rev);
-        document.getElementById("adminAlertBadge").textContent = alertCount;
         document.getElementById("sosBanner").style.display = sosMsg ? "block" : "none";
         document.getElementById("sosBannerText").textContent = sosMsg || "-";
+        document.getElementById("adminAlertBadge").textContent = pendingCount;
 
         renderRecentBookings();
         renderRidesView();
         renderReports();
+      });
+
+      onSnapshot(query(collection(db, "newsPosts"), orderBy("createdAt", "desc")), snap => {
+        const rows = [];
+        snap.forEach(s => rows.push({ id: s.id, ...s.data() }));
+        document.getElementById("adminNewsList").innerHTML = rows.length
+          ? rows.map(n => `
+            <div class="post-item">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <strong>[${esc(n.category)}] ${esc(n.title)}</strong>
+                <button class="act-btn act-sos" style="padding:4px 8px;" onclick="deleteNewsPost('${esc(n.id)}')">Delete</button>
+              </div>
+              <div style="color:#0284c7;margin-top:3px;">${esc(n.offer)} • 📍 ${esc(n.loc || "")}</div>
+            </div>`).join("")
+          : `<p style="font-size:12px;color:var(--muted);">News မရှိသေးပါ။</p>`;
+      });
+
+      onSnapshot(query(collection(db, "adminAlerts"), orderBy("createdAt", "desc")), snap => {
+        const rows = [];
+        snap.forEach(s => rows.push({ id: s.id, ...s.data() }));
+        document.getElementById("adminAlertsList").innerHTML = rows.length
+          ? rows.map(a => `
+            <div class="post-item">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <strong>⚠️ ${esc(a.title)} (${esc(a.target)})</strong>
+                <button class="act-btn act-sos" style="padding:4px 8px;" onclick="deleteAdminAlert('${esc(a.id)}')">Delete</button>
+              </div>
+              <div style="margin-top:4px;color:#334155;">${esc(a.message)}</div>
+            </div>`).join("")
+          : `<p style="font-size:12px;color:var(--muted);">သတိပေးချက် မရှိသေးပါ။</p>`;
       });
     }
 
@@ -688,9 +785,10 @@
             </div>
             <span class="st-pill ${d.isOnline && !blocked ? "st-completed" : "st-suspended"}">${blocked ? "Blocked" : (d.isOnline ? "Online" : "Offline")}</span>
           </div>
-          <div style="display:flex;gap:8px;margin-top:10px;">
-            <button class="act-btn act-map" style="flex:1;" onclick="viewDriverInfo(${i})">View</button>
-            <button class="act-btn act-sos" style="flex:1;" onclick="toggleBlockDriver('${esc(d.id)}','${esc(d.status || "active")}')">${blocked ? "Unblock" : "Block"}</button>
+          <div class="act-row">
+            <button class="act-btn act-map" onclick="viewDriverInfo(${i})">View</button>
+            <button class="act-btn act-pass" onclick="openDriverPassModal(${i})">🔑 Password</button>
+            <button class="act-btn act-sos" onclick="toggleBlockDriver('${esc(d.id)}','${esc(d.status || "active")}')">${blocked ? "Unblock" : "Block"}</button>
           </div>
         </div>`;
       }).join("");
@@ -711,6 +809,7 @@
     window.addEventListener("load", () => {
       if (sessionStorage.getItem("yg_admin_logged") === "true") {
         document.getElementById("adminLoginModal").classList.add("hidden");
+        restoreAdminTab();
         startAdminStreams();
       }
     });
