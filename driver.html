@@ -141,7 +141,7 @@
     .quick-tile .q-ico { font-size: 22px; margin-bottom: 5px; }
     .quick-tile span { font-size: 12px; font-weight: 700; color: #1e293b; }
 
-    /* ACTIVE TRIP SCREEN — MATCHING IMAGE DESIGN */
+    /* ACTIVE TRIP SCREEN */
     .sub-topbar {
       background: var(--grad-main); color: #fff; padding: 14px 16px;
       display: flex; align-items: center; gap: 12px; font-weight: 800; font-size: 17px;
@@ -156,10 +156,51 @@
       display: flex; align-items: center; justify-content: center; font-size: 22px;
       box-shadow: 0 2px 6px rgba(0,0,0,0.06); flex-shrink: 0;
     }
-    #tripProgressMap, #areaFullMap {
-      height: 225px; margin: 0 14px 12px; border-radius: 18px;
-      border: 2px solid #7dd3fc; z-index: 1; overflow: hidden;
+
+    .map-stage-wrap {
+      position: relative; margin: 0 14px 12px; border-radius: 18px;
+      border: 2px solid #7dd3fc; overflow: hidden; box-shadow: 0 4px 12px rgba(14,165,233,0.12);
     }
+    #tripProgressMap { height: 235px; width: 100%; z-index: 1; }
+    #areaFullMap { height: 400px; width: 100%; z-index: 1; border-radius: 16px; border: 2px solid #7dd3fc; }
+
+    .nav-hud-bar {
+      position: absolute; top: 8px; right: 8px; z-index: 400;
+      display: flex; gap: 6px; align-items: center; flex-wrap: wrap; justify-content: flex-end;
+    }
+    .hud-pill {
+      background: rgba(15, 23, 42, 0.82); color: #ffffff; border: 1px solid rgba(255,255,255,0.25);
+      border-radius: 999px; padding: 5px 10px; font-size: 11px; font-weight: 800;
+      cursor: pointer; backdrop-filter: blur(6px);
+    }
+    .hud-pill.active { background: var(--grad-btn); border-color: transparent; }
+    .hud-select {
+      background: rgba(15, 23, 42, 0.85); color: #ffffff; border: 1px solid rgba(255,255,255,0.25);
+      border-radius: 999px; padding: 5px 10px; font-size: 11px; font-weight: 700; outline: none;
+    }
+
+    /* THREE-WHEELER (MINI OWAY) GPS MARKER */
+    .oway-marker-wrap {
+      width: 44px; height: 44px; display: flex; align-items: center; justify-content: center;
+      position: relative;
+    }
+    .oway-pulse {
+      position: absolute; width: 38px; height: 38px; border-radius: 50%;
+      background: rgba(16, 185, 129, 0.25); border: 2px solid #10b981;
+      animation: owayRing 1.8s infinite;
+    }
+    @keyframes owayRing {
+      0% { transform: scale(0.75); opacity: 0.9; }
+      100% { transform: scale(1.35); opacity: 0; }
+    }
+    .oway-icon-badge {
+      position: relative; z-index: 2; width: 36px; height: 36px; border-radius: 50%;
+      background: #ffffff; border: 2.5px solid #0284c7;
+      box-shadow: 0 4px 10px rgba(2, 132, 199, 0.35);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px; transition: transform 0.25s ease-out;
+    }
+
     .metrics-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 0 14px 12px; }
     .m-card {
       background: #ffffff; padding: 10px 6px; border-radius: 14px; text-align: center;
@@ -305,7 +346,7 @@
       </div>
     </div>
 
-    <!-- ACTIVE TRIP SCREEN (EXACT DESIGN FROM IMAGE) -->
+    <!-- ACTIVE TRIP SCREEN -->
     <div id="activeTripScreen" class="hidden">
       <div class="status-strip">
         <div class="status-tuk-box">🛺</div>
@@ -315,7 +356,17 @@
         </div>
       </div>
 
-      <div id="tripProgressMap"></div>
+      <div class="map-stage-wrap">
+        <div class="nav-hud-bar">
+          <button class="hud-pill active" id="followCameraBtn" onclick="toggleFollowCamera()">🎯 Follow</button>
+          <select class="hud-select" id="mapLayerSelect" onchange="changeOpenSourceMap(this.value)">
+            <option value="voyager">Driving Clean (Carto)</option>
+            <option value="osm">OpenStreetMap</option>
+            <option value="topo">Topographic</option>
+          </select>
+        </div>
+        <div id="tripProgressMap"></div>
+      </div>
 
       <div class="metrics-3">
         <div class="m-card"><small>Distance</small><strong id="liveKmText">0.00 km</strong></div>
@@ -377,7 +428,7 @@
 
     <div id="tabMap" class="hidden">
       <div class="sub-topbar">📍 Taikkyi Service Map</div>
-      <div style="padding:12px 14px 0;"><div id="areaFullMap" style="height:420px;"></div></div>
+      <div style="padding:12px 14px 0;"><div id="areaFullMap"></div></div>
     </div>
 
     <div id="tabHistory" class="hidden">
@@ -465,6 +516,25 @@
     const D_TABS = ["tabHome", "tabMap", "tabHistory", "tabAccount"];
     const TAIKKYI_CENTER = [17.3167, 95.8833];
 
+    // Open-source tile sources (No API key required)
+    const OPEN_SOURCE_TILES = {
+      voyager: {
+        url: "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png",
+        opts: { maxZoom: 20, attribution: "© OpenStreetMap © CARTO" }
+      },
+      osm: {
+        url: "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+        opts: { maxZoom: 19, attribution: "© OpenStreetMap" }
+      },
+      topo: {
+        url: "https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png",
+        opts: { maxZoom: 17, attribution: "© OpenTopoMap" }
+      }
+    };
+
+    let currentTileKey = localStorage.getItem("oway_open_map_style") || "voyager";
+    let followCamera = true;
+
     let driverUid = null;
     let driverData = {};
     let allRideDocs = [];
@@ -472,8 +542,10 @@
     let tripStarted = false;
 
     let tripMap = null, areaMap = null;
-    let tripMarker = null, startMarker = null, destMarker = null, routeLine = null;
+    let tripTileLayer = null, areaTileLayer = null;
+    let tripMarker = null, startMarker = null, destMarker = null, routeHaloLine = null, routeLine = null;
     let routeCoords = [];
+    let currentHeadingDeg = 0;
 
     let gpsWatchId = null, meterInterval = null;
     let elapsedSecs = 0, tripKm = 0, lastCoords = null;
@@ -504,6 +576,55 @@
             </div>`).join("")
         : `<p style="color:var(--muted);text-align:center;">သတိပေးချက်အသစ် မရှိသေးပါ။</p>`;
       document.getElementById("dAlertsModal").classList.remove("hidden");
+    };
+
+    function createThreeWheelerDivIcon(headingDeg) {
+      return L.divIcon({
+        className: "",
+        iconSize: [44, 44],
+        iconAnchor: [22, 22],
+        html: `
+          <div class="oway-marker-wrap">
+            <div class="oway-pulse"></div>
+            <div class="oway-icon-badge" style="transform: rotate(${headingDeg}deg);">🛺</div>
+          </div>`
+      });
+    }
+
+    function computeBearingDeg(a, b) {
+      if (!a || !b) return 0;
+      const toRad = d => (d * Math.PI) / 180;
+      const toDeg = r => (r * 180) / Math.PI;
+      const lat1 = toRad(a[0]), lat2 = toRad(b[0]);
+      const dLon = toRad(b[1] - a[1]);
+      const y = Math.sin(dLon) * Math.cos(lat2);
+      const x = Math.cos(lat1) * Math.sin(lat2) - Math.sin(lat1) * Math.cos(lat2) * Math.cos(dLon);
+      return (toDeg(Math.atan2(y, x)) + 360) % 360;
+    }
+
+    function applyOpenSourceTile(mapInstance, existingLayer, styleKey) {
+      const cfg = OPEN_SOURCE_TILES[styleKey] || OPEN_SOURCE_TILES.voyager;
+      if (existingLayer && mapInstance.hasLayer(existingLayer)) {
+        mapInstance.removeLayer(existingLayer);
+      }
+      return L.tileLayer(cfg.url, cfg.opts).addTo(mapInstance);
+    }
+
+    window.changeOpenSourceMap = function(styleKey) {
+      currentTileKey = OPEN_SOURCE_TILES[styleKey] ? styleKey : "voyager";
+      localStorage.setItem("oway_open_map_style", currentTileKey);
+      if (tripMap) tripTileLayer = applyOpenSourceTile(tripMap, tripTileLayer, currentTileKey);
+      if (areaMap) areaTileLayer = applyOpenSourceTile(areaMap, areaTileLayer, currentTileKey);
+    };
+
+    window.toggleFollowCamera = function() {
+      followCamera = !followCamera;
+      const btn = document.getElementById("followCameraBtn");
+      btn.classList.toggle("active", followCamera);
+      btn.textContent = followCamera ? "🎯 Follow" : "🔓 Free";
+      if (followCamera && routeCoords.length && tripMap) {
+        tripMap.panTo(routeCoords[routeCoords.length - 1]);
+      }
     };
 
     function toDriverEmail(phoneOrEmail) {
@@ -565,6 +686,9 @@
       document.getElementById("driverAuthView").classList.add("hidden");
       document.getElementById("driverMainApp").classList.remove("hidden");
 
+      const sel = document.getElementById("mapLayerSelect");
+      if (sel) sel.value = currentTileKey;
+
       document.getElementById("heroName").textContent = driverData.fullName || "Driver";
       document.getElementById("heroRating").textContent = driverData.rating || "4.9";
       document.getElementById("statRating").textContent = driverData.rating || "4.9";
@@ -622,9 +746,10 @@
 
       if (tabId === "tabMap") {
         if (!areaMap) {
-          areaMap = L.map("areaFullMap").setView(TAIKKYI_CENTER, 14);
-          L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19 }).addTo(areaMap);
-          L.marker(TAIKKYI_CENTER).addTo(areaMap).bindPopup("Taikkyi Center").openPopup();
+          areaMap = L.map("areaFullMap").setView(TAIKKYI_CENTER, 15);
+          areaTileLayer = applyOpenSourceTile(areaMap, null, currentTileKey);
+          L.marker(TAIKKYI_CENTER, { icon: createThreeWheelerDivIcon(0) })
+            .addTo(areaMap).bindPopup("🛺 Taikkyi Center").openPopup();
         }
         setTimeout(() => areaMap.invalidateSize(), 250);
       }
@@ -713,7 +838,6 @@
       });
     }
 
-    // ACCEPT နှိပ်တာနဲ့ On Trip screen (activeTripScreen) ထဲ ချက်ချင်းဝင်မည်
     window.acceptRideRequest = async function(rideId) {
       if (driverData.status === "suspended") {
         alert("သင့်အကောင့်ကို Admin မှ ယာယီပိတ်ထားပါသည်။");
@@ -733,38 +857,48 @@
       openActiveTripScreen(rideObj);
     };
 
-    function drawRouteMarkersAndLine(coords, solidLine) {
+    function drawDrivingRoute(coords, solidMode) {
       if (!tripMap || !coords.length) return;
       const sPt = coords[0];
       const dPt = [sPt[0] + 0.014, sPt[1] + 0.016];
       const curPt = coords[coords.length - 1];
 
+      if (coords.length >= 2) {
+        currentHeadingDeg = computeBearingDeg(coords[coords.length - 2], curPt);
+      }
+
       if (startMarker) tripMap.removeLayer(startMarker);
       if (destMarker) tripMap.removeLayer(destMarker);
       if (tripMarker) tripMap.removeLayer(tripMarker);
+      if (routeHaloLine) tripMap.removeLayer(routeHaloLine);
       if (routeLine) tripMap.removeLayer(routeLine);
 
-      startMarker = L.circleMarker(sPt, { radius: 8, color: "#15803d", fillColor: "#22c55e", fillOpacity: 1 })
+      startMarker = L.circleMarker(sPt, { radius: 8, color: "#065f46", weight: 2, fillColor: "#22c55e", fillOpacity: 1 })
         .addTo(tripMap).bindPopup(`Start: ${activeRide?.pickup || "Pickup"}`);
-      destMarker = L.circleMarker(dPt, { radius: 8, color: "#b91c1c", fillColor: "#ef4444", fillOpacity: 1 })
+      destMarker = L.circleMarker(dPt, { radius: 8, color: "#991b1b", weight: 2, fillColor: "#ef4444", fillOpacity: 1 })
         .addTo(tripMap).bindPopup(`Destination: ${activeRide?.destination || "Drop-off"}`);
-      tripMarker = L.marker(curPt).addTo(tripMap).bindPopup("🛺 Mini Oway");
 
-      const linePts = solidLine ? coords : [sPt, [sPt[0] + 0.007, sPt[1] + 0.004], dPt];
-      routeLine = L.polyline(linePts, {
-        color: solidLine ? "#10b981" : "#0284c7",
-        weight: 4,
-        dashArray: solidLine ? null : "6,6"
+      const pathPts = solidMode ? coords : [sPt, [sPt[0] + 0.007, sPt[1] + 0.004], dPt];
+      routeHaloLine = L.polyline(pathPts, { color: "#ffffff", weight: 8, opacity: 0.9 }).addTo(tripMap);
+      routeLine = L.polyline(pathPts, {
+        color: solidMode ? "#0284c7" : "#10b981",
+        weight: 5,
+        opacity: 0.95,
+        dashArray: solidMode ? null : "7,7"
       }).addTo(tripMap);
+
+      tripMarker = L.marker(curPt, { icon: createThreeWheelerDivIcon(currentHeadingDeg), zIndexOffset: 500 })
+        .addTo(tripMap).bindPopup("🛺 Mini Oway");
     }
 
     function openActiveTripScreen(ride) {
       activeRide = ride;
       tripStarted = (ride.status === "started");
       stopTripMeters();
-      elapsedSecs = 60; // initial 1 min display matching reference card
+      elapsedSecs = 60;
       tripKm = 0;
       lastCoords = null;
+      currentHeadingDeg = 0;
 
       D_TABS.forEach(t => document.getElementById(t).classList.add("hidden"));
       document.getElementById("tripCompletedScreen").classList.add("hidden");
@@ -782,15 +916,15 @@
 
       document.getElementById("activeTripHeadline").textContent = "On Trip";
       document.getElementById("activeTripSub").textContent = tripStarted
-        ? "Trip started • Distance, time & fare updating"
+        ? "Driving route & fare running"
         : "Take the passenger to destination";
 
       routeCoords = [TAIKKYI_CENTER];
       if (!tripMap) {
         tripMap = L.map("tripProgressMap").setView(TAIKKYI_CENTER, 15);
-        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19 }).addTo(tripMap);
+        tripTileLayer = applyOpenSourceTile(tripMap, null, currentTileKey);
       }
-      drawRouteMarkersAndLine(routeCoords, tripStarted);
+      drawDrivingRoute(routeCoords, tripStarted);
       setTimeout(() => tripMap.invalidateSize(), 200);
 
       if (tripStarted) {
@@ -822,8 +956,8 @@
           const lastPt = routeCoords[routeCoords.length - 1] || TAIKKYI_CENTER;
           const nextPt = [lastPt[0] + 0.00025, lastPt[1] + 0.00032];
           routeCoords.push(nextPt);
-          drawRouteMarkersAndLine(routeCoords, true);
-          tripMap?.panTo(nextPt);
+          drawDrivingRoute(routeCoords, true);
+          if (followCamera) tripMap?.panTo(nextPt);
         }
         updateMetersUI();
       }, 1000);
@@ -839,8 +973,8 @@
           }
           lastCoords = { lat: latitude, lng: longitude };
           routeCoords.push(pt);
-          drawRouteMarkersAndLine(routeCoords, true);
-          tripMap?.setView(pt, 15);
+          drawDrivingRoute(routeCoords, true);
+          if (followCamera) tripMap?.setView(pt, 15);
           updateMetersUI();
         }, () => {}, { enableHighAccuracy: true });
       }
@@ -858,7 +992,6 @@
       return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
     }
 
-    // START / ARRIVED AT PICKUP နှိပ်တာနဲ့ စမှတ်ချပြီး လမ်းကြောင်းဆွဲကာ km / time / fare တိုးလာမည်
     window.markTripStarted = async function() {
       if (!activeRide) return;
       tripStarted = true;
@@ -866,11 +999,11 @@
 
       const startPt = lastCoords ? [lastCoords.lat, lastCoords.lng] : TAIKKYI_CENTER;
       routeCoords = [startPt];
-      drawRouteMarkersAndLine(routeCoords, true);
-      tripMap?.setView(startPt, 15);
+      drawDrivingRoute(routeCoords, true);
+      if (followCamera) tripMap?.setView(startPt, 15);
 
       document.getElementById("activeTripHeadline").textContent = "On Trip";
-      document.getElementById("activeTripSub").textContent = "Start marked • Route & fare running";
+      document.getElementById("activeTripSub").textContent = "Start marked • Driving route active";
       startTripMeters();
     };
 
