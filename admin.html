@@ -3,426 +3,299 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Taikkyi Mini Oway - Admin Panel</title>
+  <title>Taikkyi Mini Oway - Admin Control Panel</title>
   <style>
     :root {
+      --primary: #0284c7;
       --mint: #10b981;
-      --mint-light: #6ee7b7;
-      --sky: #0ea5e9;
-      --sky-light: #7dd3fc;
-      --grad-main: linear-gradient(135deg, #22c55e 0%, #38bdf8 100%);
-      --grad-soft: linear-gradient(135deg, #a7f3d0 0%, #bae6fd 100%);
-      --grad-btn: linear-gradient(90deg, #10b981 0%, #0ea5e9 100%);
-      --bg: #f0f9ff;
+      --grad-header: linear-gradient(135deg, #0f172a 0%, #0369a1 55%, #0d9488 100%);
+      --grad-btn: linear-gradient(90deg, #10b981 0%, #0284c7 100%);
+      --bg: #f1f5f9;
+      --card: #ffffff;
       --text: #0f172a;
       --muted: #64748b;
-      --danger: #ef4444;
+      --border: #e2e8f0;
     }
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); min-height: 100vh; }
     .hidden { display: none !important; }
 
-    #sosBanner {
-      background: #fee2e2; color: #991b1b; padding: 11px 16px;
-      text-align: center; font-weight: 800; font-size: 13px;
-      border-bottom: 2px solid var(--danger); display: none; animation: pulse 1.4s infinite;
+    .topbar {
+      background: var(--grad-header); color: #ffffff; padding: 16px 20px;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.16);
     }
-    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.55} }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-icon {
+      width: 44px; height: 44px; border-radius: 12px; background: rgba(255,255,255,0.16);
+      display: flex; align-items: center; justify-content: center; font-size: 24px;
+    }
+    .brand h1 { margin: 0; font-size: 18px; font-weight: 800; }
+    .brand p { margin: 2px 0 0; font-size: 12px; opacity: 0.88; }
+    .top-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .top-link {
+      background: rgba(255,255,255,0.16); color: #ffffff; text-decoration: none;
+      padding: 8px 14px; border-radius: 10px; font-size: 13px; font-weight: 700; border: none; cursor: pointer;
+    }
+    .top-link:hover { background: rgba(255,255,255,0.25); }
 
-    .admin-shell {
-      max-width: 520px; margin: 0 auto; background: #f8fafc;
-      min-height: 100vh; padding-bottom: 74px; box-shadow: 0 0 24px rgba(15, 23, 42, 0.08);
-    }
+    .container { max-width: 1060px; margin: 0 auto; padding: 18px 16px 40px; }
 
-    .admin-header {
-      background: var(--grad-main); color: #ffffff; padding: 14px 16px 24px;
-      display: flex; justify-content: space-between; align-items: center;
-      border-bottom-left-radius: 22px; border-bottom-right-radius: 22px;
-      box-shadow: 0 4px 14px rgba(14, 165, 233, 0.25);
+    .login-box {
+      max-width: 400px; margin: 48px auto; background: var(--card); padding: 28px 22px;
+      border-radius: 20px; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08); border: 1px solid var(--border);
     }
-    .hdr-left { display: flex; align-items: center; gap: 10px; }
-    .icon-btn {
-      background: rgba(255,255,255,0.22); border: none; color: #fff;
-      width: 36px; height: 36px; border-radius: 10px; font-size: 18px;
-      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; position: relative;
+    .input-field {
+      width: 100%; padding: 11px 14px; border-radius: 12px; border: 1.5px solid #cbd5e1;
+      font-size: 14px; margin-bottom: 12px; outline: none; background: #f8fafc;
     }
-    .hdr-title h1 { margin: 0; font-size: 17px; font-weight: 800; line-height: 1.2; }
-    .hdr-title span { font-size: 11px; opacity: 0.92; }
-    .hdr-right { display: flex; align-items: center; gap: 8px; }
-    .badge-dot {
-      position: absolute; top: -4px; right: -4px; background: #ef4444; color: #fff;
-      font-size: 10px; font-weight: 800; padding: 1px 5px; border-radius: 999px;
+    .input-field:focus { border-color: var(--primary); background: #ffffff; }
+    .btn-primary {
+      width: 100%; padding: 12px 16px; border-radius: 12px; border: none;
+      background: var(--grad-btn); color: #ffffff; font-weight: 800; font-size: 14px; cursor: pointer;
     }
+    .btn-sm {
+      padding: 6px 10px; border-radius: 8px; border: none; font-size: 12px;
+      font-weight: 700; cursor: pointer; margin-right: 4px; margin-bottom: 4px;
+    }
+    .btn-warn { background: #fef3c7; color: #b45309; border: 1px solid #fcd34d; }
+    .btn-danger { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
+    .btn-success { background: #dcfce7; color: #15803d; border: 1px solid #86efac; }
+    .btn-info { background: #e0f2fe; color: #0369a1; border: 1px solid #7dd3fc; }
 
-    .pill-tabs {
-      display: flex; gap: 6px; padding: 10px 14px; overflow-x: auto;
-      background: #ffffff; margin: -14px 14px 12px; border-radius: 16px;
-      box-shadow: 0 3px 12px rgba(15,23,42,0.06); border: 1px solid #e0f2fe;
+    .kpi-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px; margin-bottom: 18px;
     }
-    .p-tab {
-      padding: 7px 12px; border-radius: 999px; border: none;
-      background: #f1f5f9; color: #334155; font-size: 12px; font-weight: 700;
-      cursor: pointer; white-space: nowrap;
+    .kpi-card {
+      background: var(--card); border-radius: 16px; padding: 16px;
+      border: 1px solid var(--border); box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
     }
-    .p-tab.active {
-      background: var(--grad-btn); color: #ffffff;
-      box-shadow: 0 2px 8px rgba(14, 165, 233, 0.25);
-    }
-
-    .stats-4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 0 14px 12px; }
-    .stat-box {
-      background: #ffffff; padding: 12px; border-radius: 16px;
-      box-shadow: 0 2px 8px rgba(15,23,42,0.04); border: 1px solid #bae6fd;
-    }
-    .stat-box .top-row { display: flex; justify-content: space-between; align-items: center; font-size: 20px; }
-    .stat-box small { display: block; font-size: 11px; color: var(--muted); margin-top: 4px; font-weight: 600; }
-    .stat-box strong { display: block; font-size: 18px; font-weight: 800; color: #0f172a; margin-top: 2px; }
-    .growth { font-size: 11px; font-weight: 700; color: #059669; }
-
-    .live-banner {
-      margin: 0 14px 12px; padding: 10px 14px; border-radius: 14px;
-      background: var(--grad-soft); border: 1px solid #7dd3fc;
-      display: flex; justify-content: space-between; align-items: center;
-    }
-    .live-chip { background: #10b981; color: #fff; font-size: 11px; font-weight: 800; padding: 4px 12px; border-radius: 999px; }
+    .kpi-card small { color: var(--muted); font-size: 12px; font-weight: 700; display: block; }
+    .kpi-card strong { font-size: 22px; font-weight: 900; display: block; margin-top: 6px; color: #0f172a; }
 
     .panel {
-      background: #ffffff; margin: 0 14px 12px; padding: 14px;
-      border-radius: 16px; box-shadow: 0 3px 12px rgba(15,23,42,0.05); border: 1px solid #e0f2fe;
+      background: var(--card); border-radius: 18px; padding: 18px;
+      border: 1px solid var(--border); box-shadow: 0 3px 12px rgba(15, 23, 42, 0.04);
+      margin-bottom: 18px;
     }
-    .panel-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-    .panel-head h3 { margin: 0; font-size: 15px; font-weight: 800; }
+    .panel-head {
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 10px; margin-bottom: 14px;
+    }
+    .panel-head h2 { margin: 0; font-size: 16px; font-weight: 800; }
 
-    .tbl { width: 100%; border-collapse: collapse; font-size: 12px; }
-    .tbl th { background: #f0f9ff; color: #0369a1; padding: 8px 6px; text-align: left; font-weight: 800; }
-    .tbl td { padding: 8px 6px; border-bottom: 1px solid #f1f5f9; }
-    .st-pill { padding: 3px 8px; border-radius: 999px; font-size: 10px; font-weight: 800; display: inline-block; }
-    .st-ontrip, .st-started, .st-completed { background: #dcfce7; color: #15803d; }
-    .st-accepted { background: #dbeafe; color: #1d4ed8; }
-    .st-pending { background: #fef3c7; color: #b45309; }
-    .st-suspended, .st-cancelled { background: #fee2e2; color: #b91c1c; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 11px 10px; text-align: left; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
+    th { background: #f8fafc; color: #475569; font-weight: 800; font-size: 12px; white-space: nowrap; }
 
-    .qa-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 0 14px 12px; }
-    .qa-btn {
-      background: #ffffff; border: 1px solid #bae6fd; border-radius: 14px;
-      padding: 10px 4px; text-align: center; cursor: pointer; box-shadow: 0 2px 6px rgba(15,23,42,0.04);
+    .badge {
+      padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 800; display: inline-block;
     }
-    .qa-btn .qa-ico { font-size: 20px; margin-bottom: 4px; }
-    .qa-btn span { display: block; font-size: 10px; font-weight: 800; color: #1e293b; line-height: 1.25; }
+    .b-online { background: #dcfce7; color: #15803d; }
+    .b-offline { background: #f1f5f9; color: #64748b; }
+    .b-active { background: #e0f2fe; color: #0369a1; }
+    .b-blocked { background: #fee2e2; color: #dc2626; }
+    .b-done { background: #ecfdf5; color: #047857; }
+    .b-sos { background: #fee2e2; color: #dc2626; }
 
-    .filter-row { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
-    .f-btn {
-      padding: 6px 14px; border-radius: 999px; border: 1px solid #cbd5e1;
-      background: #ffffff; font-size: 12px; font-weight: 700; cursor: pointer;
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+    .log-item {
+      padding: 10px 12px; border-radius: 12px; background: #f8fafc;
+      border: 1px solid #e2e8f0; margin-bottom: 8px; font-size: 13px;
     }
-    .f-btn.active { background: var(--grad-btn); color: #fff; border-color: transparent; }
-    .search-inp {
-      width: 100%; padding: 10px 14px; border-radius: 999px;
-      border: 1.5px solid #cbd5e1; background: #f8fafc; font-size: 13px; margin-bottom: 10px; outline: none;
+    .info-row {
+      display: flex; justify-content: space-between; gap: 12px;
+      padding: 8px 0; border-bottom: 1px solid #f1f5f9; font-size: 13px;
     }
-    .search-inp:focus { border-color: var(--sky); background: #fff; }
-
-    .op-card { border: 1.5px solid #e0f2fe; border-radius: 14px; padding: 12px; margin-bottom: 10px; background: #f8fafc; }
-    .act-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 10px; }
-    .act-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
-    .act-btn {
-      padding: 7px 6px; border-radius: 10px; border: none; font-size: 11px;
-      font-weight: 800; cursor: pointer; text-decoration: none; text-align: center;
-    }
-    .act-call { background: #e0f2fe; color: #0369a1; }
-    .act-map { background: #dcfce7; color: #15803d; }
-    .act-pass { background: #fef3c7; color: #92400e; }
-    .act-sos { background: #fee2e2; color: #b91c1c; }
-
-    .post-item {
-      border: 1px solid #e2e8f0; border-radius: 12px; padding: 10px;
-      margin-bottom: 8px; background: #f8fafc; font-size: 12px;
-    }
-
-    .bottom-nav {
-      position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
-      width: 100%; max-width: 520px; height: 62px; background: #ffffff;
-      border-top: 1px solid #e2e8f0; display: grid; grid-template-columns: repeat(4, 1fr); z-index: 300;
-    }
-    .b-btn {
-      background: none; border: none; display: flex; flex-direction: column;
-      align-items: center; justify-content: center; gap: 3px;
-      font-size: 11px; font-weight: 700; color: #64748b; cursor: pointer;
-    }
-    .b-btn.active { color: #0284c7; }
-    .b-btn.active .b-ico { background: var(--grad-soft); padding: 3px 12px; border-radius: 999px; color: #065f46; }
+    .info-row span { color: var(--muted); }
+    .info-row strong { text-align: right; color: #0f172a; }
 
     .modal-bg {
-      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65);
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55);
       display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 600;
     }
-    .modal-card { background: #ffffff; border-radius: 18px; padding: 20px; width: 100%; max-width: 400px; max-height: 88vh; overflow-y: auto; }
-    .m-inp { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1.5px solid #cbd5e1; margin: 5px 0 12px; font-size: 13px; }
-    .btn-grad {
-      width: 100%; padding: 12px; border-radius: 12px; border: none;
-      background: var(--grad-btn); color: #fff; font-weight: 800; cursor: pointer;
+    .modal-card {
+      background: #ffffff; border-radius: 18px; padding: 20px;
+      width: 100%; max-width: 430px; max-height: 88vh; overflow-y: auto;
     }
   </style>
 </head>
 <body>
 
-  <div id="sosBanner">🚨 SOS သတိပေးချက်! <span id="sosBannerText">-</span></div>
-
-  <div id="adminLoginModal" class="modal-bg">
-    <div class="modal-card" style="text-align:center;">
-      <div style="font-size:38px;">🛺</div>
-      <h2 style="margin:6px 0 4px;">Taikkyi Mini Oway Admin</h2>
-      <p style="font-size:13px;color:var(--muted);margin:0 0 12px;">Admin Password ထည့်ပါ</p>
-      <input id="adminPassInput" type="password" class="m-inp" placeholder="Admin Password">
-      <button class="btn-grad" onclick="verifyAdminLogin()">ဝင်ရောက်မည်</button>
-      <p id="adminLoginErr" style="color:#ef4444;font-size:12px;margin-top:8px;"></p>
-    </div>
-  </div>
-
-  <div id="settingsModal" class="modal-bg hidden">
-    <div class="modal-card">
-      <h3 style="margin-top:0;">⚙️ Fare & System Settings</h3>
-      <label style="font-size:12px;font-weight:700;">Base Fare (MMK)</label>
-      <input id="setBaseFare" type="number" class="m-inp" value="2000">
-      <label style="font-size:12px;font-weight:700;">Per KM Rate (MMK)</label>
-      <input id="setPerKm" type="number" class="m-inp" value="600">
-      <label style="font-size:12px;font-weight:700;">Surge Multiplier</label>
-      <select id="setSurge" class="m-inp">
-        <option value="1">Normal (1.0x)</option>
-        <option value="1.2">Rain / Peak (1.2x)</option>
-        <option value="1.5">High Demand (1.5x)</option>
-      </select>
-      <label style="font-size:12px;font-weight:700;">Platform Commission (%)</label>
-      <input id="setCommission" type="number" class="m-inp" value="10">
-      <button class="btn-grad" onclick="savePricingSettings()">Settings သိမ်းမည်</button>
-      <button class="btn-grad" style="background:#94a3b8;margin-top:8px;" onclick="document.getElementById('settingsModal').classList.add('hidden')">ပိတ်မည်</button>
-    </div>
-  </div>
-
-  <div id="driverDetailModal" class="modal-bg hidden">
-    <div class="modal-card">
-      <h3 style="margin-top:0;">👤 Driver Details</h3>
-      <div id="driverDetailBody" style="font-size:13px;line-height:1.9;"></div>
-      <button class="btn-grad" style="margin-top:12px;" onclick="document.getElementById('driverDetailModal').classList.add('hidden')">ပိတ်မည်</button>
-    </div>
-  </div>
-
-  <!-- DRIVER PASSWORD RESET MODAL -->
-  <div id="driverPassModal" class="modal-bg hidden">
-    <div class="modal-card">
-      <h3 style="margin-top:0;">🔑 Driver Password ပြောင်းပေးရန်</h3>
-      <p style="font-size:12px;color:var(--muted);margin:0 0 10px;" id="passTargetDriverInfo">-</p>
-      <label style="font-size:12px;font-weight:700;">New Password (အနည်းဆုံး ၆ လုံး)</label>
-      <input id="newDriverPassInput" type="text" class="m-inp" placeholder="ဥပမာ - Driver@123">
-      <button class="btn-grad" onclick="submitDriverPasswordChange()">Password ပြောင်းသိမ်းမည်</button>
-      <button class="btn-grad" style="background:#94a3b8;margin-top:8px;" onclick="document.getElementById('driverPassModal').classList.add('hidden')">ပိတ်မည်</button>
-      <p id="driverPassMsg" style="font-size:12px;color:#059669;margin-top:8px;"></p>
-    </div>
-  </div>
-
-  <div class="admin-shell">
-    <header class="admin-header">
-      <div class="hdr-left">
-        <button class="icon-btn" onclick="openSettingsModal()">☰</button>
-        <div class="hdr-title">
-          <h1>Taikkyi Mini Oway</h1>
-          <span>Admin Panel • Zaw Lin Naing</span>
-        </div>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">🛡️</div>
+      <div>
+        <h1>Taikkyi Mini Oway — Admin Panel</h1>
+        <p>Clean Operations, Driver Info & Vouchers</p>
       </div>
-      <div class="hdr-right">
-        <button class="icon-btn" onclick="openTab('tabAlerts')">
-          🔔<span class="badge-dot" id="adminAlertBadge">0</span>
-        </button>
-        <button class="icon-btn" style="width:auto;padding:0 10px;font-size:12px;font-weight:800;" onclick="logoutAdmin()">Logout</button>
-      </div>
-    </header>
+    </div>
+    <div class="top-actions">
+      <a href="driver.html" class="top-link">🛺 Driver App</a>
+      <a href="index.html" class="top-link">🏠 Home</a>
+      <button id="adminLogoutBtn" class="top-link hidden" onclick="logoutAdmin()">🚪 Logout</button>
+    </div>
+  </header>
 
-    <div class="pill-tabs">
-      <button class="p-tab active" id="ptab-tabDashboard" onclick="openTab('tabDashboard', this)">🏠 Dashboard</button>
-      <button class="p-tab" id="ptab-tabRides" onclick="openTab('tabRides', this)">🛺 Rides</button>
-      <button class="p-tab" id="ptab-tabDrivers" onclick="openTab('tabDrivers', this)">👥 Drivers</button>
-      <button class="p-tab" id="ptab-tabReports" onclick="openTab('tabReports', this)">📊 Reports</button>
-      <button class="p-tab" id="ptab-tabPromos" onclick="openTab('tabPromos', this)">📢 News & Promo</button>
-      <button class="p-tab" id="ptab-tabAlerts" onclick="openTab('tabAlerts', this)">⚠️ သတိပေးချက်</button>
+  <div id="adminAuthView" class="container">
+    <div class="login-box">
+      <h2 style="margin:0 0 6px;text-align:center;">Admin Sign in</h2>
+      <p style="margin:0 0 18px;text-align:center;font-size:13px;color:var(--muted);">
+        Firebase Auth Admin အကောင့်ဖြင့် ဝင်ရောက်ပါ
+      </p>
+      <input id="adminEmailInput" class="input-field" type="email" placeholder="Admin Email">
+      <input id="adminPassInput" class="input-field" type="password" placeholder="Password">
+      <button class="btn-primary" onclick="loginAdmin()">Admin Dashboard ဖွင့်မည်</button>
+      <p id="adminAuthMsg" style="color:#dc2626;font-size:12px;text-align:center;margin-top:10px;"></p>
+    </div>
+  </div>
+
+  <div id="adminDashboardView" class="container hidden">
+    <!-- OVERVIEW KPIs -->
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <small>🟢 Online Drivers</small>
+        <strong id="kpiOnlineDrivers">0 / 0</strong>
+      </div>
+      <div class="kpi-card">
+        <small>🛺 Active Trips</small>
+        <strong id="kpiActiveTrips">0</strong>
+      </div>
+      <div class="kpi-card">
+        <small>💰 Completed Revenue</small>
+        <strong id="kpiTotalRevenue">0 MMK</strong>
+      </div>
+      <div class="kpi-card">
+        <small>🚨 SOS Alerts</small>
+        <strong id="kpiSosCount" style="color:#dc2626;">0</strong>
+      </div>
     </div>
 
-    <!-- SECTION 1: DASHBOARD -->
-    <section id="tabDashboard">
-      <div class="stats-4">
-        <div class="stat-box">
-          <div class="top-row"><span>🛺</span><span class="growth">+12%</span></div>
-          <small>Total Rides</small>
-          <strong id="admTotalRides">0</strong>
-        </div>
-        <div class="stat-box">
-          <div class="top-row"><span>👥</span><span class="growth">+5%</span></div>
-          <small>Registered Drivers</small>
-          <strong id="admTotalDrivers">0</strong>
-        </div>
-        <div class="stat-box">
-          <div class="top-row"><span>🟢</span><span class="growth" id="admOnlinePct">0%</span></div>
-          <small>Active Drivers</small>
-          <strong id="admOnlineDrivers">0</strong>
-        </div>
-        <div class="stat-box">
-          <div class="top-row"><span>💰</span><span class="growth">+18%</span></div>
-          <small>Total Revenue</small>
-          <strong id="admTotalRevenue">0 MMK</strong>
-        </div>
+    <!-- DRIVERS MANAGEMENT -->
+    <section class="panel">
+      <div class="panel-head">
+        <h2>🧑‍🏽‍✈️ Drivers Management</h2>
+        <input id="driverSearchInput" class="input-field" style="width:230px;margin:0;padding:8px 12px;"
+          placeholder="အမည် / ဖုန်း / ကားနံပါတ် ရှာရန်" oninput="renderDriversTable()">
       </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ယာဉ်မောင်း</th>
+              <th>ဖုန်း / ယာဉ်</th>
+              <th>Duty</th>
+              <th>Account Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="driversTableBody">
+            <tr><td colspan="5" style="text-align:center;color:var(--muted);">ဒေတာ ရယူနေပါသည်...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
 
-      <div class="live-banner">
-        <div>
-          <strong style="font-size:13px;">● Live Operations Status</strong>
-          <div style="font-size:11px;color:#065f46;">Taikkyi Mini Oway system is running normally</div>
-        </div>
-        <span class="live-chip">Online</span>
+    <!-- RIDES HISTORY WITH EXACT TIME & VOUCHER -->
+    <section class="panel">
+      <div class="panel-head">
+        <h2>🧾 ခရီးစဉ် မှတ်တမ်း & ဘောက်ချာ (Exact Time)</h2>
+        <select id="rideStatusFilter" class="input-field" style="width:170px;margin:0;padding:8px 12px;" onchange="renderRidesTable()">
+          <option value="all">All Statuses</option>
+          <option value="pending">Pending</option>
+          <option value="accepted">Accepted</option>
+          <option value="started">Started</option>
+          <option value="completed">Completed</option>
+        </select>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>အချိန်အတိကျ</th>
+              <th>ခရီးသည် / လမ်းကြောင်း</th>
+              <th>ယာဉ်မောင်း</th>
+              <th>Total</th>
+              <th>Status</th>
+              <th>Voucher</th>
+            </tr>
+          </thead>
+          <tbody id="ridesTableBody">
+            <tr><td colspan="6" style="text-align:center;color:var(--muted);">ခရီးစဉ်များ ရယူနေပါသည်...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- PRICING & ALERTS -->
+    <section class="grid-2">
+      <div class="panel">
+        <div class="panel-head"><h2>⚙️ ဘောက်ချာ နှုန်းထားများ</h2></div>
+        <label style="font-size:12px;font-weight:700;">1 km နှုန်း (MMK)</label>
+        <input id="pricePerKm" class="input-field" type="number" value="2500">
+
+        <label style="font-size:12px;font-weight:700;">1 Person နှုန်း (MMK)</label>
+        <input id="pricePerPerson" class="input-field" type="number" value="1000">
+
+        <label style="font-size:12px;font-weight:700;">1 Hour Waiting နှုန်း (MMK)</label>
+        <input id="pricePerHourWait" class="input-field" type="number" value="1000">
+
+        <button class="btn-primary" onclick="savePricingSettings()">နှုန်းထားများ သိမ်းဆည်းမည်</button>
+        <p id="pricingSaveMsg" style="font-size:12px;color:#059669;margin-top:8px;"></p>
       </div>
 
       <div class="panel">
-        <div class="panel-head">
-          <h3>📈 Weekly Activity</h3>
-          <span style="font-size:11px;color:var(--muted);font-weight:700;">This Week</span>
-        </div>
-        <svg viewBox="0 0 360 120" style="width:100%;height:auto;background:#f0f9ff;border-radius:12px;padding:6px;">
-          <polyline fill="none" stroke="#0ea5e9" stroke-width="3"
-            points="25,85 75,62 125,70 175,42 225,25 275,36 325,20" />
-          <circle cx="25" cy="85" r="4" fill="#10b981"/>
-          <circle cx="75" cy="62" r="4" fill="#10b981"/>
-          <circle cx="125" cy="70" r="4" fill="#10b981"/>
-          <circle cx="175" cy="42" r="4" fill="#10b981"/>
-          <circle cx="225" cy="25" r="4" fill="#10b981"/>
-          <circle cx="275" cy="36" r="4" fill="#10b981"/>
-          <circle cx="325" cy="20" r="4" fill="#10b981"/>
-          <text x="18" y="112" font-size="10" fill="#475569">Mon</text>
-          <text x="68" y="112" font-size="10" fill="#475569">Tue</text>
-          <text x="116" y="112" font-size="10" fill="#475569">Wed</text>
-          <text x="168" y="112" font-size="10" fill="#475569">Thu</text>
-          <text x="220" y="112" font-size="10" fill="#475569">Fri</text>
-          <text x="268" y="112" font-size="10" fill="#475569">Sat</text>
-          <text x="318" y="112" font-size="10" fill="#475569">Sun</text>
-        </svg>
-      </div>
-
-      <div class="panel">
-        <div class="panel-head">
-          <h3>📋 Recent Bookings</h3>
-          <button style="background:none;border:none;color:#0284c7;font-size:12px;font-weight:800;cursor:pointer;" onclick="openTab('tabRides')">View All →</button>
-        </div>
-        <div style="overflow-x:auto;">
-          <table class="tbl">
-            <thead>
-              <tr><th>#</th><th>Passenger</th><th>From ➔ To</th><th>Status</th><th>Fare</th></tr>
-            </thead>
-            <tbody id="recentBookingsBody">
-              <tr><td colspan="5" style="text-align:center;color:var(--muted);">ဒေတာ ရယူနေပါသည်...</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <div class="qa-grid">
-        <div class="qa-btn" onclick="openTab('tabDrivers')"><div class="qa-ico">👥</div><span>Manage Drivers</span></div>
-        <div class="qa-btn" onclick="openTab('tabRides')"><div class="qa-ico">🛺</div><span>Manage Rides</span></div>
-        <div class="qa-btn" onclick="openTab('tabPromos')"><div class="qa-ico">📢</div><span>News & Promo</span></div>
-        <div class="qa-btn" onclick="openTab('tabAlerts')"><div class="qa-ico">⚠️</div><span>သတိပေးချက်</span></div>
-        <div class="qa-btn" onclick="openSettingsModal()"><div class="qa-ico">⚙️</div><span>System Settings</span></div>
-        <div class="qa-btn" onclick="openTab('tabReports')"><div class="qa-ico">📊</div><span>Reports</span></div>
-        <div class="qa-btn" onclick="openTab('tabDrivers')"><div class="qa-ico">🟢</div><span>Online Fleet</span></div>
-        <div class="qa-btn" onclick="alert('Taikkyi Mini Oway Support Desk Active')"><div class="qa-ico">🎧</div><span>Support</span></div>
+        <div class="panel-head"><h2>📢 Driver Alerts</h2></div>
+        <input id="alertTitleInput" class="input-field" placeholder="ခေါင်းစဉ်">
+        <textarea id="alertMsgInput" class="input-field" rows="3" placeholder="သတိပေးချက် အကြောင်းအရာ..."></textarea>
+        <button class="btn-primary" onclick="sendDriverAlert()">သတိပေးချက် ပို့မည်</button>
+        <div id="sentAlertsList" style="margin-top:12px;"></div>
       </div>
     </section>
+  </div>
 
-    <!-- SECTION 2: RIDES -->
-    <section id="tabRides" class="panel hidden">
-      <h3 style="margin-top:0;">🛺 Manage Live & All Rides</h3>
-      <div class="filter-row">
-        <button class="f-btn active" onclick="setRideFilter('active', this)">Active / Ongoing</button>
-        <button class="f-btn" onclick="setRideFilter('completed', this)">Completed</button>
-        <button class="f-btn" onclick="setRideFilter('all', this)">All Rides</button>
-      </div>
-      <input type="text" class="search-inp" placeholder="🔍 ခရီးစဉ် သို့မဟုတ် ဖုန်းနံပါတ် ရှာဖွေရန်..." oninput="filterCards('ridesCardsList', this.value)">
-      <div id="ridesCardsList"></div>
-    </section>
+  <!-- DRIVER FULL REGISTRATION INFO MODAL -->
+  <div id="driverInfoModal" class="modal-bg hidden">
+    <div class="modal-card">
+      <h3 style="margin-top:0;">🪪 ယာဉ်မောင်း အကောင့်ဖွင့် အချက်အလက်အပြည့်အစုံ</h3>
+      <div id="driverInfoBody"></div>
+      <button class="btn-primary" style="margin-top:14px;"
+        onclick="document.getElementById('driverInfoModal').classList.add('hidden')">ပိတ်မည်</button>
+    </div>
+  </div>
 
-    <!-- SECTION 3: DRIVERS (WITH PASSWORD CHANGE BUTTON) -->
-    <section id="tabDrivers" class="panel hidden">
-      <h3 style="margin-top:0;">👥 Manage Drivers</h3>
-      <div class="filter-row">
-        <button class="f-btn active" onclick="setDriverFilter('all', this)">All</button>
-        <button class="f-btn" onclick="setDriverFilter('online', this)">Online</button>
-        <button class="f-btn" onclick="setDriverFilter('offline', this)">Offline</button>
-      </div>
-      <input type="text" class="search-inp" placeholder="🔍 ယာဉ်မောင်းအမည် သို့မဟုတ် ယာဉ်နံပါတ် ရှာဖွေရန်..." oninput="filterCards('driversCardsList', this.value)">
-      <div id="driversCardsList"></div>
-    </section>
+  <!-- PASSWORD RESET MODAL -->
+  <div id="resetPassModal" class="modal-bg hidden">
+    <div class="modal-card">
+      <h3 style="margin-top:0;">🔑 Driver Password Reset</h3>
+      <p style="font-size:13px;color:var(--muted);" id="resetTargetInfo"></p>
+      <input id="newDriverPassInput" class="input-field" type="text" placeholder="Password အသစ် (အနည်းဆုံး ၆ လုံး)">
+      <button class="btn-primary" onclick="confirmDriverPasswordReset()">Password ပြောင်းမည်</button>
+      <button class="btn-sm btn-danger" style="width:100%;margin-top:8px;padding:10px;"
+        onclick="document.getElementById('resetPassModal').classList.add('hidden')">မလုပ်တော့ပါ</button>
+    </div>
+  </div>
 
-    <!-- SECTION 4: REPORTS -->
-    <section id="tabReports" class="panel hidden">
-      <h3 style="margin-top:0;">📊 Financial Ledger & Reports</h3>
-      <div style="background:#f0f9ff;padding:14px;border-radius:14px;font-size:14px;line-height:2;border:1px solid #bae6fd;">
-        <div><strong>Completed Rides:</strong> <span id="repCompletedCount">0</span></div>
-        <div><strong>Gross Revenue:</strong> <span id="repGrossRev">0 MMK</span></div>
-        <div><strong>Platform Commission (<span id="repCommPct">10</span>%):</strong> <span id="repCommission">0 MMK</span></div>
-        <div><strong>Driver Payouts:</strong> <span id="repPayouts">0 MMK</span></div>
-      </div>
-    </section>
-
-    <!-- SECTION 5: NEWS & PROMO -->
-    <section id="tabPromos" class="panel hidden">
-      <h3 style="margin-top:0;">📢 News & Promo တင်ရန်</h3>
-      <label style="font-size:12px;font-weight:700;">Category</label>
-      <select id="newsCatInp" class="m-inp">
-        <option value="Food">Food</option>
-        <option value="Beauty">Beauty</option>
-        <option value="Function">Function</option>
-      </select>
-      <label style="font-size:12px;font-weight:700;">Badge</label>
-      <input id="newsBadgeInp" class="m-inp" placeholder="ဥပမာ - Special Offer / Hot Deal">
-      <label style="font-size:12px;font-weight:700;">Title (သတင်း / ဆိုင်အမည်)</label>
-      <input id="newsTitleInp" class="m-inp" placeholder="သတင်းခေါင်းစဉ် ထည့်ပါ">
-      <label style="font-size:12px;font-weight:700;">Offer / Details</label>
-      <input id="newsOfferInp" class="m-inp" placeholder="ဥပမာ - 15% Off သို့မဟုတ် အသေးစိတ်">
-      <label style="font-size:12px;font-weight:700;">Location</label>
-      <input id="newsLocInp" class="m-inp" value="Taikkyi Center">
-      <button class="btn-grad" onclick="publishNewsPost()">News တင်မည်</button>
-
-      <h4 style="margin:16px 0 8px;">တင်ထားသော News များ</h4>
-      <div id="adminNewsList"><p style="font-size:12px;color:var(--muted);">News မရှိသေးပါ။</p></div>
-    </section>
-
-    <!-- SECTION 6: သတိပေးချက် (NOTICES / ALERTS) -->
-    <section id="tabAlerts" class="panel hidden">
-      <h3 style="margin-top:0;">⚠️ သတိပေးချက် (Notice / Alert) တင်ရန်</h3>
-      <label style="font-size:12px;font-weight:700;">ပို့မည့်သူများ</label>
-      <select id="alertTargetInp" class="m-inp">
-        <option value="all">All (Drivers & Passengers)</option>
-        <option value="drivers">Drivers သာ</option>
-        <option value="passengers">Passengers သာ</option>
-      </select>
-      <label style="font-size:12px;font-weight:700;">သတိပေးချက် ခေါင်းစဉ်</label>
-      <input id="alertTitleInp" class="m-inp" placeholder="ဥပမာ - လမ်းပိတ်ဆို့မှု သတိပေးချက်">
-      <label style="font-size:12px;font-weight:700;">သတိပေးချက် အကြောင်းအရာ</label>
-      <textarea id="alertBodyInp" rows="3" class="m-inp" placeholder="အသေးစိတ် သတိပေးချက် ရေးပါ..."></textarea>
-      <button class="btn-grad" onclick="publishAdminAlert()">သတိပေးချက် တင်မည်</button>
-
-      <h4 style="margin:16px 0 8px;">တင်ထားသော သတိပေးချက်များ</h4>
-      <div id="adminAlertsList"><p style="font-size:12px;color:var(--muted);">သတိပေးချက် မရှိသေးပါ။</p></div>
-    </section>
-
-    <nav class="bottom-nav">
-      <button class="b-btn active" id="bnav-tabDashboard" onclick="openTab('tabDashboard', null, this)"><span class="b-ico">🏠</span><span>Dashboard</span></button>
-      <button class="b-btn" id="bnav-tabRides" onclick="openTab('tabRides', null, this)"><span class="b-ico">🛺</span><span>Rides</span></button>
-      <button class="b-btn" id="bnav-tabDrivers" onclick="openTab('tabDrivers', null, this)"><span class="b-ico">👥</span><span>Drivers</span></button>
-      <button class="b-btn" id="bnav-tabAlerts" onclick="openTab('tabAlerts', null, this)"><span class="b-ico">⚠️</span><span>Alerts</span></button>
-    </nav>
+  <!-- VOUCHER DETAIL MODAL (MATCHING DRIVER DASHBOARD VOUCHER) -->
+  <div id="adminVoucherModal" class="modal-bg hidden">
+    <div class="modal-card">
+      <h3 style="margin-top:0;">🧾 ခရီးစဉ် ဘောက်ချာ</h3>
+      <div id="adminVoucherBody"></div>
+      <button class="btn-primary" style="margin-top:14px;"
+        onclick="document.getElementById('adminVoucherModal').classList.add('hidden')">ပိတ်မည်</button>
+    </div>
   </div>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.0.0/firebase-app.js";
     import {
-      getFirestore, collection, query, orderBy, onSnapshot,
-      doc, updateDoc, setDoc, getDoc, addDoc, deleteDoc, serverTimestamp
+      getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/13.0.0/firebase-auth.js";
+    import {
+      getFirestore, collection, doc, getDoc, setDoc, updateDoc, deleteDoc, addDoc,
+      query, orderBy, onSnapshot
     } from "https://www.gstatic.com/firebasejs/13.0.0/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -435,384 +308,320 @@
     };
 
     const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
     const db = getFirestore(app);
 
-    const ADMIN_TABS = ["tabDashboard", "tabRides", "tabDrivers", "tabReports", "tabPromos", "tabAlerts"];
-    const ADMIN_PASS = localStorage.getItem("yg_admin_custom_pass") || "admin123";
-    let allDrivers = [];
-    let allRides = [];
-    let selectedDriverForPass = null;
-    let rideFilter = "active";
-    let driverFilter = "all";
-    let commissionPct = 10;
-    let listenersBound = false;
+    let driversList = [];
+    let ridesList = [];
+    let deletedDriverIds = new Set(JSON.parse(localStorage.getItem("admin_deleted_drivers") || "[]"));
+    let resetTargetUid = null;
 
-    function esc(v) {
-      return String(v ?? "").replace(/[&<>"']/g, c => ({
-        "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
-      })[c]);
+    function formatExactDateTime(raw) {
+      if (!raw) return "-";
+      let dt = null;
+      if (typeof raw === "number") dt = new Date(raw);
+      else if (typeof raw === "string") dt = new Date(raw);
+      else if (raw && typeof raw.toDate === "function") dt = raw.toDate();
+      else if (raw && typeof raw.seconds === "number") dt = new Date(raw.seconds * 1000);
+      if (!dt || Number.isNaN(dt.getTime())) return String(raw);
+
+      const pad = n => String(n).padStart(2, "0");
+      return `${pad(dt.getDate())}/${pad(dt.getMonth() + 1)}/${dt.getFullYear()} ${pad(dt.getHours())}:${pad(dt.getMinutes())}:${pad(dt.getSeconds())}`;
     }
-    function money(n) { return `${Number(n || 0).toLocaleString()} MMK`; }
 
-    window.verifyAdminLogin = function() {
-      const val = document.getElementById("adminPassInput").value.trim();
-      if (val === ADMIN_PASS) {
-        sessionStorage.setItem("yg_admin_logged", "true");
-        document.getElementById("adminLoginModal").classList.add("hidden");
-        restoreAdminTab();
-        startAdminStreams();
+    function isDriverOnlinePersistent(d) {
+      const localDuty = localStorage.getItem(`driver_duty_${d.id}`);
+      if (localDuty !== null) return localDuty === "true";
+      return Boolean(d.isOnline);
+    }
+
+    function isDriverBlocked(d) {
+      return Boolean(d.blocked) || d.status === "blocked" || d.status === "suspended";
+    }
+
+    onAuthStateChanged(auth, user => {
+      if (user) {
+        document.getElementById("adminAuthView").classList.add("hidden");
+        document.getElementById("adminDashboardView").classList.remove("hidden");
+        document.getElementById("adminLogoutBtn").classList.remove("hidden");
+        startAdminListeners();
       } else {
-        document.getElementById("adminLoginErr").textContent = "စကားဝှက် မှားယွင်းနေပါသည်။";
+        document.getElementById("adminAuthView").classList.remove("hidden");
+        document.getElementById("adminDashboardView").classList.add("hidden");
+        document.getElementById("adminLogoutBtn").classList.add("hidden");
       }
-    };
-    document.getElementById("adminPassInput").addEventListener("keydown", e => {
-      if (e.key === "Enter") window.verifyAdminLogin();
     });
 
-    window.logoutAdmin = function() {
-      sessionStorage.removeItem("yg_admin_logged");
-      sessionStorage.removeItem("yg_admin_active_tab");
-      location.reload();
-    };
-
-    window.openTab = function(tabId, topBtn, botBtn) {
-      if (!ADMIN_TABS.includes(tabId)) return;
-      ADMIN_TABS.forEach(id => document.getElementById(id).classList.add("hidden"));
-      document.getElementById(tabId).classList.remove("hidden");
-
-      document.querySelectorAll(".p-tab").forEach(b => b.classList.remove("active"));
-      const matchedTop = topBtn || document.getElementById("ptab-" + tabId);
-      if (matchedTop) matchedTop.classList.add("active");
-
-      document.querySelectorAll(".b-btn").forEach(b => b.classList.remove("active"));
-      const matchedBot = botBtn || document.getElementById("bnav-" + tabId);
-      if (matchedBot) matchedBot.classList.add("active");
-
-      sessionStorage.setItem("yg_admin_active_tab", tabId);
-    };
-
-    function restoreAdminTab() {
-      const saved = sessionStorage.getItem("yg_admin_active_tab");
-      const tab = ADMIN_TABS.includes(saved) ? saved : "tabDashboard";
-      window.openTab(tab, document.getElementById("ptab-" + tab), document.getElementById("bnav-" + tab));
-    }
-
-    window.openSettingsModal = async function() {
-      document.getElementById("settingsModal").classList.remove("hidden");
+    window.loginAdmin = async function() {
+      const email = document.getElementById("adminEmailInput").value.trim();
+      const pass = document.getElementById("adminPassInput").value.trim();
+      const msg = document.getElementById("adminAuthMsg");
+      if (!email || !pass) { msg.textContent = "Email နှင့် Password ထည့်ပါ။"; return; }
       try {
-        const snap = await getDoc(doc(db, "settings", "pricing"));
+        await signInWithEmailAndPassword(auth, email, pass);
+      } catch (_) {
+        msg.textContent = "Admin Email သို့မဟုတ် Password မှားယွင်းနေပါသည်။";
+      }
+    };
+
+    window.logoutAdmin = async function() {
+      await signOut(auth);
+    };
+
+    function startAdminListeners() {
+      getDoc(doc(db, "settings", "pricing")).then(snap => {
         if (snap.exists()) {
-          const d = snap.data();
-          document.getElementById("setBaseFare").value = d.baseFare ?? 2000;
-          document.getElementById("setPerKm").value = d.perKm ?? 600;
-          document.getElementById("setSurge").value = String(d.surge ?? 1);
-          document.getElementById("setCommission").value = d.commission ?? 10;
+          const p = snap.data();
+          if (p.perKm) document.getElementById("pricePerKm").value = p.perKm;
+          if (p.perPerson) document.getElementById("pricePerPerson").value = p.perPerson;
+          if (p.perHourWaiting) document.getElementById("pricePerHourWait").value = p.perHourWaiting;
         }
-      } catch (e) {}
-    };
-
-    window.savePricingSettings = async function() {
-      const baseFare = Number(document.getElementById("setBaseFare").value);
-      const perKm = Number(document.getElementById("setPerKm").value);
-      const surge = Number(document.getElementById("setSurge").value);
-      const commission = Number(document.getElementById("setCommission").value);
-      commissionPct = commission;
-      await setDoc(doc(db, "settings", "pricing"), {
-        baseFare, perKm, surge, commission, updatedAt: serverTimestamp()
-      }, { merge: true });
-      alert("Settings သိမ်းဆည်းပြီးပါပြီ။");
-      document.getElementById("settingsModal").classList.add("hidden");
-      renderReports();
-    };
-
-    window.setRideFilter = function(f, btn) {
-      rideFilter = f;
-      btn.parentElement.querySelectorAll(".f-btn").forEach(b => b.classList.remove("active"));
-      btn.classList.add("active");
-      renderRidesView();
-    };
-
-    window.setDriverFilter = function(f, btn) {
-      driverFilter = f;
-      btn.parentElement.querySelectorAll(".f-btn").forEach(b => b.classList.remove("active"));
-      btn.classList.add("active");
-      renderDriversView();
-    };
-
-    window.filterCards = function(containerId, q) {
-      const needle = (q || "").toLowerCase();
-      document.querySelectorAll(`#${containerId} .op-card`).forEach(el => {
-        el.style.display = el.textContent.toLowerCase().includes(needle) ? "" : "none";
-      });
-    };
-
-    window.toggleBlockDriver = async function(id, currStatus) {
-      const next = currStatus === "suspended" ? "active" : "suspended";
-      await updateDoc(doc(db, "drivers", id), { status: next });
-    };
-
-    window.viewDriverInfo = function(idx) {
-      const d = allDrivers[idx];
-      if (!d) return;
-      document.getElementById("driverDetailBody").innerHTML = `
-        <div><strong>Name:</strong> ${esc(d.fullName || "-")}</div>
-        <div><strong>Phone:</strong> ${esc(d.phone || "-")}</div>
-        <div><strong>NRC:</strong> ${esc(d.nrc || "-")}</div>
-        <div><strong>Vehicle No:</strong> ${esc(d.vehicleNo || "-")}</div>
-        <div><strong>Licence:</strong> ${esc(d.driverLicence || "-")}</div>
-        <div><strong>Status:</strong> ${d.isOnline ? "Online" : "Offline"} (${esc(d.status || "active")})</div>
-      `;
-      document.getElementById("driverDetailModal").classList.remove("hidden");
-    };
-
-    window.openDriverPassModal = function(idx) {
-      const d = allDrivers[idx];
-      if (!d) return;
-      selectedDriverForPass = d;
-      document.getElementById("passTargetDriverInfo").textContent =
-        `Driver: ${d.fullName || "-"} (${d.phone || "-"})`;
-      document.getElementById("newDriverPassInput").value = d.resetPassword || "";
-      document.getElementById("driverPassMsg").textContent = "";
-      document.getElementById("driverPassModal").classList.remove("hidden");
-    };
-
-    window.submitDriverPasswordChange = async function() {
-      const newPass = document.getElementById("newDriverPassInput").value.trim();
-      const msgEl = document.getElementById("driverPassMsg");
-      if (!selectedDriverForPass) return;
-      if (newPass.length < 6) {
-        msgEl.style.color = "#ef4444";
-        msgEl.textContent = "Password အနည်းဆုံး ၆ လုံး ရှိရပါမည်။";
-        return;
-      }
-      try {
-        await updateDoc(doc(db, "drivers", selectedDriverForPass.id), {
-          resetPassword: newPass,
-          passwordResetAt: new Date().toISOString()
-        });
-        msgEl.style.color = "#059669";
-        msgEl.textContent = "Password ပြောင်းလဲမှု သိမ်းဆည်းပြီးပါပြီ (Driver Login ဝင်သည့်အခါ အသစ်ဖြင့် ဝင်နိုင်ပါမည်)။";
-      } catch (e) {
-        msgEl.style.color = "#ef4444";
-        msgEl.textContent = "မရပါ — " + (e.message || "");
-      }
-    };
-
-    window.publishNewsPost = async function() {
-      const category = document.getElementById("newsCatInp").value;
-      const badge = document.getElementById("newsBadgeInp").value.trim() || "News";
-      const title = document.getElementById("newsTitleInp").value.trim();
-      const offer = document.getElementById("newsOfferInp").value.trim();
-      const loc = document.getElementById("newsLocInp").value.trim() || "Taikkyi Center";
-      if (!title || !offer) {
-        alert("Title နှင့် Offer/Details ထည့်ပေးပါ။");
-        return;
-      }
-      await addDoc(collection(db, "newsPosts"), {
-        category, badge, title, offer, loc,
-        createdAt: serverTimestamp()
-      });
-      document.getElementById("newsTitleInp").value = "";
-      document.getElementById("newsOfferInp").value = "";
-      alert("News တင်ပြီးပါပြီ။");
-    };
-
-    window.deleteNewsPost = async function(id) {
-      await deleteDoc(doc(db, "newsPosts", id));
-    };
-
-    window.publishAdminAlert = async function() {
-      const target = document.getElementById("alertTargetInp").value;
-      const title = document.getElementById("alertTitleInp").value.trim();
-      const message = document.getElementById("alertBodyInp").value.trim();
-      if (!title || !message) {
-        alert("သတိပေးချက် ခေါင်းစဉ်နှင့် အကြောင်းအရာ ထည့်ပါ။");
-        return;
-      }
-      await addDoc(collection(db, "adminAlerts"), {
-        target, title, message,
-        createdAt: serverTimestamp()
-      });
-      document.getElementById("alertTitleInp").value = "";
-      document.getElementById("alertBodyInp").value = "";
-      alert("သတိပေးချက် တင်ပြီးပါပြီ။");
-    };
-
-    window.deleteAdminAlert = async function(id) {
-      await deleteDoc(doc(db, "adminAlerts", id));
-    };
-
-    function startAdminStreams() {
-      if (listenersBound) return;
-      listenersBound = true;
+      }).catch(() => {});
 
       onSnapshot(collection(db, "drivers"), snap => {
-        allDrivers = [];
-        let online = 0;
-        snap.forEach(s => {
-          const item = { id: s.id, ...s.data() };
-          allDrivers.push(item);
-          if (item.isOnline && item.status !== "suspended") online++;
+        driversList = [];
+        snap.forEach(d => {
+          if (!deletedDriverIds.has(d.id)) {
+            driversList.push({ id: d.id, ...d.data() });
+          }
         });
-        document.getElementById("admTotalDrivers").textContent = allDrivers.length;
-        document.getElementById("admOnlineDrivers").textContent = online;
-        const pct = allDrivers.length ? Math.round((online / allDrivers.length) * 100) : 0;
-        document.getElementById("admOnlinePct").textContent = `${pct}%`;
-        renderDriversView();
+        updateKpis();
+        renderDriversTable();
       });
 
       onSnapshot(query(collection(db, "rideRequests"), orderBy("createdAt", "desc")), snap => {
-        allRides = [];
-        let rev = 0, sosMsg = "", pendingCount = 0;
-        snap.forEach(s => {
-          const item = { id: s.id, ...s.data() };
-          allRides.push(item);
-          if (item.status === "completed") rev += Number(item.price || 2000);
-          if (item.status === "pending") pendingCount++;
-          if (item.isSos) sosMsg = `${item.phone || "Driver/Passenger"} ထံမှ SOS တောင်းခံမှု ရှိပါသည်။`;
-        });
-
-        document.getElementById("admTotalRides").textContent = allRides.length;
-        document.getElementById("admTotalRevenue").textContent = money(rev);
-        document.getElementById("sosBanner").style.display = sosMsg ? "block" : "none";
-        document.getElementById("sosBannerText").textContent = sosMsg || "-";
-        document.getElementById("adminAlertBadge").textContent = pendingCount;
-
-        renderRecentBookings();
-        renderRidesView();
-        renderReports();
-      });
-
-      onSnapshot(query(collection(db, "newsPosts"), orderBy("createdAt", "desc")), snap => {
-        const rows = [];
-        snap.forEach(s => rows.push({ id: s.id, ...s.data() }));
-        document.getElementById("adminNewsList").innerHTML = rows.length
-          ? rows.map(n => `
-            <div class="post-item">
-              <div style="display:flex;justify-content:space-between;align-items:center;">
-                <strong>[${esc(n.category)}] ${esc(n.title)}</strong>
-                <button class="act-btn act-sos" style="padding:4px 8px;" onclick="deleteNewsPost('${esc(n.id)}')">Delete</button>
-              </div>
-              <div style="color:#0284c7;margin-top:3px;">${esc(n.offer)} • 📍 ${esc(n.loc || "")}</div>
-            </div>`).join("")
-          : `<p style="font-size:12px;color:var(--muted);">News မရှိသေးပါ။</p>`;
+        ridesList = [];
+        snap.forEach(d => ridesList.push({ id: d.id, ...d.data() }));
+        updateKpis();
+        renderRidesTable();
       });
 
       onSnapshot(query(collection(db, "adminAlerts"), orderBy("createdAt", "desc")), snap => {
-        const rows = [];
-        snap.forEach(s => rows.push({ id: s.id, ...s.data() }));
-        document.getElementById("adminAlertsList").innerHTML = rows.length
-          ? rows.map(a => `
-            <div class="post-item">
-              <div style="display:flex;justify-content:space-between;align-items:center;">
-                <strong>⚠️ ${esc(a.title)} (${esc(a.target)})</strong>
-                <button class="act-btn act-sos" style="padding:4px 8px;" onclick="deleteAdminAlert('${esc(a.id)}')">Delete</button>
-              </div>
-              <div style="margin-top:4px;color:#334155;">${esc(a.message)}</div>
-            </div>`).join("")
-          : `<p style="font-size:12px;color:var(--muted);">သတိပေးချက် မရှိသေးပါ။</p>`;
+        const items = [];
+        snap.forEach(d => items.push(d.data()));
+        document.getElementById("sentAlertsList").innerHTML = items.map(a => `
+          <div class="log-item">
+            <strong>⚠️ ${a.title}</strong>
+            <div style="color:#475569;margin-top:2px;">${a.message}</div>
+          </div>`).join("");
       });
     }
 
-    function renderRecentBookings() {
-      const top5 = allRides.slice(0, 5);
-      if (!top5.length) {
-        document.getElementById("recentBookingsBody").innerHTML =
-          `<tr><td colspan="5" style="text-align:center;color:var(--muted);">ခရီးစဉ် မရှိသေးပါ။</td></tr>`;
-        return;
-      }
-      document.getElementById("recentBookingsBody").innerHTML = top5.map((r, idx) => {
-        const st = (r.status || "pending").toLowerCase();
-        return `<tr>
-          <td>${String(idx + 1).padStart(3, "0")}</td>
-          <td>${esc(r.passengerName || r.phone || "Passenger")}</td>
-          <td>${esc(r.pickup)} ➔ ${esc(r.destination)}</td>
-          <td><span class="st-pill st-${esc(st)}">${esc(st)}</span></td>
-          <td><strong>${money(r.price || 2000)}</strong></td>
-        </tr>`;
-      }).join("");
+    function updateKpis() {
+      const onlineCnt = driversList.filter(isDriverOnlinePersistent).length;
+      document.getElementById("kpiOnlineDrivers").textContent = `${onlineCnt} / ${driversList.length}`;
+
+      const activeRides = ridesList.filter(r => r.status === "accepted" || r.status === "started");
+      document.getElementById("kpiActiveTrips").textContent = activeRides.length;
+
+      const completedRides = ridesList.filter(r => r.status === "completed");
+      const rev = completedRides.reduce((sum, r) => sum + Number(r.price || 0), 0);
+      document.getElementById("kpiTotalRevenue").textContent = `${rev.toLocaleString()} MMK`;
+
+      const sosCnt = ridesList.filter(r => r.isSos && r.status !== "completed").length;
+      document.getElementById("kpiSosCount").textContent = sosCnt;
     }
 
-    function renderRidesView() {
-      const list = allRides.filter(r => {
-        const st = (r.status || "pending").toLowerCase();
-        if (rideFilter === "active") return st === "accepted" || st === "started" || st === "pending";
-        if (rideFilter === "completed") return st === "completed";
-        return true;
+    function renderDriversTable() {
+      const qStr = (document.getElementById("driverSearchInput").value || "").trim().toLowerCase();
+      const filtered = driversList.filter(d => {
+        if (!qStr) return true;
+        return (d.fullName || "").toLowerCase().includes(qStr)
+          || (d.phone || "").toLowerCase().includes(qStr)
+          || (d.vehicleNo || "").toLowerCase().includes(qStr);
       });
-      if (!list.length) {
-        document.getElementById("ridesCardsList").innerHTML =
-          `<p style="text-align:center;color:var(--muted);font-size:13px;">သက်ဆိုင်ရာ ခရီးစဉ် မရှိပါ။</p>`;
+
+      document.getElementById("driversTableBody").innerHTML = filtered.length
+        ? filtered.map(d => {
+            const online = isDriverOnlinePersistent(d);
+            const blocked = isDriverBlocked(d);
+            return `
+              <tr>
+                <td><strong>${d.fullName || "Driver"}</strong></td>
+                <td>
+                  <div>${d.phone || "-"}</div>
+                  <div style="font-size:11px;color:var(--muted);">${d.vehicleNo || "-"}</div>
+                </td>
+                <td><span class="badge ${online ? "b-online" : "b-offline"}">${online ? "● Online" : "● Offline"}</span></td>
+                <td><span class="badge ${blocked ? "b-blocked" : "b-active"}">${blocked ? "Blocked" : "Active"}</span></td>
+                <td>
+                  <button class="btn-sm btn-info" onclick="openDriverFullInfo('${d.id}')">Info</button>
+                  <button class="btn-sm ${blocked ? "btn-success" : "btn-warn"}"
+                    onclick="toggleBlockDriver('${d.id}', ${!blocked})">
+                    ${blocked ? "Unblock" : "Block"}
+                  </button>
+                  <button class="btn-sm btn-info" onclick="openResetPasswordModal('${d.id}', '${d.fullName || d.phone || ""}')">
+                    Reset Pass
+                  </button>
+                  <button class="btn-sm btn-danger" onclick="deleteDriverPermanently('${d.id}', '${d.fullName || d.phone || ""}')">
+                    Delete
+                  </button>
+                </td>
+              </tr>`;
+          }).join("")
+        : `<tr><td colspan="5" style="text-align:center;color:var(--muted);">ယာဉ်မောင်း မတွေ့ပါ။</td></tr>`;
+    }
+
+    window.openDriverFullInfo = function(driverId) {
+      const d = driversList.find(x => x.id === driverId);
+      if (!d) return;
+
+      const photoHtml = d.photo
+        ? `<div style="text-align:center;margin-bottom:12px;">
+             <img src="${d.photo}" alt="driver" style="width:84px;height:84px;border-radius:50%;object-fit:cover;border:3px solid #0284c7;">
+           </div>`
+        : "";
+
+      document.getElementById("driverInfoBody").innerHTML = `
+        ${photoHtml}
+        <div class="info-row"><span>အမည် (Full Name)</span><strong>${d.fullName || "-"}</strong></div>
+        <div class="info-row"><span>ဖုန်းနံပါတ် (Phone)</span><strong>${d.phone || "-"}</strong></div>
+        <div class="info-row"><span>NRC နံပါတ်</span><strong>${d.nrc || "-"}</strong></div>
+        <div class="info-row"><span>ယာဉ်နံပါတ် (Vehicle No)</span><strong>${d.vehicleNo || "-"}</strong></div>
+        <div class="info-row"><span>လိုင်စင်နံပါတ် (Licence)</span><strong>${d.driverLicence || "-"}</strong></div>
+        <div class="info-row"><span>Duty Status</span><strong>${isDriverOnlinePersistent(d) ? "Online" : "Offline"}</strong></div>
+        <div class="info-row"><span>Account Status</span><strong>${isDriverBlocked(d) ? "Blocked" : "Active"}</strong></div>
+        <div class="info-row"><span>Registered Time</span><strong>${formatExactDateTime(d.createdAt || d.registeredAt || d.lastActive)}</strong></div>
+      `;
+      document.getElementById("driverInfoModal").classList.remove("hidden");
+    };
+
+    window.toggleBlockDriver = async function(driverId, shouldBlock) {
+      const newStatus = shouldBlock ? "blocked" : "active";
+      try {
+        await updateDoc(doc(db, "drivers", driverId), {
+          blocked: shouldBlock,
+          status: newStatus
+        });
+      } catch (_) {}
+
+      driversList = driversList.map(d =>
+        d.id === driverId ? { ...d, blocked: shouldBlock, status: newStatus } : d
+      );
+      renderDriversTable();
+      updateKpis();
+    };
+
+    window.deleteDriverPermanently = async function(driverId, label) {
+      if (!confirm(`"${label || driverId}" ယာဉ်မောင်းအကောင့်ကို အပြီးတိုင် ဖျက်မှာ သေချာပါသလား?`)) return;
+
+      deletedDriverIds.add(driverId);
+      localStorage.setItem("admin_deleted_drivers", JSON.stringify([...deletedDriverIds]));
+      localStorage.removeItem(`driver_duty_${driverId}`);
+
+      await deleteDoc(doc(db, "drivers", driverId)).catch(() => {});
+
+      driversList = driversList.filter(d => d.id !== driverId);
+      renderDriversTable();
+      updateKpis();
+    };
+
+    window.openResetPasswordModal = function(uid, label) {
+      resetTargetUid = uid;
+      document.getElementById("resetTargetInfo").textContent = `ယာဉ်မောင်း: ${label}`;
+      document.getElementById("newDriverPassInput").value = "";
+      document.getElementById("resetPassModal").classList.remove("hidden");
+    };
+
+    window.confirmDriverPasswordReset = async function() {
+      const newPass = document.getElementById("newDriverPassInput").value.trim();
+      if (!resetTargetUid || newPass.length < 6) {
+        alert("Password အနည်းဆုံး ၆ လုံး ထည့်ပါ။");
         return;
       }
-      document.getElementById("ridesCardsList").innerHTML = list.map(r => {
-        const st = (r.status || "pending").toLowerCase();
-        const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(r.pickup || "Taikkyi")}`;
-        return `<div class="op-card">
-          <div style="display:flex;justify-content:space-between;align-items:center;">
-            <span class="st-pill st-${esc(st)}">${esc(st.toUpperCase())}</span>
-            <strong>${money(r.price || 2000)}</strong>
+      await updateDoc(doc(db, "drivers", resetTargetUid), { resetPassword: newPass }).catch(() => {});
+      document.getElementById("resetPassModal").classList.add("hidden");
+      alert("Password reset သတ်မှတ်ပြီးပါပြီ။");
+    };
+
+    function renderRidesTable() {
+      const stFilter = document.getElementById("rideStatusFilter").value;
+      const filtered = ridesList.filter(r => stFilter === "all" || r.status === stFilter);
+
+      document.getElementById("ridesTableBody").innerHTML = filtered.length
+        ? filtered.map(r => {
+            const exactTime = formatExactDateTime(r.completedAt || r.createdAt);
+            const badgeClass = r.isSos ? "b-sos" : (r.status === "completed" ? "b-done" : "b-active");
+            return `
+              <tr>
+                <td style="white-space:nowrap;font-size:12px;">${exactTime}</td>
+                <td>
+                  <strong>${r.passengerName || "Passenger"}</strong> (${r.persons || 1} person)
+                  <div style="font-size:11px;color:var(--muted);">${r.pickup || "-"} ➔ ${r.destination || "-"}</div>
+                </td>
+                <td>${r.driverName || "-"}</td>
+                <td><strong>${Number(r.price || 0).toLocaleString()} MMK</strong></td>
+                <td><span class="badge ${badgeClass}">${r.isSos ? "SOS" : (r.status || "pending")}</span></td>
+                <td>
+                  <button class="btn-sm btn-info" onclick="viewAdminVoucher('${r.id}')">🧾 Voucher</button>
+                </td>
+              </tr>`;
+          }).join("")
+        : `<tr><td colspan="6" style="text-align:center;color:var(--muted);">ခရီးစဉ် မှတ်တမ်း မရှိပါ။</td></tr>`;
+    }
+
+    window.viewAdminVoucher = function(rideId) {
+      const r = ridesList.find(x => x.id === rideId);
+      if (!r) return;
+      const v = r.voucher || {
+        roundedKm: Number(r.distanceKm || 0).toFixed(1),
+        kmAmount: 0,
+        persons: r.persons || 1,
+        personAmount: 0,
+        waitLabel: `${Math.ceil(Number(r.waitingSecs || 0) / 60)}m waiting`,
+        waitAmount: 0,
+        total: Number(r.price || 0)
+      };
+
+      document.getElementById("adminVoucherBody").innerHTML = `
+        <div style="border:2px dashed #0284c7;border-radius:14px;padding:14px;">
+          <div style="text-align:center;font-weight:900;margin-bottom:10px;">🧾 MINI OWAY VOUCHER</div>
+          <div style="font-size:12px;color:var(--muted);margin-bottom:10px;">
+            <div><strong>Time:</strong> ${formatExactDateTime(r.completedAt || r.createdAt)}</div>
+            <div><strong>Passenger:</strong> ${r.passengerName || "-"} | <strong>Driver:</strong> ${r.driverName || "-"}</div>
+            <div><strong>Route:</strong> ${r.pickup || "-"} ➔ ${r.destination || "-"}</div>
           </div>
-          <div style="font-weight:800;font-size:14px;margin:8px 0 4px;">${esc(r.pickup)} ➔ ${esc(r.destination)}</div>
-          <div style="font-size:12px;color:var(--muted);">👤 ${esc(r.passengerName || "Passenger")} • 📞 ${esc(r.phone || "-")} • 👥 ${r.persons || 1} ဦး</div>
-          <div class="act-row">
-            <a href="tel:${esc(r.phone || "")}" class="act-btn act-call">📞 Call</a>
-            <a href="${mapUrl}" target="_blank" class="act-btn act-map">📍 View Map</a>
-            <button class="act-btn act-sos" onclick="updateDoc(doc(db,'rideRequests','${esc(r.id)}'),{status:'cancelled'})">✕ Cancel</button>
+          <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #f1f5f9;">
+            <span>${v.roundedKm}km</span><strong>${Number(v.kmAmount || 0).toLocaleString()}</strong>
+          </div>
+          <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #f1f5f9;">
+            <span>${v.persons}person</span><strong>${Number(v.personAmount || 0).toLocaleString()}</strong>
+          </div>
+          <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #f1f5f9;">
+            <span>${v.waitLabel || "waiting"}</span><strong>${Number(v.waitAmount || 0).toLocaleString()}</strong>
+          </div>
+          <div style="display:flex;justify-content:space-between;padding-top:10px;margin-top:6px;border-top:2px solid #0f172a;font-size:18px;font-weight:900;color:#059669;">
+            <span>Total</span><span>${Number(v.total || r.price || 0).toLocaleString()}</span>
           </div>
         </div>`;
-      }).join("");
-    }
+      document.getElementById("adminVoucherModal").classList.remove("hidden");
+    };
 
-    function renderDriversView() {
-      const list = allDrivers.filter(d => {
-        if (driverFilter === "online") return Boolean(d.isOnline) && d.status !== "suspended";
-        if (driverFilter === "offline") return !d.isOnline || d.status === "suspended";
-        return true;
-      });
-      if (!list.length) {
-        document.getElementById("driversCardsList").innerHTML =
-          `<p style="text-align:center;color:var(--muted);font-size:13px;">ယာဉ်မောင်း မရှိပါ။</p>`;
+    window.savePricingSettings = async function() {
+      const perKm = Number(document.getElementById("pricePerKm").value || 2500);
+      const perPerson = Number(document.getElementById("pricePerPerson").value || 1000);
+      const perHourWaiting = Number(document.getElementById("pricePerHourWait").value || 1000);
+
+      await setDoc(doc(db, "settings", "pricing"), {
+        perKm, perPerson, perHourWaiting, updatedAt: new Date().toISOString()
+      }, { merge: true });
+      document.getElementById("pricingSaveMsg").textContent = "✓ နှုန်းထားများ သိမ်းဆည်းပြီးပါပြီ။";
+    };
+
+    window.sendDriverAlert = async function() {
+      const title = document.getElementById("alertTitleInput").value.trim();
+      const message = document.getElementById("alertMsgInput").value.trim();
+      if (!title || !message) {
+        alert("ခေါင်းစဉ်နှင့် သတိပေးချက် အကြောင်းအရာ ထည့်ပါ။");
         return;
       }
-      document.getElementById("driversCardsList").innerHTML = list.map((d, i) => {
-        const blocked = d.status === "suspended";
-        return `<div class="op-card">
-          <div style="display:flex;justify-content:space-between;align-items:center;">
-            <div>
-              <div style="font-weight:800;font-size:14px;">${esc(d.fullName || "-")}</div>
-              <div style="font-size:12px;color:var(--muted);">📞 ${esc(d.phone || "-")} • 🛺 ${esc(d.vehicleNo || "-")}</div>
-            </div>
-            <span class="st-pill ${d.isOnline && !blocked ? "st-completed" : "st-suspended"}">${blocked ? "Blocked" : (d.isOnline ? "Online" : "Offline")}</span>
-          </div>
-          <div class="act-row">
-            <button class="act-btn act-map" onclick="viewDriverInfo(${i})">View</button>
-            <button class="act-btn act-pass" onclick="openDriverPassModal(${i})">🔑 Password</button>
-            <button class="act-btn act-sos" onclick="toggleBlockDriver('${esc(d.id)}','${esc(d.status || "active")}')">${blocked ? "Unblock" : "Block"}</button>
-          </div>
-        </div>`;
-      }).join("");
-    }
-
-    function renderReports() {
-      const done = allRides.filter(r => r.status === "completed");
-      const gross = done.reduce((sum, r) => sum + Number(r.price || 2000), 0);
-      const comm = Math.round(gross * (commissionPct / 100));
-      const payout = gross - comm;
-      document.getElementById("repCompletedCount").textContent = done.length;
-      document.getElementById("repGrossRev").textContent = money(gross);
-      document.getElementById("repCommPct").textContent = commissionPct;
-      document.getElementById("repCommission").textContent = money(comm);
-      document.getElementById("repPayouts").textContent = money(payout);
-    }
-
-    window.addEventListener("load", () => {
-      if (sessionStorage.getItem("yg_admin_logged") === "true") {
-        document.getElementById("adminLoginModal").classList.add("hidden");
-        restoreAdminTab();
-        startAdminStreams();
-      }
-    });
+      await addDoc(collection(db, "adminAlerts"), {
+        title, message, target: "drivers", createdAt: new Date().toISOString()
+      });
+      document.getElementById("alertTitleInput").value = "";
+      document.getElementById("alertMsgInput").value = "";
+      alert("သတိပေးချက် ပို့ပြီးပါပြီ။");
+    };
   </script>
 </body>
 </html>
