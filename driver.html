@@ -4,568 +4,98 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Taikkyi Mini Oway - Driver App</title>
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <style>
     :root {
+      --primary: #0284c7;
       --mint: #10b981;
-      --mint-light: #6ee7b7;
-      --sky: #0ea5e9;
-      --sky-light: #7dd3fc;
-      --grad-main: linear-gradient(135deg, #22c55e 0%, #38bdf8 100%);
-      --grad-soft: linear-gradient(135deg, #a7f3d0 0%, #bae6fd 100%);
-      --grad-btn: linear-gradient(90deg, #10b981 0%, #0ea5e9 100%);
-      --bg: #f0f9ff;
+      --grad-header: linear-gradient(135deg, #22c55e 0%, #38bdf8 100%);
+      --grad-btn: linear-gradient(90deg, #10b981 0%, #0284c7 100%);
+      --bg: #f1f5f9;
+      --card: #ffffff;
       --text: #0f172a;
       --muted: #64748b;
+      --border: #e2e8f0;
     }
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); min-height: 100vh; }
     .hidden { display: none !important; }
 
     .app-shell {
-      max-width: 460px; margin: 0 auto; background: #f8fafc;
-      min-height: 100vh; padding-bottom: 78px; position: relative;
+      max-width: 480px; margin: 0 auto; background: var(--bg);
+      min-height: 100vh; padding-bottom: 32px;
       box-shadow: 0 0 24px rgba(15, 23, 42, 0.08);
     }
-    .driver-header {
-      background: var(--grad-main); color: #ffffff; padding: 16px 16px 26px;
+    .topbar {
+      background: var(--grad-header); color: #ffffff; padding: 14px 16px;
       display: flex; justify-content: space-between; align-items: center;
-      border-bottom-left-radius: 22px; border-bottom-right-radius: 22px;
-      box-shadow: 0 4px 14px rgba(14, 165, 233, 0.25);
     }
-    .brand-row { display: flex; align-items: center; gap: 10px; }
-    .tuk-logo {
-      width: 44px; height: 44px; border-radius: 14px; background: rgba(255,255,255,0.22);
-      display: flex; align-items: center; justify-content: center; font-size: 24px;
-    }
-    .brand-row h1 { margin: 0; font-size: 17px; font-weight: 800; }
-    .brand-row p { margin: 2px 0 0; font-size: 12px; opacity: 0.92; }
-    .bell-wrap {
-      position: relative; width: 38px; height: 38px; border-radius: 50%;
-      background: rgba(255,255,255,0.22); border: none; color: #fff;
-      font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center;
-    }
-    .bell-badge {
-      position: absolute; top: -3px; right: -3px; background: #ef4444; color: #fff;
-      font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 999px;
+    .topbar h1 { margin: 0; font-size: 17px; font-weight: 800; }
+    .topbar p { margin: 2px 0 0; font-size: 11px; opacity: 0.92; }
+    .top-btn {
+      background: rgba(255,255,255,0.24); color: #ffffff; text-decoration: none;
+      padding: 6px 10px; border-radius: 10px; font-size: 11px; font-weight: 800; border: none; cursor: pointer;
     }
 
-    .auth-card {
-      margin: 24px 16px; background: #ffffff; padding: 24px 20px;
-      border-radius: 20px; box-shadow: 0 4px 16px rgba(15,23,42,0.07); text-align: center;
+    .card {
+      margin: 12px; background: var(--card); border-radius: 16px; padding: 14px;
+      border: 1px solid var(--border); box-shadow: 0 2px 8px rgba(15,23,42,0.04);
     }
-    .pill-input {
-      width: 100%; padding: 13px 18px; border-radius: 999px;
-      border: 1.5px solid #cbd5e1; background: #f8fafc;
-      font-size: 14px; margin-bottom: 12px; outline: none; text-align: center;
+    .input-field {
+      width: 100%; padding: 11px 12px; border-radius: 12px; border: 1.5px solid #cbd5e1;
+      font-size: 14px; margin-bottom: 10px; outline: none; background: #f8fafc;
     }
-    .pill-input:focus { border-color: var(--sky); background: #ffffff; }
-    .btn-grad {
-      width: 100%; padding: 13px; border-radius: 14px; border: none;
-      background: var(--grad-btn); color: #ffffff; font-weight: 800;
-      font-size: 15px; cursor: pointer; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25);
+    .btn-primary {
+      width: 100%; padding: 12px; border-radius: 12px; border: none;
+      background: var(--grad-btn); color: #ffffff; font-weight: 800; font-size: 14px; cursor: pointer;
     }
-
-    .profile-hero {
-      margin: -18px 14px 12px; background: #ffffff; border-radius: 18px;
-      padding: 14px; display: flex; align-items: center; justify-content: space-between;
-      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06); border: 1px solid #e0f2fe;
+    .duty-row { display: flex; justify-content: space-between; align-items: center; }
+    .btn-sm {
+      padding: 6px 10px; border-radius: 8px; border: none; font-size: 11px;
+      font-weight: 800; cursor: pointer; margin-right: 6px; margin-top: 8px;
     }
-    .hero-left { display: flex; align-items: center; gap: 12px; }
-    .driver-avatar {
-      width: 58px; height: 58px; border-radius: 50%; background: var(--grad-soft);
-      border: 2.5px solid #38bdf8; display: flex; align-items: center; justify-content: center;
-      font-size: 26px; overflow: hidden; flex-shrink: 0;
-    }
-    .driver-avatar img { width: 100%; height: 100%; object-fit: cover; }
-    .hero-left h2 { margin: 0; font-size: 17px; font-weight: 800; }
-    .rating-sub { font-size: 12px; color: var(--muted); margin-top: 2px; font-weight: 600; }
-    .online-chip {
-      padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 800;
-      background: #dcfce7; color: #15803d; display: inline-flex; align-items: center; gap: 5px;
-    }
-    .online-chip.offline { background: #f1f5f9; color: #64748b; }
-
-    .stats-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 0 14px 12px; }
-    .stat-mini {
-      background: #ffffff; padding: 10px 6px; border-radius: 14px;
-      text-align: center; box-shadow: 0 2px 8px rgba(15,23,42,0.04); border: 1px solid #e0f2fe;
-    }
-    .stat-mini .ico { font-size: 17px; }
-    .stat-mini small { display: block; font-size: 10px; color: var(--muted); margin: 3px 0 2px; }
-    .stat-mini strong { font-size: 13px; font-weight: 800; color: #0f172a; }
-
-    .duty-banner {
-      margin: 0 14px 12px; padding: 12px 16px; border-radius: 16px;
-      background: var(--grad-soft); display: flex; align-items: center;
-      justify-content: space-between; border: 1px solid #7dd3fc;
-    }
-    .duty-banner.off { background: #e2e8f0; border-color: #cbd5e1; }
-    .switch { position: relative; display: inline-block; width: 50px; height: 28px; }
-    .switch input { opacity: 0; width: 0; height: 0; }
-    .slider {
-      position: absolute; cursor: pointer; inset: 0; background: #94a3b8;
-      transition: 0.3s; border-radius: 999px;
-    }
-    .slider:before {
-      position: absolute; content: ""; height: 22px; width: 22px; left: 3px; bottom: 3px;
-      background: #fff; transition: 0.3s; border-radius: 50%;
-    }
-    input:checked + .slider { background: var(--grad-btn); }
-    input:checked + .slider:before { transform: translateX(22px); }
-
-    .card-panel {
-      background: #ffffff; margin: 0 14px 12px; padding: 14px;
-      border-radius: 16px; box-shadow: 0 3px 12px rgba(15,23,42,0.05); border: 1px solid #bae6fd;
-    }
-    .req-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-weight: 800; font-size: 15px; }
-    .count-pill { background: #ef4444; color: #fff; font-size: 11px; padding: 2px 8px; border-radius: 999px; }
-    .req-item { border: 1.5px solid #e0f2fe; border-radius: 14px; padding: 12px; margin-bottom: 10px; background: #f8fafc; }
-    .req-route-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-    .fare-box { background: var(--grad-soft); padding: 7px 11px; border-radius: 12px; text-align: right; font-size: 12px; font-weight: 800; color: #065f46; }
-    .btn-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .btn-accept {
-      padding: 11px; border-radius: 12px; border: none;
-      background: var(--grad-btn); color: #fff; font-weight: 800; font-size: 14px; cursor: pointer;
-    }
-    .btn-reject {
-      padding: 11px; border-radius: 12px; border: none;
-      background: #ef4444; color: #fff; font-weight: 800; font-size: 14px; cursor: pointer;
-    }
-
-    .quick-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 0 14px 14px; }
-    .quick-tile {
-      background: #ffffff; border: 1px solid #e0f2fe; border-radius: 14px;
-      padding: 14px 8px; text-align: center; cursor: pointer; box-shadow: 0 2px 8px rgba(15,23,42,0.04);
-    }
-    .quick-tile .q-ico { font-size: 22px; margin-bottom: 5px; }
-    .quick-tile span { font-size: 12px; font-weight: 700; color: #1e293b; }
-
-    .sub-topbar {
-      background: var(--grad-main); color: #fff; padding: 14px 16px;
-      display: flex; align-items: center; justify-content: space-between; font-weight: 800; font-size: 17px;
-    }
-    .status-strip {
-      margin: 12px 14px 10px; padding: 10px 14px; border-radius: 16px;
-      background: linear-gradient(90deg, #dcfce7 0%, #e0f2fe 100%);
-      border: 1.5px solid #a7f3d0; display: flex; align-items: center; justify-content: space-between; gap: 10px;
-    }
-    .status-left { display: flex; align-items: center; gap: 12px; }
-    .status-tuk-box {
-      width: 44px; height: 36px; border-radius: 10px; background: #ffffff;
-      display: flex; align-items: center; justify-content: center; font-size: 22px;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.06); flex-shrink: 0;
-    }
-    .wait-badge {
-      background: #fef3c7; color: #b45309; border: 1px solid #fcd34d;
-      padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 800; white-space: nowrap;
-    }
-    .wait-badge.paused { background: #fee2e2; color: #b91c1c; border-color: #fca5a5; }
-
-    .map-stage-wrap {
-      position: relative; margin: 0 14px 12px; border-radius: 18px;
-      border: 2px solid #7dd3fc; overflow: hidden; box-shadow: 0 4px 12px rgba(14,165,233,0.12);
-    }
-    #tripProgressMap { height: 225px; width: 100%; z-index: 1; }
-    #areaFullMap, #historyRouteMap { height: 270px; width: 100%; z-index: 1; border-radius: 16px; border: 2px solid #7dd3fc; }
-
-    .nav-hud-bar {
-      position: absolute; top: 8px; right: 8px; z-index: 400;
-      display: flex; gap: 6px; align-items: center; flex-wrap: wrap; justify-content: flex-end;
-    }
-    .hud-pill {
-      background: rgba(15, 23, 42, 0.82); color: #ffffff; border: 1px solid rgba(255,255,255,0.25);
-      border-radius: 999px; padding: 5px 10px; font-size: 11px; font-weight: 800;
-      cursor: pointer; backdrop-filter: blur(6px);
-    }
-    .hud-pill.active { background: var(--grad-btn); border-color: transparent; }
-    .hud-select {
-      background: rgba(15, 23, 42, 0.85); color: #ffffff; border: 1px solid rgba(255,255,255,0.25);
-      border-radius: 999px; padding: 5px 10px; font-size: 11px; font-weight: 700; outline: none;
-    }
-
-    .oway-marker-wrap {
-      width: 44px; height: 44px; display: flex; align-items: center; justify-content: center;
-      position: relative;
-    }
-    .oway-pulse {
-      position: absolute; width: 38px; height: 38px; border-radius: 50%;
-      background: rgba(16, 185, 129, 0.25); border: 2px solid #10b981;
-      animation: owayRing 1.8s infinite;
-    }
-    @keyframes owayRing {
-      0% { transform: scale(0.75); opacity: 0.9; }
-      100% { transform: scale(1.35); opacity: 0; }
-    }
-    .oway-icon-badge {
-      position: relative; z-index: 2; width: 36px; height: 36px; border-radius: 50%;
-      background: #ffffff; border: 2.5px solid #0284c7;
-      box-shadow: 0 4px 10px rgba(2, 132, 199, 0.35);
-      display: flex; align-items: center; justify-content: center;
-      font-size: 20px; transition: transform 0.25s ease-out;
-    }
-    .start-pin-badge {
-      background: #16a34a; color: #ffffff; border: 2.5px solid #ffffff;
-      border-radius: 999px; padding: 2px 7px; font-size: 11px; font-weight: 800;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.25); white-space: nowrap;
-      transform: translate(-18px, -12px);
-    }
-
-    .metrics-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 0 14px 12px; }
-    .m-card {
-      background: #ffffff; padding: 10px 6px; border-radius: 14px; text-align: center;
-      border: 1.5px solid #bae6fd; box-shadow: 0 2px 6px rgba(15,23,42,0.03);
-    }
-    .m-card small { display: block; font-size: 11px; color: var(--muted); font-weight: 600; }
-    .m-card strong { font-size: 15px; color: #0284c7; font-weight: 800; display: block; margin-top: 2px; }
-
-    .details-box {
-      margin: 0 14px 12px; background: #ffffff; border-radius: 18px;
-      border: 1.5px solid #bae6fd; overflow: hidden; box-shadow: 0 2px 8px rgba(15,23,42,0.04);
-    }
-    .details-head {
-      background: linear-gradient(90deg, #dcfce7 0%, #e0f2fe 100%);
-      padding: 11px 16px; display: flex; justify-content: space-between;
-      font-weight: 800; font-size: 15px; color: #0f172a; cursor: pointer;
-    }
-    .details-body { padding: 14px 16px; font-size: 14px; }
-    .passenger-row {
-      display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;
-    }
-    .call-btn-grad {
-      background: var(--grad-btn); color: #ffffff; padding: 8px 16px;
-      border-radius: 999px; text-decoration: none; font-weight: 800; font-size: 13px;
-      box-shadow: 0 3px 8px rgba(16, 185, 129, 0.25);
-    }
-    .route-line { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; font-size: 14px; }
-    .dot-green { width: 10px; height: 10px; border-radius: 50%; background: #22c55e; display: inline-block; flex-shrink: 0; }
-    .dot-red { width: 10px; height: 10px; border-radius: 50%; background: #ef4444; display: inline-block; flex-shrink: 0; }
-
-    .btn-waiting {
-      width: calc(100% - 28px); margin: 0 14px; padding: 13px;
-      border-radius: 16px; border: none;
-      background: linear-gradient(90deg, #f59e0b 0%, #ea580c 100%);
-      color: #ffffff; font-weight: 800; font-size: 15px; cursor: pointer;
-      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.28);
-    }
-    .btn-restart {
-      width: calc(100% - 28px); margin: 0 14px; padding: 13px;
-      border-radius: 16px; border: none;
-      background: linear-gradient(90deg, #0284c7 0%, #2563eb 100%);
-      color: #ffffff; font-weight: 800; font-size: 15px; cursor: pointer;
-      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.28);
-    }
-    .btn-outline-mint {
-      width: calc(100% - 28px); margin: 10px 14px 0; padding: 13px;
-      border-radius: 16px; border: 2px solid #10b981; background: #ffffff;
-      color: #059669; font-weight: 800; font-size: 15px; cursor: pointer;
-    }
-
-    .voucher-paper {
-      background: #ffffff; border: 2px dashed #0284c7; border-radius: 18px;
-      padding: 16px; margin-bottom: 14px; text-align: left;
-    }
-    .voucher-title {
-      text-align: center; font-weight: 900; font-size: 16px; color: #0f172a;
-      border-bottom: 1px dashed #cbd5e1; padding-bottom: 10px; margin-bottom: 12px;
-    }
-    .voucher-line {
-      display: flex; justify-content: space-between; font-size: 14px;
-      padding: 6px 0; border-bottom: 1px solid #f1f5f9;
-    }
-    .voucher-total {
-      display: flex; justify-content: space-between; font-size: 18px; font-weight: 900;
-      color: #059669; padding-top: 10px; margin-top: 6px; border-top: 2px solid #0f172a;
-    }
-    .hist-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
-    .btn-sm-voucher {
-      padding: 8px; border-radius: 10px; border: 1.5px solid #0284c7;
-      background: #f0f9ff; color: #0369a1; font-weight: 800; font-size: 12px; cursor: pointer;
-    }
-    .btn-sm-route {
-      padding: 8px; border-radius: 10px; border: 1.5px solid #10b981;
-      background: #ecfdf5; color: #047857; font-weight: 800; font-size: 12px; cursor: pointer;
-    }
-
-    .bottom-nav {
-      position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
-      width: 100%; max-width: 460px; height: 62px; background: #ffffff;
-      border-top: 1px solid #e2e8f0; display: grid; grid-template-columns: repeat(4, 1fr); z-index: 300;
-    }
-    .nav-btn {
-      background: none; border: none; display: flex; flex-direction: column;
-      align-items: center; justify-content: center; gap: 3px;
-      font-size: 11px; font-weight: 700; color: #64748b; cursor: pointer;
-    }
-    .nav-btn.active { color: #0284c7; }
-    .nav-btn.active .nav-ico { background: var(--grad-soft); padding: 3px 12px; border-radius: 999px; color: #065f46; }
-
-    .modal-bg {
-      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6);
-      display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 500;
-    }
-    .modal-box { background: #ffffff; border-radius: 18px; padding: 20px; width: 100%; max-width: 390px; max-height: 88vh; overflow-y: auto; }
+    .btn-ok { background: #dcfce7; color: #15803d; }
+    .btn-done { background: #e0f2fe; color: #0369a1; }
   </style>
 </head>
 <body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div>
+        <h1>Taikkyi Mini Oway</h1>
+        <p>Driver Dashboard</p>
+      </div>
+      <div style="display:flex;gap:6px;">
+        <a href="index.html" class="top-btn">Passenger</a>
+        <a href="admin.html" class="top-btn">Admin</a>
+      </div>
+    </header>
 
-  <div id="driverAuthView" class="app-shell">
-    <div class="driver-header" style="border-radius:0;">
-      <div class="brand-row">
-        <div class="tuk-logo">🛺</div>
+    <div id="driverLoginCard" class="card">
+      <h3 style="margin:0 0 10px;">🛺 Driver Login / Register</h3>
+      <input id="dNameInput" class="input-field" placeholder="ယာဉ်မောင်း အမည်">
+      <input id="dPhoneInput" class="input-field" placeholder="ဖုန်းနံပါတ်">
+      <input id="dVehicleInput" class="input-field" placeholder="ယာဉ်နံပါတ်">
+      <button class="btn-primary" onclick="enterDriverPanel()">Driver Panel ဝင်မည်</button>
+    </div>
+
+    <div id="driverDashboardCard" class="hidden">
+      <div class="card duty-row">
         <div>
-          <h1>Taikkyi Mini Oway</h1>
-          <p>Driver App Portal</p>
+          <strong id="dActiveName">Driver</strong>
+          <div id="dActiveInfo" style="font-size:12px;color:var(--muted);"></div>
         </div>
+        <button id="dDutyBtn" class="top-btn" style="background:#64748b;" onclick="toggleDriverDuty()">Offline</button>
       </div>
-      <a href="index.html" style="color:#fff;font-size:13px;font-weight:700;text-decoration:none;">← Home</a>
-    </div>
-    <div class="auth-card">
-      <h2 style="margin-top:0;">Driver Sign in</h2>
-      <input id="dPhoneInput" class="pill-input" type="tel" placeholder="ဖုန်းနံပါတ် (09xxxxxxxxx)">
-      <input id="dPassInput" class="pill-input" type="password" placeholder="စကားဝှက် (Password)">
-      <button class="btn-grad" onclick="loginDriver()">အကောင့်ဝင်မည်</button>
-      <p id="dAuthMsg" style="color:#ef4444;font-size:12px;margin-top:10px;"></p>
-      <p style="font-size:12px;color:var(--muted);margin-top:14px;">
-        အကောင့်မရှိသေးပါက <a href="index.html" style="color:#0284c7;font-weight:700;">Register စာမျက်နှာ</a> တွင် အသစ်ဖွင့်ပါ။
-      </p>
+      <div class="card">
+        <h3 style="margin:0 0 10px;font-size:15px;">📋 Ride Requests</h3>
+        <div id="driverRidesList"></div>
+      </div>
     </div>
   </div>
 
-  <div id="driverMainApp" class="app-shell hidden">
-    <div id="tabHome">
-      <div class="driver-header">
-        <div class="brand-row">
-          <div class="tuk-logo">🛺</div>
-          <div>
-            <h1>Taikkyi Mini Oway</h1>
-            <p>Driver App</p>
-          </div>
-        </div>
-        <button class="bell-wrap" onclick="openDriverAlerts()">
-          🔔<span class="bell-badge" id="reqBellCount">0</span>
-        </button>
-      </div>
-
-      <div class="profile-hero">
-        <div class="hero-left">
-          <div class="driver-avatar" id="heroAvatar">🧑🏽‍✈️</div>
-          <div>
-            <h2 id="heroName">Driver</h2>
-            <div class="rating-sub">⭐ <span id="heroRating">4.9</span> (<span id="heroTripsCount">0</span> trips)</div>
-          </div>
-        </div>
-        <span class="online-chip offline" id="heroOnlineChip">● Offline</span>
-      </div>
-
-      <div class="stats-4">
-        <div class="stat-mini"><div class="ico">🛺</div><small>Today Rides</small><strong id="statTodayRides">0</strong></div>
-        <div class="stat-mini"><div class="ico">💰</div><small>Today Earnings</small><strong id="statTodayEarn">0 MMK</strong></div>
-        <div class="stat-mini"><div class="ico">📍</div><small>Total KM</small><strong id="statTotalKm">0.0 km</strong></div>
-        <div class="stat-mini"><div class="ico">⭐</div><small>Rating</small><strong id="statRating">4.9</strong></div>
-      </div>
-
-      <div class="duty-banner off" id="dutyBanner">
-        <div>
-          <strong style="font-size:15px;" id="dutyTitle">You are Offline</strong>
-          <div style="font-size:12px;color:var(--muted);" id="dutySub">ခရီးစဉ်လက်ခံရန် Online ဖွင့်ပါ</div>
-        </div>
-        <label class="switch">
-          <input type="checkbox" id="dutySwitch" onchange="toggleDriverOnline(this.checked)">
-          <span class="slider"></span>
-        </label>
-      </div>
-
-      <div class="card-panel">
-        <div class="req-header">
-          <span>🔔 New Ride Request</span>
-          <span class="count-pill" id="pendingCountPill">0</span>
-        </div>
-        <div id="pendingRequestsList">
-          <p style="font-size:13px;color:var(--muted);text-align:center;margin:8px 0;">တောင်းဆိုထားသော ခရီးစဉ် မရှိသေးပါ။</p>
-        </div>
-      </div>
-
-      <div class="quick-grid">
-        <div class="quick-tile" onclick="switchDriverTab('tabHistory', document.getElementById('dnav-tabHistory'))"><div class="q-ico">🕒</div><span>My Trips</span></div>
-        <div class="quick-tile" onclick="openEarningsModal()"><div class="q-ico">👛</div><span>Earnings</span></div>
-        <div class="quick-tile" onclick="switchDriverTab('tabAccount', document.getElementById('dnav-tabAccount'))"><div class="q-ico">👤</div><span>Profile</span></div>
-        <div class="quick-tile" onclick="openEditModal()"><div class="q-ico">⚙️</div><span>Settings</span></div>
-        <div class="quick-tile" onclick="triggerDriverSOS()"><div class="q-ico">🚨</div><span>SOS</span></div>
-        <div class="quick-tile" onclick="openDriverAlerts()"><div class="q-ico">⚠️</div><span>Alerts</span></div>
-      </div>
-    </div>
-
-    <div id="tabMap" class="hidden">
-      <div id="mapIdleView">
-        <div class="sub-topbar">
-          <span>📍 Taikkyi Service Map</span>
-          <span style="font-size:12px;background:rgba(255,255,255,0.22);padding:3px 10px;border-radius:999px;">Standby</span>
-        </div>
-        <div style="padding:12px 14px 0;"><div id="areaFullMap"></div></div>
-      </div>
-
-      <div id="activeTripScreen" class="hidden">
-        <div class="status-strip">
-          <div class="status-left">
-            <div class="status-tuk-box">🛺</div>
-            <div>
-              <strong style="font-size:16px;color:#0f172a;" id="activeTripHeadline">On Trip</strong>
-              <div style="font-size:12px;color:#334155;" id="activeTripSub">Take the passenger to destination</div>
-            </div>
-          </div>
-          <span class="wait-badge" id="waitTimerBadge">⏳ Wait: 0m 0s</span>
-        </div>
-
-        <div class="map-stage-wrap">
-          <div class="nav-hud-bar">
-            <button class="hud-pill active" id="followCameraBtn" onclick="toggleFollowCamera()">🎯 Follow</button>
-            <select class="hud-select" id="mapLayerSelect" onchange="changeOpenSourceMap(this.value)">
-              <option value="voyager">Driving Clean (Carto)</option>
-              <option value="osm">OpenStreetMap</option>
-              <option value="topo">Topographic</option>
-            </select>
-          </div>
-          <div id="tripProgressMap"></div>
-        </div>
-
-        <div class="metrics-3">
-          <div class="m-card"><small>Distance</small><strong id="liveKmText">0.00 km</strong></div>
-          <div class="m-card"><small>Time</small><strong id="liveTimeText">1 min</strong></div>
-          <div class="m-card"><small>Estimated Fare</small><strong id="liveFareText">8,200 MMK</strong></div>
-        </div>
-
-        <div class="details-box">
-          <div class="details-head" onclick="document.getElementById('tripDetailsBody').classList.toggle('hidden')">
-            <span>Trip Details</span>
-            <span>⌃</span>
-          </div>
-          <div class="details-body" id="tripDetailsBody">
-            <div class="passenger-row">
-              <div>
-                <small style="color:var(--muted);font-size:12px;">Passenger (<span id="tripPersonsCount">1</span> ဦး)</small>
-                <div style="font-weight:800;font-size:16px;color:#0f172a;" id="tripPassengerName">Zaw Lin Naing</div>
-              </div>
-              <a id="tripPassengerCall" href="#" class="call-btn-grad">📞 Call</a>
-            </div>
-            <div class="route-line">
-              <span class="dot-green"></span>
-              <span><strong>Pickup:</strong> <span id="tripPickupText">Taikkyi Center</span></span>
-            </div>
-            <div class="route-line" style="margin-bottom:0;">
-              <span class="dot-red"></span>
-              <span><strong>Destination:</strong> <span id="tripDestText">Home</span></span>
-            </div>
-          </div>
-        </div>
-
-        <button class="btn-grad" style="width:calc(100% - 28px);margin:0 14px;border-radius:16px;padding:14px;" id="btnStartOrArrived" onclick="markTripStarted()">
-          🏁 Start / Arrived at Pickup
-        </button>
-        <button class="btn-waiting hidden" id="btnToggleWaiting" onclick="toggleWaitingState()">
-          ⏸️ Waiting
-        </button>
-
-        <button class="btn-outline-mint" id="btnCompleteTrip" onclick="completeCurrentTrip()">✓ Complete Trip</button>
-      </div>
-
-      <div id="tripCompletedScreen" class="hidden">
-        <div class="sub-topbar" style="justify-content:center;">🧾 ခရီးစဉ် ဘောက်ချာ (Voucher)</div>
-        <div class="card-panel" style="margin-top:14px;text-align:center;">
-          <div style="font-size:44px;">🛺</div>
-          <h3 style="margin:4px 0;">Trip Completed!</h3>
-          <p style="font-size:12px;color:var(--muted);margin:0 0 12px;" id="doneRouteSummary">Pickup ➔ Destination</p>
-
-          <div class="voucher-paper" id="completedVoucherBox"></div>
-
-          <button class="btn-grad" onclick="backToDriverDashboard()">🏠 Back to Home</button>
-        </div>
-      </div>
-    </div>
-
-    <div id="tabHistory" class="hidden">
-      <div class="sub-topbar">🕒 Trip History (ဘောက်ချာ & လမ်းကြောင်း)</div>
-      <div id="historyListContainer" style="padding:12px 14px;">
-        <p style="text-align:center;color:var(--muted);font-size:13px;">မှတ်တမ်းများ ရယူနေပါသည်...</p>
-      </div>
-    </div>
-
-    <div id="tabAccount" class="hidden">
-      <div class="sub-topbar">👤 Driver Account</div>
-      <div class="card-panel" style="margin-top:14px;">
-        <h3 style="margin-top:0;">ယာဉ်မောင်း အချက်အလက်</h3>
-        <p style="font-size:14px;line-height:1.9;">
-          <strong>အမည်:</strong> <span id="accFullName">-</span><br>
-          <strong>ဖုန်းနံပါတ်:</strong> <span id="accPhone">-</span><br>
-          <strong>NRC:</strong> <span id="accNrc">-</span><br>
-          <strong>ယာဉ်နံပါတ်:</strong> <span id="accVehicle">-</span><br>
-          <strong>လိုင်စင်နံပါတ်:</strong> <span id="accLicence">-</span>
-        </p>
-        <button class="btn-outline-mint" style="width:100%;margin:0 0 10px;" onclick="openEditModal()">✏️ အချက်အလက် ပြင်ဆင်မည်</button>
-        <button class="btn-reject" style="width:100%;" onclick="logoutDriver()">🚪 Logout (ထွက်မည်)</button>
-      </div>
-    </div>
-
-    <nav class="bottom-nav">
-      <button class="nav-btn active" id="dnav-tabHome" onclick="switchDriverTab('tabHome', this)"><span class="nav-ico">🏠</span><span>Home</span></button>
-      <button class="nav-btn" id="dnav-tabMap" onclick="switchDriverTab('tabMap', this)"><span class="nav-ico">📍</span><span>Map</span></button>
-      <button class="nav-btn" id="dnav-tabHistory" onclick="switchDriverTab('tabHistory', this)"><span class="nav-ico">🕒</span><span>History</span></button>
-      <button class="nav-btn" id="dnav-tabAccount" onclick="switchDriverTab('tabAccount', this)"><span class="nav-ico">👤</span><span>Account</span></button>
-    </nav>
-  </div>
-
-  <div id="historyDetailModal" class="modal-bg hidden">
-    <div class="modal-box">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-        <h3 style="margin:0;" id="histModalTitle">🧾 ဘောက်ချာ & လမ်းကြောင်း</h3>
-        <button onclick="closeHistoryDetailModal()" style="background:#ef4444;color:#fff;border:none;border-radius:8px;padding:4px 10px;font-weight:700;cursor:pointer;">✕</button>
-      </div>
-      <div id="histVoucherContainer"></div>
-      <div id="histRouteContainer" class="hidden">
-        <div style="font-size:12px;color:var(--muted);margin-bottom:8px;" id="histRouteCaption"></div>
-        <div id="historyRouteMap"></div>
-      </div>
-      <button class="btn-grad" style="margin-top:12px;" onclick="closeHistoryDetailModal()">ပိတ်မည်</button>
-    </div>
-  </div>
-
-  <div id="editModal" class="modal-bg hidden">
-    <div class="modal-box">
-      <h3 style="margin-top:0;">✏️ ယာဉ်မောင်းအချက်အလက် ပြင်ဆင်ရန်</h3>
-      <input id="editNameInput" class="pill-input" placeholder="အမည်">
-      <input id="editPhoneInput" class="pill-input" placeholder="ဖုန်းနံပါတ်">
-      <input id="editVehicleInput" class="pill-input" placeholder="ယာဉ်နံပါတ်">
-      <button class="btn-grad" onclick="saveDriverProfile()">သိမ်းဆည်းမည်</button>
-      <button class="btn-outline-mint" style="width:100%;margin:8px 0 0;" onclick="document.getElementById('editModal').classList.add('hidden')">ပိတ်မည်</button>
-    </div>
-  </div>
-
-  <div id="earningsModal" class="modal-bg hidden">
-    <div class="modal-box">
-      <h3 style="margin-top:0;">👛 ဝင်ငွေ မှတ်တမ်းအသေးစိတ်</h3>
-      <div id="earningsModalBody" style="font-size:13px;"></div>
-      <button class="btn-grad" style="margin-top:12px;" onclick="document.getElementById('earningsModal').classList.add('hidden')">ပိတ်မည်</button>
-    </div>
-  </div>
-
-  <div id="dAlertsModal" class="modal-bg hidden">
-    <div class="modal-box">
-      <h3 style="margin-top:0;">⚠️ Admin သတိပေးချက်များ</h3>
-      <div id="dAlertsBody" style="font-size:13px;"></div>
-      <button class="btn-grad" style="margin-top:12px;" onclick="document.getElementById('dAlertsModal').classList.add('hidden')">ပိတ်မည်</button>
-    </div>
-  </div>
-
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.0.0/firebase-app.js";
-    import {
-      getAuth, signInWithEmailAndPassword, updatePassword, signOut, onAuthStateChanged
-    } from "https://www.gstatic.com/firebasejs/13.0.0/firebase-auth.js";
-    import {
-      getFirestore, collection, doc, getDoc, getDocs, where, updateDoc,
-      query, orderBy, onSnapshot
-    } from "https://www.gstatic.com/firebasejs/13.0.0/firebase-firestore.js";
+    import { getFirestore, collection, doc, setDoc, updateDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/13.0.0/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyBXoDWq8O4A7yDpk7kYD5miY_0HwWxPKEE",
@@ -577,887 +107,70 @@
     };
 
     const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
     const db = getFirestore(app);
+    let currentDriver = null;
+    let isOnline = false;
 
-    const D_TABS = ["tabHome", "tabMap", "tabHistory", "tabAccount"];
-    const TAIKKYI_CENTER = [17.3167, 95.8833];
+    window.enterDriverPanel = async function() {
+      const fullName = document.getElementById("dNameInput").value.trim() || "Driver";
+      const phone = document.getElementById("dPhoneInput").value.trim() || "09-000000";
+      const vehicleNo = document.getElementById("dVehicleInput").value.trim() || "TKY-001";
+      const id = `drv_${phone.replace(/[^a-zA-Z0-9]/g, "") || "demo"}`;
 
-    const OPEN_SOURCE_TILES = {
-      voyager: {
-        url: "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png",
-        opts: { maxZoom: 20, attribution: "© OpenStreetMap © CARTO" }
-      },
-      osm: {
-        url: "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
-        opts: { maxZoom: 19, attribution: "© OpenStreetMap" }
-      },
-      topo: {
-        url: "https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png",
-        opts: { maxZoom: 17, attribution: "© OpenTopoMap" }
-      }
+      currentDriver = { id, fullName, phone, vehicleNo };
+      localStorage.setItem("minioway_current_driver", JSON.stringify(currentDriver));
+      showDriverDashboard();
+
+      await setDoc(doc(db, "drivers", id), {
+        fullName, phone, vehicleNo, isOnline: false, blocked: false, status: "active",
+        createdAt: new Date().toISOString()
+      }, { merge: true }).catch(() => {});
     };
 
-    let currentTileKey = localStorage.getItem("oway_open_map_style") || "voyager";
-    let followCamera = true;
+    function showDriverDashboard() {
+      if (!currentDriver) return;
+      document.getElementById("driverLoginCard").classList.add("hidden");
+      document.getElementById("driverDashboardCard").classList.remove("hidden");
+      document.getElementById("dActiveName").textContent = currentDriver.fullName;
+      document.getElementById("dActiveInfo").textContent = `📞 ${currentDriver.phone} • 🛺 ${currentDriver.vehicleNo}`;
 
-    let driverUid = null;
-    let driverData = {};
-    let allRideDocs = [];
-    let historyCacheById = {};
-    let completedRideIdSet = new Set();
-    let activeRide = null;
-    let tripStarted = false;
-    let isWaitingPaused = false;
-    let waitingStartedAt = null;
-    let accumulatedWaitingSecs = 0;
-
-    let tripMap = null, areaMap = null, histMap = null;
-    let tripTileLayer = null, areaTileLayer = null, histTileLayer = null;
-    let tripMarker = null, startPinMarker = null, startDotMarker = null, destMarker = null, routeHaloLine = null, routeLine = null;
-    let routeCoords = [];
-    let startPointLatLng = null;
-    let currentHeadingDeg = 0;
-
-    let gpsWatchId = null, meterInterval = null;
-    let elapsedSecs = 60, tripKm = 0, lastCoords = null;
-    let pricing = { baseFare: 2000, perKm: 2500, perPerson: 1000, perHourWaiting: 1000, surge: 1 };
-    let latestDriverAlerts = [];
-
-    function getCompletedIdsKey() {
-      return `minioway_completed_ids_${driverUid || "guest"}`;
-    }
-    function getLocalHistoryKey() {
-      return `minioway_local_history_${driverUid || "guest"}`;
-    }
-    function loadCompletedIds() {
-      try {
-        const arr = JSON.parse(localStorage.getItem(getCompletedIdsKey()) || "[]");
-        completedRideIdSet = new Set(Array.isArray(arr) ? arr : []);
-      } catch (_) {
-        completedRideIdSet = new Set();
-      }
-    }
-    function markRideIdCompletedLocally(rideId, fullRecord) {
-      if (!rideId) return;
-      completedRideIdSet.add(rideId);
-      localStorage.setItem(getCompletedIdsKey(), JSON.stringify([...completedRideIdSet]));
-
-      if (fullRecord) {
-        try {
-          const existing = JSON.parse(localStorage.getItem(getLocalHistoryKey()) || "[]");
-          const filtered = existing.filter(item => item.id !== rideId);
-          filtered.unshift(fullRecord);
-          localStorage.setItem(getLocalHistoryKey(), JSON.stringify(filtered.slice(0, 60)));
-        } catch (_) {}
-      }
-    }
-    function getLocalHistoryList() {
-      try {
-        const arr = JSON.parse(localStorage.getItem(getLocalHistoryKey()) || "[]");
-        return Array.isArray(arr) ? arr : [];
-      } catch (_) {
-        return [];
-      }
+      onSnapshot(collection(db, "rideRequests"), snap => {
+        const items = [];
+        snap.forEach(d => items.push({ id: d.id, ...d.data() }));
+        document.getElementById("driverRidesList").innerHTML = items.length
+          ? items.map(r => `
+              <div style="border:1px solid #e2e8f0;border-radius:12px;padding:10px;margin-bottom:8px;background:#f8fafc;">
+                <strong>${r.pickup || "-"} ➔ ${r.destination || "-"}</strong>
+                <div style="font-size:12px;color:#475569;">${r.passengerName || "Passenger"} • ${Number(r.price || 0).toLocaleString()} MMK • ${r.status}</div>
+                <button class="btn-sm btn-ok" onclick="updateRideStatus('${r.id}', 'accepted')">Accept</button>
+                <button class="btn-sm btn-done" onclick="updateRideStatus('${r.id}', 'completed')">Complete</button>
+              </div>`).join("")
+          : `<p style="font-size:12px;color:var(--muted);">ခရီးစဉ် မရှိသေးပါ။</p>`;
+      }, () => {});
     }
 
-    getDoc(doc(db, "settings", "pricing")).then(s => {
-      if (s.exists()) pricing = { ...pricing, ...s.data() };
-    }).catch(() => {});
-
-    onSnapshot(query(collection(db, "adminAlerts"), orderBy("createdAt", "desc")), snap => {
-      latestDriverAlerts = [];
-      snap.forEach(d => {
-        const item = d.data();
-        if (!item.target || item.target === "all" || item.target === "drivers") {
-          latestDriverAlerts.push(item);
-        }
-      });
-    }, () => {});
-
-    window.openDriverAlerts = function() {
-      const body = document.getElementById("dAlertsBody");
-      body.innerHTML = latestDriverAlerts.length
-        ? latestDriverAlerts.map(a => `
-            <div style="background:#f0f9ff;border:1px solid #bae6fd;border-radius:12px;padding:10px;margin-bottom:8px;">
-              <strong>⚠️ ${a.title}</strong>
-              <div style="margin-top:4px;color:#334155;">${a.message}</div>
-            </div>`).join("")
-        : `<p style="color:var(--muted);text-align:center;">သတိပေးချက်အသစ် မရှိသေးပါ။</p>`;
-      document.getElementById("dAlertsModal").classList.remove("hidden");
+    window.toggleDriverDuty = async function() {
+      if (!currentDriver) return;
+      isOnline = !isOnline;
+      localStorage.setItem(`driver_duty_${currentDriver.id}`, String(isOnline));
+      const btn = document.getElementById("dDutyBtn");
+      btn.textContent = isOnline ? "Online" : "Offline";
+      btn.style.background = isOnline ? "#10b981" : "#64748b";
+      await updateDoc(doc(db, "drivers", currentDriver.id), { isOnline }).catch(() => {});
     };
 
-    function createStartBadgeIcon() {
-      return L.divIcon({
-        className: "",
-        iconSize: [64, 24],
-        iconAnchor: [10, 12],
-        html: `<div class="start-pin-badge">🟢 START</div>`
-      });
-    }
-
-    function createThreeWheelerDivIcon(headingDeg) {
-      return L.divIcon({
-        className: "",
-        iconSize: [44, 44],
-        iconAnchor: [22, 22],
-        html: `
-          <div class="oway-marker-wrap">
-            <div class="oway-pulse"></div>
-            <div class="oway-icon-badge" style="transform: rotate(${headingDeg}deg);">🛺</div>
-          </div>`
-      });
-    }
-
-    function computeBearingDeg(a, b) {
-      if (!a || !b) return 0;
-      const toRad = d => (d * Math.PI) / 180;
-      const toDeg = r => (r * 180) / Math.PI;
-      const lat1 = toRad(a[0]), lat2 = toRad(b[0]);
-      const dLon = toRad(b[1] - a[1]);
-      const y = Math.sin(dLon) * Math.cos(lat2);
-      const x = Math.cos(lat1) * Math.sin(lat2) - Math.sin(lat1) * Math.cos(lat2) * Math.cos(dLon);
-      return (toDeg(Math.atan2(y, x)) + 360) % 360;
-    }
-
-    function applyOpenSourceTile(mapInstance, existingLayer, styleKey) {
-      const cfg = OPEN_SOURCE_TILES[styleKey] || OPEN_SOURCE_TILES.voyager;
-      if (existingLayer && mapInstance.hasLayer(existingLayer)) {
-        mapInstance.removeLayer(existingLayer);
-      }
-      return L.tileLayer(cfg.url, cfg.opts).addTo(mapInstance);
-    }
-
-    window.changeOpenSourceMap = function(styleKey) {
-      currentTileKey = OPEN_SOURCE_TILES[styleKey] ? styleKey : "voyager";
-      localStorage.setItem("oway_open_map_style", currentTileKey);
-      if (tripMap) tripTileLayer = applyOpenSourceTile(tripMap, tripTileLayer, currentTileKey);
-      if (areaMap) areaTileLayer = applyOpenSourceTile(areaMap, areaTileLayer, currentTileKey);
-      if (histMap) histTileLayer = applyOpenSourceTile(histMap, histTileLayer, currentTileKey);
+    window.updateRideStatus = async function(rideId, status) {
+      const patch = { status };
+      if (status === "completed") patch.completedAt = new Date().toISOString();
+      if (currentDriver) patch.driverName = currentDriver.fullName;
+      await updateDoc(doc(db, "rideRequests", rideId), patch).catch(() => {});
     };
 
-    window.toggleFollowCamera = function() {
-      followCamera = !followCamera;
-      const btn = document.getElementById("followCameraBtn");
-      btn.classList.toggle("active", followCamera);
-      btn.textContent = followCamera ? "🎯 Follow" : "🔓 Free";
-      if (followCamera && routeCoords.length && tripMap) {
-        tripMap.panTo(routeCoords[routeCoords.length - 1]);
-      }
-    };
-
-    function toDriverEmail(phoneOrEmail) {
-      if (phoneOrEmail.includes("@")) return phoneOrEmail;
-      return `d_${phoneOrEmail.replace(/\D/g, "")}@minioway.app`;
+    const cached = localStorage.getItem("minioway_current_driver");
+    if (cached) {
+      currentDriver = JSON.parse(cached);
+      showDriverDashboard();
     }
-
-    onAuthStateChanged(auth, async user => {
-      if (user) {
-        driverUid = user.uid;
-        loadCompletedIds();
-        const snap = await getDoc(doc(db, "drivers", user.uid));
-        driverData = snap.exists() ? snap.data() : { fullName: user.email, phone: "-" };
-        if (driverData.resetPassword) {
-          await updatePassword(user, driverData.resetPassword).catch(() => {});
-          await updateDoc(doc(db, "drivers", user.uid), { resetPassword: "" }).catch(() => {});
-        }
-        initDriverUI();
-      } else {
-        document.getElementById("driverAuthView").classList.remove("hidden");
-        document.getElementById("driverMainApp").classList.add("hidden");
-      }
-    });
-
-    window.loginDriver = async function() {
-      const idVal = document.getElementById("dPhoneInput").value.trim();
-      const pass = document.getElementById("dPassInput").value.trim();
-      const msg = document.getElementById("dAuthMsg");
-      if (!idVal || !pass) { msg.textContent = "ဖုန်းနံပါတ်နှင့် Password ထည့်ပါ။"; return; }
-
-      const email = toDriverEmail(idVal);
-      try {
-        await signInWithEmailAndPassword(auth, email, pass);
-      } catch (e) {
-        try {
-          const snap = await getDocs(query(collection(db, "drivers"), where("phone", "==", idVal)));
-          const docSnap = snap.docs[0];
-          const resetPass = docSnap?.data()?.resetPassword;
-          if (resetPass && pass === resetPass) {
-            msg.textContent = "Admin မှ Password ပြောင်းပေးထားပါသည်။ ယခင်စကားဝှက် သို့မဟုတ် Firebase Auth password ဖြင့် ဝင်ပါ။";
-          } else {
-            msg.textContent = "ဖုန်းနံပါတ် သို့မဟုတ် Password မှားယွင်းနေပါသည်။";
-          }
-        } catch (_) {
-          msg.textContent = "ဖုန်းနံပါတ် သို့မဟုတ် Password မှားယွင်းနေပါသည်။";
-        }
-      }
-    };
-
-    window.logoutDriver = async function() {
-      stopTripMeters();
-      sessionStorage.removeItem("minioway_d_tab");
-      if (driverUid) {
-        await updateDoc(doc(db, "drivers", driverUid), { isOnline: false }).catch(() => {});
-      }
-      await signOut(auth);
-    };
-
-    function initDriverUI() {
-      document.getElementById("driverAuthView").classList.add("hidden");
-      document.getElementById("driverMainApp").classList.remove("hidden");
-
-      const sel = document.getElementById("mapLayerSelect");
-      if (sel) sel.value = currentTileKey;
-
-      document.getElementById("heroName").textContent = driverData.fullName || "Driver";
-      document.getElementById("heroRating").textContent = driverData.rating || "4.9";
-      document.getElementById("statRating").textContent = driverData.rating || "4.9";
-      if (driverData.photo) {
-        document.getElementById("heroAvatar").innerHTML = `<img src="${driverData.photo}" alt="driver">`;
-      }
-
-      document.getElementById("accFullName").textContent = driverData.fullName || "-";
-      document.getElementById("accPhone").textContent = driverData.phone || "-";
-      document.getElementById("accNrc").textContent = driverData.nrc || "-";
-      document.getElementById("accVehicle").textContent = driverData.vehicleNo || "-";
-      document.getElementById("accLicence").textContent = driverData.driverLicence || "-";
-
-      const savedDuty = localStorage.getItem(`driver_duty_${driverUid}`);
-      const isOn = savedDuty !== null ? (savedDuty === "true") : Boolean(driverData.isOnline);
-      document.getElementById("dutySwitch").checked = isOn;
-      applyDutyVisuals(isOn);
-
-      const hasOngoing = allRideDocs.some(({ id, data: r }) =>
-        !completedRideIdSet.has(id) && r.driverUid === driverUid && (r.status === "accepted" || r.status === "started")
-      );
-      const savedTab = sessionStorage.getItem("minioway_d_tab");
-      const targetTab = hasOngoing ? "tabMap" : (D_TABS.includes(savedTab) ? savedTab : "tabHome");
-      window.switchDriverTab(targetTab, document.getElementById("dnav-" + targetTab));
-
-      listenToRides();
-    }
-
-    function applyDutyVisuals(isOn) {
-      const chip = document.getElementById("heroOnlineChip");
-      const banner = document.getElementById("dutyBanner");
-      chip.textContent = isOn ? "● Online" : "● Offline";
-      chip.classList.toggle("offline", !isOn);
-      banner.classList.toggle("off", !isOn);
-      document.getElementById("dutyTitle").textContent = isOn ? "You are Online" : "You are Offline";
-      document.getElementById("dutySub").textContent = isOn ? "Ready to receive bookings" : "ခရီးစဉ်လက်ခံရန် Online ဖွင့်ပါ";
-    }
-
-    window.toggleDriverOnline = async function(isOn) {
-      applyDutyVisuals(isOn);
-      renderRidesSnapshot();
-      if (driverUid) {
-        localStorage.setItem(`driver_duty_${driverUid}`, isOn ? "true" : "false");
-        await updateDoc(doc(db, "drivers", driverUid), { isOnline: isOn, lastActive: new Date().toISOString() }).catch(() => {});
-      }
-    };
-
-    function syncMapSubViews() {
-      const showVoucher = Boolean(document.getElementById("tripCompletedScreen").dataset.activeVoucher === "1");
-      document.getElementById("tripCompletedScreen").classList.toggle("hidden", !showVoucher);
-      document.getElementById("activeTripScreen").classList.toggle("hidden", showVoucher || !activeRide);
-      document.getElementById("mapIdleView").classList.toggle("hidden", showVoucher || Boolean(activeRide));
-    }
-
-    window.switchDriverTab = function(tabId, btn) {
-      if (!D_TABS.includes(tabId)) return;
-      D_TABS.forEach(t => document.getElementById(t).classList.add("hidden"));
-      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
-      document.getElementById(tabId).classList.remove("hidden");
-      const activeBtn = btn || document.getElementById("dnav-" + tabId);
-      if (activeBtn) activeBtn.classList.add("active");
-      sessionStorage.setItem("minioway_d_tab", tabId);
-
-      if (tabId === "tabMap") {
-        syncMapSubViews();
-        if (!activeRide && document.getElementById("tripCompletedScreen").dataset.activeVoucher !== "1") {
-          if (!areaMap) {
-            areaMap = L.map("areaFullMap").setView(TAIKKYI_CENTER, 15);
-            areaTileLayer = applyOpenSourceTile(areaMap, null, currentTileKey);
-            L.marker(TAIKKYI_CENTER, { icon: createThreeWheelerDivIcon(0) })
-              .addTo(areaMap).bindPopup("🛺 Taikkyi Center").openPopup();
-          }
-          setTimeout(() => areaMap.invalidateSize(), 200);
-        } else if (tripMap) {
-          setTimeout(() => tripMap.invalidateSize(), 200);
-        }
-      } else if (tabId === "tabHistory") {
-        renderRidesSnapshot();
-      }
-    };
-
-    function computeFareBreakdown(kmVal, personsVal, waitSecsVal) {
-      const kmRate = Number(pricing.perKm || 2500);
-      const personRate = Number(pricing.perPerson || 1000);
-      const waitHourRate = Number(pricing.perHourWaiting || 1000);
-
-      const roundedKm = Math.max(0, Number(kmVal.toFixed(1)));
-      const persons = Math.max(1, Number(personsVal || 1));
-      const waitHours = Number((waitSecsVal / 3600).toFixed(2));
-
-      const kmAmount = Math.round(roundedKm * kmRate);
-      const personAmount = Math.round(persons * personRate);
-      const waitAmount = waitSecsVal > 0 ? Math.max(100, Math.round(waitHours * waitHourRate)) : 0;
-      const total = kmAmount + personAmount + waitAmount;
-
-      const waitLabel = waitSecsVal >= 3600
-        ? `${(waitSecsVal / 3600).toFixed(1)}h waiting`
-        : `${Math.max(1, Math.ceil(waitSecsVal / 60))}m waiting`;
-
-      return {
-        roundedKm,
-        persons,
-        waitSecs: waitSecsVal,
-        waitLabel,
-        kmAmount,
-        personAmount,
-        waitAmount,
-        total
-      };
-    }
-
-    function renderVoucherHtml(rideInfo, bd) {
-      return `
-        <div class="voucher-paper">
-          <div class="voucher-title">🧾 MINI OWAY VOUCHER</div>
-          <div style="font-size:12px;color:var(--muted);margin-bottom:8px;">
-            <div><strong>Passenger:</strong> ${rideInfo.passengerName || "Passenger"}</div>
-            <div><strong>Route:</strong> 🟢 ${rideInfo.pickup || "Pickup"} ➔ 🔴 ${rideInfo.destination || "Destination"}</div>
-          </div>
-          <div class="voucher-line">
-            <span>${bd.roundedKm}km</span>
-            <strong>${bd.kmAmount.toLocaleString()}</strong>
-          </div>
-          <div class="voucher-line">
-            <span>${bd.persons}person</span>
-            <strong>${bd.personAmount.toLocaleString()}</strong>
-          </div>
-          <div class="voucher-line">
-            <span>${bd.waitLabel}</span>
-            <strong>${bd.waitAmount.toLocaleString()}</strong>
-          </div>
-          <div class="voucher-total">
-            <span>Total</span>
-            <span>${bd.total.toLocaleString()}</span>
-          </div>
-        </div>`;
-    }
-
-    function renderRidesSnapshot() {
-      const isOnline = document.getElementById("dutySwitch").checked;
-      let pendingHtml = "", historyHtml = "";
-      let pendingCount = 0, completedCount = 0, earningsSum = 0, kmSum = 0;
-      let ongoingRide = null;
-      historyCacheById = {};
-      const mergedCompletedMap = new Map();
-
-      // Add local completed rides first
-      getLocalHistoryList().forEach(item => {
-        if (item && item.id) {
-          completedRideIdSet.add(item.id);
-          mergedCompletedMap.set(item.id, { ...item, status: "completed" });
-        }
-      });
-
-      allRideDocs.forEach(({ id, data: r }) => {
-        const isCompleted = r.status === "completed" || completedRideIdSet.has(id);
-        if (isCompleted) {
-          completedRideIdSet.add(id);
-          mergedCompletedMap.set(id, { id, ...r, status: "completed" });
-          return;
-        }
-
-        if (r.driverUid === driverUid && (r.status === "accepted" || r.status === "started")) {
-          ongoingRide = { id, ...r };
-        }
-
-        if (r.status === "pending") {
-          pendingCount++;
-          if (isOnline) {
-            const fare = Number(r.price || 2000);
-            pendingHtml += `
-              <div class="req-item">
-                <div class="req-route-row">
-                  <div>
-                    <div style="font-weight:800;font-size:14px;">🟢 ${r.pickup}</div>
-                    <div style="font-weight:700;font-size:13px;color:#334155;margin-top:4px;">🔴 ${r.destination}</div>
-                    <div style="font-size:11px;color:var(--muted);margin-top:3px;">👥 ${r.persons || 1} ဦး • ${r.rideMode || "City Ride"}</div>
-                  </div>
-                  <div class="fare-box">≈ ${fare.toLocaleString()} MMK</div>
-                </div>
-                <div class="btn-pair">
-                  <button class="btn-accept" onclick="acceptRideRequest('${id}')">Accept</button>
-                  <button class="btn-reject" onclick="this.closest('.req-item').remove()">Reject</button>
-                </div>
-              </div>`;
-          }
-        }
-      });
-
-      mergedCompletedMap.forEach((r, id) => {
-        const fare = Number(r.price || 2000);
-        completedCount++;
-        earningsSum += fare;
-        kmSum += Number(r.distanceKm || 0);
-        historyCacheById[id] = r;
-
-        historyHtml += `
-          <div class="card-panel" style="margin:0 0 10px;">
-            <div style="display:flex;justify-content:space-between;font-weight:800;font-size:14px;">
-              <span>🟢 ${r.pickup || "Pickup"} ➔ 🔴 ${r.destination || "Destination"}</span>
-              <span style="color:#059669;">${fare.toLocaleString()} MMK</span>
-            </div>
-            <div style="font-size:12px;color:var(--muted);margin-top:4px;">
-              👤 ${r.passengerName || "Passenger"} • ${r.persons || 1} person • ${Number(r.distanceKm || 0).toFixed(1)} km
-            </div>
-            <div class="hist-actions">
-              <button class="btn-sm-voucher" onclick="openHistoryVoucher('${id}')">🧾 ဘောက်ချာကြည့်ရန်</button>
-              <button class="btn-sm-route" onclick="openHistoryRoute('${id}')">🗺️ လမ်းကြောင်းကြည့်ရန်</button>
-            </div>
-          </div>`;
-      });
-
-      document.getElementById("reqBellCount").textContent = pendingCount;
-      document.getElementById("pendingCountPill").textContent = pendingCount;
-      document.getElementById("statTodayRides").textContent = completedCount;
-      document.getElementById("heroTripsCount").textContent = completedCount;
-      document.getElementById("statTodayEarn").textContent = `${earningsSum.toLocaleString()} MMK`;
-      document.getElementById("statTotalKm").textContent = `${kmSum.toFixed(1)} km`;
-
-      document.getElementById("pendingRequestsList").innerHTML = !isOnline
-        ? `<p style="font-size:13px;color:#ef4444;text-align:center;">Online ဖွင့်ပါမှ ခရီးစဉ်အသစ်များ မြင်ရပါမည်။</p>`
-        : (pendingHtml || `<p style="font-size:13px;color:var(--muted);text-align:center;">တောင်းဆိုထားသော ခရီးစဉ် မရှိသေးပါ။</p>`);
-
-      document.getElementById("historyListContainer").innerHTML =
-        historyHtml || `<p style="text-align:center;color:var(--muted);font-size:13px;">ပြီးစီးထားသော ခရီးစဉ် မှတ်တမ်း မရှိသေးပါ။</p>`;
-      document.getElementById("earningsModalBody").innerHTML =
-        historyHtml || `<p style="text-align:center;color:var(--muted);">ဝင်ငွေမှတ်တမ်း မရှိသေးပါ။</p>`;
-
-      if (ongoingRide && (!activeRide || activeRide.id !== ongoingRide.id)) {
-        openActiveTripScreen(ongoingRide, false);
-      }
-    }
-
-    function listenToRides() {
-      const q = query(collection(db, "rideRequests"), orderBy("createdAt", "desc"));
-      onSnapshot(q, snapshot => {
-        allRideDocs = [];
-        snapshot.forEach(docSnap => {
-          allRideDocs.push({ id: docSnap.id, data: docSnap.data() });
-        });
-        renderRidesSnapshot();
-      });
-    }
-
-    window.acceptRideRequest = async function(rideId) {
-      if (driverData.status === "suspended") {
-        alert("သင့်အကောင့်ကို Admin မှ ယာယီပိတ်ထားပါသည်။");
-        return;
-      }
-      const found = allRideDocs.find(x => x.id === rideId);
-      const rideObj = found
-        ? { id: rideId, ...found.data, status: "accepted" }
-        : { id: rideId, passengerName: "Zaw Lin Naing", persons: 2, pickup: "Taikkyi Center", destination: "Home", price: 8200, status: "accepted" };
-
-      openActiveTripScreen(rideObj, true);
-
-      updateDoc(doc(db, "rideRequests", rideId), {
-        status: "accepted",
-        driverUid,
-        driverName: driverData.fullName || "Driver"
-      }).catch(() => {});
-    };
-
-    function drawDrivingRoute(coords, solidMode) {
-      if (!tripMap || !coords.length) return;
-      const sPt = startPointLatLng || coords[0];
-      const dPt = [sPt[0] + 0.014, sPt[1] + 0.016];
-      const curPt = coords[coords.length - 1];
-
-      if (coords.length >= 2) {
-        currentHeadingDeg = computeBearingDeg(coords[coords.length - 2], curPt);
-      }
-
-      if (startPinMarker) tripMap.removeLayer(startPinMarker);
-      if (startDotMarker) tripMap.removeLayer(startDotMarker);
-      if (destMarker) tripMap.removeLayer(destMarker);
-      if (tripMarker) tripMap.removeLayer(tripMarker);
-      if (routeHaloLine) tripMap.removeLayer(routeHaloLine);
-      if (routeLine) tripMap.removeLayer(routeLine);
-
-      const pathPts = solidMode ? coords : [sPt, [sPt[0] + 0.007, sPt[1] + 0.004], dPt];
-      routeHaloLine = L.polyline(pathPts, { color: "#ffffff", weight: 8, opacity: 0.9 }).addTo(tripMap);
-      routeLine = L.polyline(pathPts, {
-        color: solidMode ? "#0284c7" : "#10b981",
-        weight: 5,
-        opacity: 0.95,
-        dashArray: solidMode ? null : "7,7"
-      }).addTo(tripMap);
-
-      startDotMarker = L.circleMarker(sPt, { radius: 8, color: "#065f46", weight: 2.5, fillColor: "#22c55e", fillOpacity: 1 })
-        .addTo(tripMap).bindPopup(`Start: ${activeRide?.pickup || "Pickup"}`);
-      if (solidMode) {
-        startPinMarker = L.marker(sPt, { icon: createStartBadgeIcon(), zIndexOffset: 300 }).addTo(tripMap);
-      }
-
-      destMarker = L.circleMarker(dPt, { radius: 8, color: "#991b1b", weight: 2, fillColor: "#ef4444", fillOpacity: 1 })
-        .addTo(tripMap).bindPopup(`Destination: ${activeRide?.destination || "Drop-off"}`);
-
-      tripMarker = L.marker(curPt, { icon: createThreeWheelerDivIcon(currentHeadingDeg), zIndexOffset: 500 })
-        .addTo(tripMap).bindPopup("🛺 Mini Oway");
-    }
-
-    function syncActionButtonsUI() {
-      const btnStart = document.getElementById("btnStartOrArrived");
-      const btnWait = document.getElementById("btnToggleWaiting");
-      const badge = document.getElementById("waitTimerBadge");
-
-      if (!tripStarted) {
-        btnStart.classList.remove("hidden");
-        btnWait.classList.add("hidden");
-        badge.classList.remove("paused");
-      } else {
-        btnStart.classList.add("hidden");
-        btnWait.classList.remove("hidden");
-        if (isWaitingPaused) {
-          btnWait.className = "btn-restart";
-          btnWait.textContent = "▶ Restart";
-          badge.classList.add("paused");
-        } else {
-          btnWait.className = "btn-waiting";
-          btnWait.textContent = "⏸️ Waiting";
-          badge.classList.remove("paused");
-        }
-      }
-    }
-
-    function getCurrentTotalWaitingSecs() {
-      const livePausedSecs = (isWaitingPaused && waitingStartedAt)
-        ? Math.floor((Date.now() - waitingStartedAt) / 1000)
-        : 0;
-      return accumulatedWaitingSecs + livePausedSecs;
-    }
-
-    function openActiveTripScreen(ride, jumpToMap) {
-      document.getElementById("tripCompletedScreen").dataset.activeVoucher = "0";
-      activeRide = ride;
-      tripStarted = (ride.status === "started");
-      isWaitingPaused = false;
-      waitingStartedAt = null;
-      accumulatedWaitingSecs = Number(ride.waitingSecs || 0);
-
-      stopTripMeters();
-      elapsedSecs = 60;
-      tripKm = Number(ride.distanceKm || 0);
-      lastCoords = null;
-      currentHeadingDeg = 0;
-
-      document.getElementById("tripPassengerName").textContent = ride.passengerName || "Passenger";
-      document.getElementById("tripPersonsCount").textContent = ride.persons || 1;
-      document.getElementById("tripPassengerCall").href = `tel:${ride.phone || ""}`;
-      document.getElementById("tripPickupText").textContent = ride.pickup || "Taikkyi Center";
-      document.getElementById("tripDestText").textContent = ride.destination || "Home";
-
-      document.getElementById("activeTripHeadline").textContent = "On Trip";
-      document.getElementById("activeTripSub").textContent = tripStarted
-        ? "Driving route & fare running"
-        : "Take the passenger to destination";
-
-      syncActionButtonsUI();
-      updateMetersUI();
-
-      const savedPts = Array.isArray(ride.routeCoords) && ride.routeCoords.length ? ride.routeCoords : [TAIKKYI_CENTER];
-      startPointLatLng = tripStarted ? savedPts[0] : null;
-      routeCoords = savedPts;
-
-      if (!tripMap) {
-        tripMap = L.map("tripProgressMap").setView(routeCoords[0], 15);
-        tripTileLayer = applyOpenSourceTile(tripMap, null, currentTileKey);
-      }
-      drawDrivingRoute(routeCoords, tripStarted);
-
-      if (jumpToMap) {
-        window.switchDriverTab("tabMap", document.getElementById("dnav-tabMap"));
-      } else if (!document.getElementById("tabMap").classList.contains("hidden")) {
-        syncMapSubViews();
-      }
-      setTimeout(() => tripMap?.invalidateSize(), 200);
-
-      if (tripStarted) {
-        startTripMeters();
-      }
-    }
-
-    function updateMetersUI() {
-      const mins = Math.max(1, Math.ceil(elapsedSecs / 60));
-      const waitSecs = getCurrentTotalWaitingSecs();
-      const wMins = Math.floor(waitSecs / 60);
-      const wSecs = waitSecs % 60;
-
-      document.getElementById("waitTimerBadge").textContent = `⏳ Wait: ${wMins}m ${wSecs}s`;
-
-      const bd = computeFareBreakdown(tripKm, activeRide?.persons || 1, waitSecs);
-      document.getElementById("liveKmText").textContent = `${tripKm.toFixed(2)} km`;
-      document.getElementById("liveTimeText").textContent = `${mins} min`;
-      document.getElementById("liveFareText").textContent = `${bd.total.toLocaleString()} MMK`;
-    }
-
-    function startTripMeters() {
-      stopTripMeters();
-      let lastRealGpsAt = 0;
-
-      meterInterval = setInterval(() => {
-        elapsedSecs += 1;
-        if (!isWaitingPaused && Date.now() - lastRealGpsAt > 2500) {
-          tripKm += 0.04;
-          const lastPt = routeCoords[routeCoords.length - 1] || TAIKKYI_CENTER;
-          const nextPt = [lastPt[0] + 0.00025, lastPt[1] + 0.00032];
-          routeCoords.push(nextPt);
-          drawDrivingRoute(routeCoords, true);
-          if (followCamera) tripMap?.panTo(nextPt);
-        }
-        updateMetersUI();
-      }, 1000);
-
-      if (navigator.geolocation) {
-        gpsWatchId = navigator.geolocation.watchPosition(pos => {
-          lastRealGpsAt = Date.now();
-          const { latitude, longitude } = pos.coords;
-          const pt = [latitude, longitude];
-          if (!isWaitingPaused && lastCoords) {
-            const d = haversineKm(lastCoords.lat, lastCoords.lng, latitude, longitude);
-            if (d > 0.001) tripKm += d;
-          }
-          lastCoords = { lat: latitude, lng: longitude };
-          if (!isWaitingPaused) {
-            routeCoords.push(pt);
-            drawDrivingRoute(routeCoords, true);
-            if (followCamera) tripMap?.setView(pt, 15);
-          }
-          updateMetersUI();
-        }, () => {}, { enableHighAccuracy: true });
-      }
-    }
-
-    function stopTripMeters() {
-      if (meterInterval) { clearInterval(meterInterval); meterInterval = null; }
-      if (gpsWatchId) { navigator.geolocation.clearWatch(gpsWatchId); gpsWatchId = null; }
-    }
-
-    function haversineKm(lat1, lon1, lat2, lon2) {
-      const R = 6371, rad = Math.PI / 180;
-      const dLat = (lat2 - lat1) * rad, dLon = (lon2 - lon1) * rad;
-      const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * rad) * Math.cos(lat2 * rad) * Math.sin(dLon / 2) ** 2;
-      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-    }
-
-    window.markTripStarted = function() {
-      if (!activeRide) return;
-      tripStarted = true;
-      isWaitingPaused = false;
-      waitingStartedAt = null;
-      accumulatedWaitingSecs = 0;
-
-      const startPt = lastCoords ? [lastCoords.lat, lastCoords.lng] : TAIKKYI_CENTER;
-      startPointLatLng = startPt;
-      routeCoords = [startPt, [startPt[0] + 0.00018, startPt[1] + 0.00022]];
-      drawDrivingRoute(routeCoords, true);
-      if (followCamera) tripMap?.setView(startPt, 16);
-
-      syncActionButtonsUI();
-      document.getElementById("activeTripHeadline").textContent = "On Trip";
-      document.getElementById("activeTripSub").textContent = "🟢 Start marked • Driving route active";
-      startTripMeters();
-
-      updateDoc(doc(db, "rideRequests", activeRide.id), {
-        status: "started",
-        driverUid,
-        routeCoords
-      }).catch(() => {});
-    };
-
-    window.toggleWaitingState = function() {
-      if (!activeRide || !tripStarted) return;
-
-      if (!isWaitingPaused) {
-        isWaitingPaused = true;
-        waitingStartedAt = Date.now();
-        document.getElementById("activeTripHeadline").textContent = "Waiting";
-        document.getElementById("activeTripSub").textContent = "စောင့်ဆိုင်းချိန် မှတ်တမ်းတင်နေပါသည်...";
-      } else {
-        if (waitingStartedAt) {
-          accumulatedWaitingSecs += Math.max(0, Math.floor((Date.now() - waitingStartedAt) / 1000));
-          waitingStartedAt = null;
-        }
-        isWaitingPaused = false;
-        document.getElementById("activeTripHeadline").textContent = "On Trip";
-        document.getElementById("activeTripSub").textContent = "ခရီးစဉ် ပြန်လည်စတင်နေပါသည်";
-      }
-
-      syncActionButtonsUI();
-      updateMetersUI();
-    };
-
-    window.completeCurrentTrip = function() {
-      const currentTrip = activeRide || {
-        id: `trip_${Date.now()}`,
-        passengerName: document.getElementById("tripPassengerName").textContent || "Passenger",
-        persons: Number(document.getElementById("tripPersonsCount").textContent || 1),
-        pickup: document.getElementById("tripPickupText").textContent || "Pickup",
-        destination: document.getElementById("tripDestText").textContent || "Destination"
-      };
-
-      if (isWaitingPaused && waitingStartedAt) {
-        accumulatedWaitingSecs += Math.max(0, Math.floor((Date.now() - waitingStartedAt) / 1000));
-        waitingStartedAt = null;
-        isWaitingPaused = false;
-      }
-      stopTripMeters();
-
-      const finalKm = Math.max(Number(tripKm.toFixed(1)), 0.1);
-      const mins = Math.max(1, Math.ceil(elapsedSecs / 60));
-      const bd = computeFareBreakdown(finalKm, currentTrip.persons || 1, accumulatedWaitingSecs);
-      const savedRoute = routeCoords.length ? routeCoords : [TAIKKYI_CENTER, [TAIKKYI_CENTER[0] + 0.008, TAIKKYI_CENTER[1] + 0.01]];
-
-      const voucherData = {
-        roundedKm: bd.roundedKm,
-        kmAmount: bd.kmAmount,
-        persons: bd.persons,
-        personAmount: bd.personAmount,
-        waitSecs: bd.waitSecs,
-        waitLabel: bd.waitLabel,
-        waitAmount: bd.waitAmount,
-        total: bd.total
-      };
-
-      const completedRecord = {
-        ...currentTrip,
-        driverUid,
-        status: "completed",
-        price: bd.total,
-        distanceKm: finalKm,
-        durationMin: mins,
-        waitingSecs: accumulatedWaitingSecs,
-        routeCoords: savedRoute,
-        voucher: voucherData,
-        completedAt: Date.now()
-      };
-
-      markRideIdCompletedLocally(currentTrip.id, completedRecord);
-
-      activeRide = null;
-      tripStarted = false;
-      startPointLatLng = null;
-
-      document.getElementById("tripCompletedScreen").dataset.activeVoucher = "1";
-      document.getElementById("doneRouteSummary").textContent = `${currentTrip.pickup || "Pickup"} ➔ ${currentTrip.destination || "Destination"}`;
-      document.getElementById("completedVoucherBox").innerHTML = renderVoucherHtml(currentTrip, bd);
-      syncMapSubViews();
-      renderRidesSnapshot();
-
-      if (currentTrip.id && !currentTrip.id.startsWith("trip_")) {
-        updateDoc(doc(db, "rideRequests", currentTrip.id), {
-          status: "completed",
-          driverUid,
-          price: bd.total,
-          distanceKm: finalKm,
-          durationMin: mins,
-          waitingSecs: accumulatedWaitingSecs,
-          routeCoords: savedRoute,
-          voucher: voucherData
-        }).catch(() => {});
-      }
-    };
-
-    window.backToDriverDashboard = function() {
-      document.getElementById("tripCompletedScreen").dataset.activeVoucher = "0";
-      document.getElementById("tripCompletedScreen").classList.add("hidden");
-      window.switchDriverTab("tabHome", document.getElementById("dnav-tabHome"));
-    };
-
-    window.openHistoryVoucher = function(rideId) {
-      const r = historyCacheById[rideId];
-      if (!r) return;
-      const bd = r.voucher || computeFareBreakdown(Number(r.distanceKm || 0), r.persons || 1, Number(r.waitingSecs || 0));
-      document.getElementById("histModalTitle").textContent = "🧾 ခရီးစဉ် ဘောက်ချာ";
-      document.getElementById("histVoucherContainer").classList.remove("hidden");
-      document.getElementById("histRouteContainer").classList.add("hidden");
-      document.getElementById("histVoucherContainer").innerHTML = renderVoucherHtml(r, bd);
-      document.getElementById("historyDetailModal").classList.remove("hidden");
-    };
-
-    window.openHistoryRoute = function(rideId) {
-      const r = historyCacheById[rideId];
-      if (!r) return;
-      const bd = r.voucher || computeFareBreakdown(Number(r.distanceKm || 0), r.persons || 1, Number(r.waitingSecs || 0));
-      document.getElementById("histModalTitle").textContent = "🗺️ သွားခဲ့သော လမ်းကြောင်း";
-      document.getElementById("histVoucherContainer").classList.remove("hidden");
-      document.getElementById("histRouteContainer").classList.remove("hidden");
-      document.getElementById("histVoucherContainer").innerHTML = renderVoucherHtml(r, bd);
-      document.getElementById("histRouteCaption").textContent = `🟢 ${r.pickup || "Pickup"} ➔ 🔴 ${r.destination || "Destination"} (${bd.roundedKm} km)`;
-      document.getElementById("historyDetailModal").classList.remove("hidden");
-
-      const pts = Array.isArray(r.routeCoords) && r.routeCoords.length >= 2
-        ? r.routeCoords
-        : [TAIKKYI_CENTER, [TAIKKYI_CENTER[0] + 0.008, TAIKKYI_CENTER[1] + 0.01]];
-
-      setTimeout(() => {
-        if (!histMap) {
-          histMap = L.map("historyRouteMap").setView(pts[0], 15);
-          histTileLayer = applyOpenSourceTile(histMap, null, currentTileKey);
-        }
-        histMap.eachLayer(layer => {
-          if (layer !== histTileLayer) histMap.removeLayer(layer);
-        });
-        L.circleMarker(pts[0], { radius: 8, color: "#065f46", weight: 2.5, fillColor: "#22c55e", fillOpacity: 1 })
-          .addTo(histMap).bindPopup("Start");
-        L.marker(pts[0], { icon: createStartBadgeIcon() }).addTo(histMap);
-        L.circleMarker(pts[pts.length - 1], { radius: 8, color: "#991b1b", weight: 2, fillColor: "#ef4444", fillOpacity: 1 })
-          .addTo(histMap).bindPopup("End");
-        L.polyline(pts, { color: "#0284c7", weight: 5 }).addTo(histMap);
-        L.marker(pts[pts.length - 1], { icon: createThreeWheelerDivIcon(0) }).addTo(histMap);
-        histMap.fitBounds(L.latLngBounds(pts), { padding: [20, 20] });
-        histMap.invalidateSize();
-      }, 150);
-    };
-
-    window.closeHistoryDetailModal = function() {
-      document.getElementById("historyDetailModal").classList.add("hidden");
-    };
-
-    window.triggerDriverSOS = async function() {
-      if (!confirm("Admin ထံသို့ အရေးပေါ် SOS သတိပေးချက် ပို့မှာ သေချာပါသလား?")) return;
-      if (activeRide) {
-        await updateDoc(doc(db, "rideRequests", activeRide.id), { isSos: true }).catch(() => {});
-      }
-      alert("🚨 SOS သတိပေးချက်ကို Admin Control Panel သို့ ပို့ပြီးပါပြီ။");
-    };
-
-    window.openEditModal = function() {
-      document.getElementById("editNameInput").value = driverData.fullName || "";
-      document.getElementById("editPhoneInput").value = driverData.phone || "";
-      document.getElementById("editVehicleInput").value = driverData.vehicleNo || "";
-      document.getElementById("editModal").classList.remove("hidden");
-    };
-
-    window.saveDriverProfile = async function() {
-      const fullName = document.getElementById("editNameInput").value.trim();
-      const phone = document.getElementById("editPhoneInput").value.trim();
-      const vehicleNo = document.getElementById("editVehicleInput").value.trim();
-      if (!fullName || !phone) return;
-      await updateDoc(doc(db, "drivers", driverUid), { fullName, phone, vehicleNo });
-      driverData = { ...driverData, fullName, phone, vehicleNo };
-      initDriverUI();
-      document.getElementById("editModal").classList.add("hidden");
-    };
-
-    window.openEarningsModal = function() {
-      document.getElementById("earningsModal").classList.remove("hidden");
-    };
   </script>
 </body>
 </html>
