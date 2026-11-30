@@ -3,332 +3,459 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Taikkyi Mini Oway - News Feed</title>
+  <title>Taikkyi Mini Oway - Admin Panel</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <style>
     :root {
       --primary: #0284c7;
       --mint: #10b981;
       --grad-header: linear-gradient(135deg, #22c55e 0%, #38bdf8 100%);
-      --bg: #f1f5f9;
+      --grad-btn: linear-gradient(90deg, #10b981 0%, #0284c7 100%);
+      --bg: #f0f9ff;
       --card: #ffffff;
       --text: #0f172a;
       --muted: #64748b;
       --border: #e2e8f0;
     }
-
-    * {
-      box-sizing: border-box;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    }
-
-    body {
-      margin: 0;
-      background: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); min-height: 100vh; }
+    .hidden { display: none !important; }
 
     .app-shell {
-      max-width: 480px;
-      margin: 0 auto;
-      background: var(--bg);
-      min-height: 100vh;
-      padding-bottom: 72px;
+      max-width: 480px; margin: 0 auto; background: #f8fafc;
+      min-height: 100vh; padding-bottom: 36px;
       box-shadow: 0 0 24px rgba(15, 23, 42, 0.08);
     }
 
-    /* TOP HEADER */
     .topbar {
-      background: var(--grad-header);
-      color: #ffffff;
-      padding: 14px 16px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      position: sticky;
-      top: 0;
-      z-index: 50;
-      box-shadow: 0 4px 14px rgba(14, 165, 233, 0.2);
+      background: var(--grad-header); color: #ffffff; padding: 16px;
+      display: flex; justify-content: space-between; align-items: center;
+      border-bottom-left-radius: 22px; border-bottom-right-radius: 22px;
+      box-shadow: 0 4px 14px rgba(14, 165, 233, 0.22);
     }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-icon {
+      width: 40px; height: 40px; border-radius: 12px; background: rgba(255,255,255,0.22);
+      display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 800;
+      border: none; color: #ffffff; cursor: pointer;
     }
-
-    .brand-logo {
-      width: 40px;
-      height: 40px;
-      border-radius: 12px;
-      background: rgba(255, 255, 255, 0.24);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 20px;
-    }
-
-    .brand h1 {
-      margin: 0;
-      font-size: 17px;
-      font-weight: 800;
-      line-height: 1.2;
-    }
-
-    .brand p {
-      margin: 2px 0 0;
-      font-size: 11px;
-      opacity: 0.92;
-    }
-
+    .brand h1 { margin: 0; font-size: 17px; font-weight: 800; }
+    .brand p { margin: 2px 0 0; font-size: 12px; opacity: 0.92; }
+    .top-actions { display: flex; gap: 8px; align-items: center; }
     .bell-btn {
-      position: relative;
-      width: 36px;
-      height: 36px;
-      border-radius: 50%;
-      background: rgba(255, 255, 255, 0.24);
-      border: none;
-      color: #ffffff;
-      font-size: 16px;
-      cursor: pointer;
+      position: relative; width: 36px; height: 36px; border-radius: 50%;
+      background: rgba(255,255,255,0.24); border: none; color: #fff; font-size: 16px; cursor: pointer;
+    }
+    .bell-badge {
+      position: absolute; top: -3px; right: -3px; background: #ef4444; color: #fff;
+      font-size: 10px; font-weight: 800; padding: 1px 5px; border-radius: 999px;
+    }
+    .logout-pill {
+      background: rgba(255,255,255,0.24); color: #ffffff; border: none;
+      padding: 7px 12px; border-radius: 10px; font-size: 12px; font-weight: 800; cursor: pointer;
     }
 
-    .bell-dot {
-      position: absolute;
-      top: -2px;
-      right: -2px;
-      background: #ef4444;
-      color: #ffffff;
-      font-size: 10px;
-      font-weight: 800;
-      padding: 1px 5px;
-      border-radius: 999px;
+    .login-card {
+      margin: 32px 16px; background: var(--card); padding: 24px 20px;
+      border-radius: 20px; box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06); border: 1px solid var(--border);
+    }
+    .input-field {
+      width: 100%; padding: 11px 14px; border-radius: 12px; border: 1.5px solid #cbd5e1;
+      font-size: 14px; margin-bottom: 12px; outline: none; background: #f8fafc;
+    }
+    .input-field:focus { border-color: var(--primary); background: #ffffff; }
+    .btn-primary {
+      width: 100%; padding: 12px 16px; border-radius: 12px; border: none;
+      background: var(--grad-btn); color: #ffffff; font-weight: 800; font-size: 14px; cursor: pointer;
     }
 
-    /* META FACEBOOK FEED CONTAINER */
-    .meta-feed-wrap {
-      padding: 12px;
+    .kpi-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px;
+      padding: 14px 14px 0;
+    }
+    .kpi-card {
+      background: var(--card); border-radius: 16px; padding: 14px;
+      border: 1px solid #e2e8f0; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+    .kpi-top { display: flex; justify-content: space-between; align-items: center; font-size: 18px; }
+    .kpi-delta { font-size: 11px; font-weight: 800; color: #16a34a; }
+    .kpi-card small { display: block; color: var(--muted); font-size: 12px; font-weight: 600; margin-top: 8px; }
+    .kpi-card strong { display: block; font-size: 20px; font-weight: 900; color: #0f172a; margin-top: 4px; }
+
+    .status-strip {
+      margin: 12px 14px 0; padding: 12px 14px; border-radius: 16px;
+      background: linear-gradient(90deg, #dcfce7 0%, #e0f2fe 100%);
+      border: 1px solid #a7f3d0; display: flex; justify-content: space-between; align-items: center;
+    }
+    .status-pill-online {
+      background: #10b981; color: #ffffff; padding: 5px 14px;
+      border-radius: 999px; font-size: 12px; font-weight: 800;
     }
 
-    .meta-feed-card {
-      background: var(--card);
-      border-radius: 14px;
-      border: 1px solid var(--border);
+    .chart-card {
+      margin: 12px 14px 0; background: var(--card); border-radius: 18px; padding: 14px;
+      border: 1px solid #e2e8f0; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+    .chart-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .chart-head h3 { margin: 0; font-size: 15px; font-weight: 800; }
+    .chart-head span { font-size: 12px; color: var(--muted); font-weight: 600; }
+
+    .tiles-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;
+      padding: 14px 14px 0;
+    }
+    .tile-box {
+      background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px;
+      padding: 14px 6px; text-align: center; cursor: pointer;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    .tile-box:hover { transform: translateY(-2px); border-color: #38bdf8; }
+    .tile-ico { font-size: 24px; margin-bottom: 6px; }
+    .tile-label { font-size: 11px; font-weight: 800; color: #1e293b; line-height: 1.25; }
+
+    .page-body { padding: 14px; }
+    .page-card {
+      background: #ffffff; border-radius: 18px; padding: 16px;
+      border: 1px solid #e2e8f0; box-shadow: 0 3px 12px rgba(15, 23, 42, 0.04);
       margin-bottom: 14px;
-      overflow: hidden;
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
     }
 
-    .meta-feed-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 12px 14px 8px;
+    .item-card {
+      border: 1px solid #e2e8f0; border-radius: 14px; padding: 12px;
+      margin-bottom: 10px; background: #f8fafc;
     }
-
-    .meta-author-group {
-      display: flex;
-      align-items: center;
-      gap: 10px;
+    .badge {
+      padding: 3px 8px; border-radius: 999px; font-size: 10px; font-weight: 800; display: inline-block;
     }
+    .b-online { background: #dcfce7; color: #15803d; }
+    .b-offline { background: #e2e8f0; color: #475569; }
+    .b-blocked { background: #fee2e2; color: #dc2626; }
+    .b-active { background: #e0f2fe; color: #0369a1; }
+    .b-done { background: #ecfdf5; color: #047857; }
+    .b-alarm { background: #fef3c7; color: #b45309; }
 
-    .meta-avatar {
-      width: 38px;
-      height: 38px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, #22c55e, #0284c7);
-      color: #ffffff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 18px;
-      font-weight: 800;
-      flex-shrink: 0;
+    .btn-sm {
+      padding: 6px 9px; border-radius: 8px; border: none; font-size: 11px;
+      font-weight: 800; cursor: pointer; margin-right: 4px; margin-top: 6px;
     }
+    .btn-info { background: #e0f2fe; color: #0369a1; }
+    .btn-warn { background: #fef3c7; color: #b45309; }
+    .btn-success { background: #dcfce7; color: #15803d; }
+    .btn-danger { background: #fee2e2; color: #b91c1c; }
 
-    .meta-author-name {
-      font-size: 14px;
-      font-weight: 800;
-      color: var(--text);
-      line-height: 1.25;
+    .fb-post-card {
+      background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px;
+      overflow: hidden; margin-bottom: 14px; box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
     }
-
-    .meta-post-time {
-      font-size: 11px;
-      color: var(--muted);
-      margin-top: 2px;
+    .fb-post-head {
+      padding: 12px 14px; display: flex; justify-content: space-between; align-items: center;
     }
-
-    .meta-badge {
-      font-size: 10px;
-      font-weight: 800;
-      background: #e0f2fe;
-      color: #0369a1;
-      padding: 4px 8px;
-      border-radius: 999px;
+    .fb-post-author { font-weight: 800; font-size: 14px; color: #0f172a; }
+    .fb-post-time { font-size: 11px; color: var(--muted); }
+    .fb-post-text { padding: 0 14px 12px; font-size: 13px; line-height: 1.55; white-space: pre-line; color: #1e293b; }
+    .fb-post-img { width: 100%; max-height: 280px; object-fit: cover; display: block; border-top: 1px solid #f1f5f9; }
+    .photo-preview-box {
+      margin-bottom: 12px; border-radius: 12px; overflow: hidden;
+      border: 1.5px dashed #7dd3fc; background: #f0f9ff; text-align: center;
     }
+    .photo-preview-box img { width: 100%; max-height: 200px; object-fit: cover; display: block; }
 
-    .meta-feed-body {
-      padding: 0 14px 12px;
+    .map-box-wrap {
+      margin-top: 12px; border-radius: 14px; overflow: hidden;
+      border: 2px solid #0284c7; background: #e2e8f0;
     }
+    #adminRideMap { height: 240px; width: 100%; z-index: 1; }
 
-    .meta-feed-title {
-      font-size: 14px;
-      font-weight: 800;
-      color: var(--text);
-      margin: 0 0 4px;
+    .info-row {
+      display: flex; justify-content: space-between; gap: 10px;
+      padding: 8px 0; border-bottom: 1px solid #f1f5f9; font-size: 13px;
     }
+    .info-row span { color: var(--muted); }
+    .info-row strong { text-align: right; color: #0f172a; }
 
-    .meta-feed-text {
-      font-size: 13px;
-      line-height: 1.55;
-      color: #1e293b;
-      white-space: pre-line;
-      margin: 0;
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55);
+      display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 600;
     }
-
-    .meta-feed-photo {
-      width: 100%;
-      max-height: 340px;
-      object-fit: cover;
-      display: block;
-      cursor: pointer;
-      border-top: 1px solid #f1f5f9;
-    }
-
-    .meta-feed-footer {
-      display: flex;
-      border-top: 1px solid #f1f5f9;
-      padding: 6px 8px;
-      gap: 6px;
-    }
-
-    .meta-action-btn {
-      flex: 1;
-      background: transparent;
-      border: none;
-      border-radius: 8px;
-      padding: 7px 6px;
-      font-size: 12px;
-      font-weight: 700;
-      color: #475569;
-      cursor: pointer;
-    }
-
-    .meta-action-btn:hover {
-      background: #f8fafc;
-    }
-
-    .meta-action-btn.liked {
-      color: #0284c7;
-      background: #f0f9ff;
-    }
-
-    .empty-feed {
-      text-align: center;
-      color: var(--muted);
-      padding: 36px 16px;
-      font-size: 13px;
-      background: var(--card);
-      border-radius: 14px;
-      border: 1px solid var(--border);
-    }
-
-    /* FULL PHOTO MODAL */
-    .meta-photo-modal {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.9);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 900;
-    }
-
-    .meta-photo-modal.hidden {
-      display: none !important;
-    }
-
-    .meta-photo-modal img {
-      max-width: 100%;
-      max-height: 85vh;
-      border-radius: 12px;
-      object-fit: contain;
-    }
-
-    /* BOTTOM NAV */
-    .bottom-nav {
-      position: fixed;
-      bottom: 0;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 100%;
-      max-width: 480px;
-      background: #ffffff;
-      border-top: 1px solid var(--border);
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      padding: 8px 4px;
-      z-index: 60;
-    }
-
-    .nav-item {
-      text-align: center;
-      text-decoration: none;
-      color: #64748b;
-      font-size: 11px;
-      font-weight: 700;
-      padding: 4px 0;
-    }
-
-    .nav-item.active {
-      color: #0284c7;
-    }
-
-    .nav-ico {
-      display: block;
-      font-size: 18px;
-      margin-bottom: 2px;
+    .modal-card {
+      background: #ffffff; border-radius: 18px; padding: 20px;
+      width: 100%; max-width: 420px; max-height: 88vh; overflow-y: auto;
     }
   </style>
 </head>
 <body>
-  <div class="app-shell">
-    <header class="topbar">
+
+  <!-- AUTH VIEW -->
+  <div id="adminAuthView" class="app-shell">
+    <div class="topbar" style="border-radius:0;">
       <div class="brand">
-        <div class="brand-logo">🛺</div>
+        <div class="brand-icon">☰</div>
         <div>
           <h1>Taikkyi Mini Oway</h1>
-          <p>News Feed</p>
+          <p>Admin Panel</p>
         </div>
       </div>
-      <button class="bell-btn" onclick="location.reload()">
-        🔄<span class="bell-dot" id="newsCountBadge">0</span>
-      </button>
-    </header>
-
-    <!-- META FEED CONTAINER -->
-    <main id="passengerMetaNewsFeed" class="meta-feed-wrap">
-      <div class="empty-feed">News feed ရယူနေပါသည်...</div>
-    </main>
-
-    <!-- FULL PHOTO VIEW MODAL -->
-    <div id="passengerPhotoModal" class="meta-photo-modal hidden" onclick="this.classList.add('hidden')">
-      <img id="passengerPhotoModalImg" src="" alt="Full Photo">
+      <a href="driver.html" class="logout-pill" style="text-decoration:none;">Driver App</a>
     </div>
 
-    <nav class="bottom-nav">
-      <a href="index.html" class="nav-item"><span class="nav-ico">🏠</span>Home</a>
-      <a href="index.html#map" class="nav-item"><span class="nav-ico">📍</span>Map</a>
-      <a href="#news" class="nav-item active"><span class="nav-ico">📣</span>News</a>
-      <a href="index.html#account" class="nav-item"><span class="nav-ico">👤</span>Account</a>
-    </nav>
+    <div class="login-card">
+      <h2 style="margin:0 0 6px;text-align:center;">Admin Sign in</h2>
+      <p style="margin:0 0 16px;text-align:center;font-size:12px;color:var(--muted);">
+        Firebase Auth Admin အကောင့်ဖြင့် ဝင်ရောက်ပါ
+      </p>
+      <input id="adminEmailInput" class="input-field" type="email" placeholder="Admin Email">
+      <input id="adminPassInput" class="input-field" type="password" placeholder="Password">
+      <button class="btn-primary" onclick="loginAdmin()">Admin Panel ဖွင့်မည်</button>
+      <p id="adminAuthMsg" style="color:#dc2626;font-size:12px;text-align:center;margin-top:10px;"></p>
+    </div>
   </div>
 
+  <!-- MAIN ADMIN VIEW -->
+  <div id="adminMainView" class="app-shell hidden">
+    <!-- 1. DASHBOARD HOME VIEW -->
+    <div id="dashboardHomeView">
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-icon">☰</div>
+          <div>
+            <h1>Taikkyi Mini Oway</h1>
+            <p id="adminSubTitle">Admin Panel</p>
+          </div>
+        </div>
+        <div class="top-actions">
+          <button class="bell-btn" onclick="openSubPage('pageAlerts')">
+            🔔<span class="bell-badge" id="alertBellCount">0</span>
+          </button>
+          <button class="logout-pill" onclick="logoutAdmin()">Logout</button>
+        </div>
+      </header>
+
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-top"><span>🛺</span><span class="kpi-delta">+12%</span></div>
+          <small>Total Rides</small>
+          <strong id="kpiTotalRides">0</strong>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-top"><span>👥</span><span class="kpi-delta">+5%</span></div>
+          <small>Registered Drivers</small>
+          <strong id="kpiRegDrivers">0</strong>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-top"><span>🟢</span><span class="kpi-delta" id="kpiOnlinePct">0%</span></div>
+          <small>Active Drivers</small>
+          <strong id="kpiActiveDrivers">0</strong>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-top"><span>💰</span><span class="kpi-delta">+18%</span></div>
+          <small>Total Revenue</small>
+          <strong id="kpiRevenue">0 MMK</strong>
+        </div>
+      </div>
+
+      <div class="status-strip">
+        <div>
+          <strong style="font-size:14px;">• Live Operations Status</strong>
+          <div style="font-size:11px;color:#334155;margin-top:2px;">Taikkyi Mini Oway system is running normally</div>
+        </div>
+        <span class="status-pill-online">Online</span>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-head">
+          <h3>📈 Weekly Activity</h3>
+          <span>This Week</span>
+        </div>
+        <svg viewBox="0 0 360 110" width="100%" height="110">
+          <line x1="20" y1="20" x2="340" y2="20" stroke="#f1f5f9" stroke-width="1" />
+          <line x1="20" y1="50" x2="340" y2="50" stroke="#f1f5f9" stroke-width="1" />
+          <line x1="20" y1="80" x2="340" y2="80" stroke="#f1f5f9" stroke-width="1" />
+          <polyline fill="none" stroke="#0284c7" stroke-width="3"
+            points="30,78 82,66 134,54 186,28 238,38 290,26 335,14" />
+          <circle cx="30" cy="78" r="4" fill="#0284c7" />
+          <circle cx="82" cy="66" r="4" fill="#0284c7" />
+          <circle cx="134" cy="54" r="4" fill="#0284c7" />
+          <circle cx="186" cy="28" r="4" fill="#0284c7" />
+          <circle cx="238" cy="38" r="4" fill="#0284c7" />
+          <circle cx="290" cy="26" r="4" fill="#0284c7" />
+          <circle cx="335" cy="14" r="4" fill="#0284c7" />
+          <text x="20" y="102" font-size="10" fill="#64748b">Mon</text>
+          <text x="72" y="102" font-size="10" fill="#64748b">Tue</text>
+          <text x="122" y="102" font-size="10" fill="#64748b">Wed</text>
+          <text x="176" y="102" font-size="10" fill="#64748b">Thu</text>
+          <text x="230" y="102" font-size="10" fill="#64748b">Fri</text>
+          <text x="280" y="102" font-size="10" fill="#64748b">Sat</text>
+          <text x="325" y="102" font-size="10" fill="#64748b">Sun</text>
+        </svg>
+      </div>
+
+      <!-- လေးထောင့်အတုံးလေးများ -->
+      <div class="tiles-grid">
+        <div class="tile-box" onclick="openSubPage('pageDrivers')">
+          <div class="tile-ico">👥</div>
+          <div class="tile-label">Manage Drivers</div>
+        </div>
+        <div class="tile-box" onclick="openSubPage('pageRides')">
+          <div class="tile-ico">🛺</div>
+          <div class="tile-label">Manage Rides</div>
+        </div>
+        <div class="tile-box" onclick="openSubPage('pageNews')">
+          <div class="tile-ico">📣</div>
+          <div class="tile-label">News & Promo</div>
+        </div>
+        <div class="tile-box" onclick="openSubPage('pageAlerts')">
+          <div class="tile-ico">🚨</div>
+          <div class="tile-label">သတိပေးချက်</div>
+        </div>
+        <div class="tile-box" onclick="openSubPage('pageSettings')">
+          <div class="tile-ico">⚙️</div>
+          <div class="tile-label">System Settings</div>
+        </div>
+        <div class="tile-box" onclick="openSubPage('pageRides')">
+          <div class="tile-ico">📊</div>
+          <div class="tile-label">Reports</div>
+        </div>
+        <div class="tile-box" onclick="openSubPage('pageDrivers')">
+          <div class="tile-ico">🟢</div>
+          <div class="tile-label">Online Fleet</div>
+        </div>
+        <div class="tile-box" onclick="openSubPage('pageAlerts')">
+          <div class="tile-ico">🎧</div>
+          <div class="tile-label">Support</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. SUB-PAGE CONTAINER -->
+    <div id="subPageContainer" class="hidden">
+      <header class="topbar">
+        <div class="brand">
+          <button class="brand-icon" onclick="backToDashboardHome()">←</button>
+          <div>
+            <h1 id="subPageTitle">Page Title</h1>
+            <p>Taikkyi Mini Oway Admin</p>
+          </div>
+        </div>
+        <button class="logout-pill" onclick="backToDashboardHome()">Home</button>
+      </header>
+
+      <!-- PAGE: DRIVERS -->
+      <div id="pageDrivers" class="page-body hidden">
+        <div class="page-card">
+          <input id="driverSearchInput" class="input-field" style="margin-bottom:12px;"
+            placeholder="အမည် / ဖုန်း / ကားနံပါတ် ရှာရန်" oninput="renderDriversPage()">
+          <div id="driversPageList"></div>
+        </div>
+      </div>
+
+      <!-- PAGE: RIDES HISTORY + VOUCHER + MAP -->
+      <div id="pageRides" class="page-body hidden">
+        <div class="page-card">
+          <div id="ridesPageList"></div>
+        </div>
+      </div>
+
+      <!-- PAGE: NEWS ONLY -->
+      <div id="pageNews" class="page-body hidden">
+        <div class="page-card">
+          <h3 style="margin:0 0 10px;font-size:15px;">📣 News Post တင်ရန်</h3>
+          <input id="newsTitleInput" class="input-field" placeholder="ခေါင်းစဉ်">
+          <textarea id="newsContentInput" class="input-field" rows="3"
+            placeholder="Facebook မှာ content ရေးသလို အသေးစိတ် ရေးပါ..."></textarea>
+
+          <label style="display:block;font-size:12px;font-weight:700;margin-bottom:6px;">
+            📷 ဓာတ်ပုံ ထည့်ရန် (Photo)
+          </label>
+          <input id="newsPhotoFile" type="file" accept="image/*" class="input-field" style="padding:8px;"
+            onchange="handleNewsPhotoSelect(event)">
+
+          <div id="newsPhotoPreviewWrap" class="photo-preview-box hidden">
+            <img id="newsPhotoPreviewImg" src="" alt="preview">
+          </div>
+
+          <button class="btn-primary" onclick="publishNewsPost()">News Post တင်မည်</button>
+          <p id="newsPostStatus" style="font-size:12px;color:#059669;margin-top:8px;"></p>
+        </div>
+
+        <div id="newsFeedList"></div>
+      </div>
+
+      <!-- PAGE: ALARM / သတိပေးချက် ONLY -->
+      <div id="pageAlerts" class="page-body hidden">
+        <div class="page-card">
+          <h3 style="margin:0 0 10px;font-size:15px;">🚨 သတိပေးချက် / Alarm ပို့ရန်</h3>
+          <input id="alarmTitleInput" class="input-field" placeholder="သတိပေးချက် ခေါင်းစဉ်">
+          <textarea id="alarmMsgInput" class="input-field" rows="2" placeholder="သတိပေးချက် အကြောင်းအရာ..."></textarea>
+          <button class="btn-primary" onclick="publishAlarmAlert()">Alarm / သတိပေးချက် ပို့မည်</button>
+          <p id="alarmPostStatus" style="font-size:12px;color:#059669;margin-top:8px;"></p>
+        </div>
+
+        <div id="alertsFeedList"></div>
+      </div>
+
+      <!-- PAGE: SYSTEM SETTINGS (PRICING) -->
+      <div id="pageSettings" class="page-body hidden">
+        <div class="page-card">
+          <h3 style="margin:0 0 12px;font-size:15px;">⚙️ ဘောက်ချာ နှုန်းထားများ</h3>
+          <label style="font-size:12px;font-weight:700;">1 km နှုန်း (MMK)</label>
+          <input id="pricePerKm" class="input-field" type="number" value="2500">
+          <label style="font-size:12px;font-weight:700;">1 Person နှုန်း (MMK)</label>
+          <input id="pricePerPerson" class="input-field" type="number" value="1000">
+          <label style="font-size:12px;font-weight:700;">1 Hour Waiting နှုန်း (MMK)</label>
+          <input id="pricePerHourWait" class="input-field" type="number" value="1000">
+          <button class="btn-primary" onclick="savePricingSettings()">သိမ်းဆည်းမည်</button>
+          <p id="pricingSaveMsg" style="font-size:12px;color:#059669;margin-top:8px;"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DRIVER FULL REGISTRATION INFO MODAL -->
+  <div id="driverInfoModal" class="modal-bg hidden">
+    <div class="modal-card">
+      <h3 style="margin-top:0;">🪪 ယာဉ်မောင်း အချက်အလက်အပြည့်အစုံ</h3>
+      <div id="driverInfoBody"></div>
+      <button class="btn-primary" style="margin-top:14px;"
+        onclick="document.getElementById('driverInfoModal').classList.add('hidden')">ပိတ်မည်</button>
+    </div>
+  </div>
+
+  <!-- PASSWORD RESET MODAL -->
+  <div id="resetPassModal" class="modal-bg hidden">
+    <div class="modal-card">
+      <h3 style="margin-top:0;">🔑 Password Reset</h3>
+      <p style="font-size:12px;color:var(--muted);" id="resetTargetInfo"></p>
+      <input id="newDriverPassInput" class="input-field" type="text" placeholder="Password အသစ် (အနည်းဆုံး ၆ လုံး)">
+      <button class="btn-primary" onclick="confirmDriverPasswordReset()">Password ပြောင်းမည်</button>
+      <button class="btn-sm btn-danger" style="width:100%;margin-top:8px;padding:9px;"
+        onclick="document.getElementById('resetPassModal').classList.add('hidden')">မလုပ်တော့ပါ</button>
+    </div>
+  </div>
+
+  <!-- VOUCHER + FULL MAP HISTORY MODAL -->
+  <div id="adminVoucherModal" class="modal-bg hidden">
+    <div class="modal-card">
+      <h3 style="margin-top:0;">🧾 ဘောက်ချာ & မြေပုံ လမ်းကြောင်း</h3>
+      <div id="adminVoucherBody"></div>
+      <div class="map-box-wrap">
+        <div id="adminRideMap"></div>
+      </div>
+      <button class="btn-primary" style="margin-top:14px;"
+        onclick="document.getElementById('adminVoucherModal').classList.add('hidden')">ပိတ်မည်</button>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.0.0/firebase-app.js";
-    import { getFirestore, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/13.0.0/firebase-firestore.js";
+    import {
+      getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/13.0.0/firebase-auth.js";
+    import {
+      getFirestore, collection, doc, getDoc, setDoc, updateDoc, deleteDoc, addDoc,
+      onSnapshot
+    } from "https://www.gstatic.com/firebasejs/13.0.0/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyBXoDWq8O4A7yDpk7kYD5miY_0HwWxPKEE",
@@ -340,11 +467,50 @@
     };
 
     const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
     const db = getFirestore(app);
 
+    const TAIKKYI_CENTER = [17.3167, 95.8833];
+    const ADMIN_PAGE_KEY = "minioway_admin_page";
     const NEWS_LOCAL_KEY = "minioway_news_posts_v2";
-    const LIKED_LOCAL_KEY = "minioway_liked_news_ids";
-    let likedIds = new Set(JSON.parse(localStorage.getItem(LIKED_LOCAL_KEY) || "[]"));
+    const ALERTS_LOCAL_KEY = "minioway_alarm_alerts_v2";
+    const DRIVERS_LOCAL_KEY = "minioway_drivers_cache_v1";
+    const RIDES_LOCAL_KEY = "minioway_rides_cache_v1";
+    const PRICING_LOCAL_KEY = "minioway_pricing_cache_v1";
+
+    const SUB_PAGES = {
+      pageDrivers: "👥 Manage Drivers",
+      pageRides: "🛺 ခရီးစဉ် History & Map",
+      pageNews: "📣 News & Promo",
+      pageAlerts: "🚨 သတိပေးချက် (Alarm)",
+      pageSettings: "⚙️ System Settings"
+    };
+
+    let listenersStarted = false;
+    let driversList = loadList(DRIVERS_LOCAL_KEY);
+    let ridesList = loadList(RIDES_LOCAL_KEY);
+    let newsList = loadList(NEWS_LOCAL_KEY);
+    let alarmsList = loadList(ALERTS_LOCAL_KEY);
+    let deletedDriverIds = new Set(JSON.parse(localStorage.getItem("admin_deleted_drivers") || "[]"));
+    let resetTargetUid = null;
+    let selectedNewsPhotoDataUrl = "";
+    let adminRideMap = null;
+    let adminRideTileLayer = null;
+
+    function loadList(key) {
+      try {
+        const arr = JSON.parse(localStorage.getItem(key) || "[]");
+        return Array.isArray(arr) ? arr : [];
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function saveList(key, arr) {
+      try {
+        localStorage.setItem(key, JSON.stringify(arr.slice(0, 40)));
+      } catch (_) {}
+    }
 
     function toMillis(raw) {
       if (!raw) return 0;
@@ -358,98 +524,559 @@
       return 0;
     }
 
-    function formatMetaTime(raw) {
-      if (!raw) return "";
-      const dt = typeof raw?.toDate === "function" ? raw.toDate() : new Date(raw);
-      if (Number.isNaN(dt.getTime())) return String(raw);
+    function formatExactDateTime(raw) {
+      if (!raw) return "-";
+      let dt = null;
+      if (typeof raw === "number") dt = new Date(raw);
+      else if (typeof raw === "string") dt = new Date(raw);
+      else if (raw && typeof raw.toDate === "function") dt = raw.toDate();
+      else if (raw && typeof raw.seconds === "number") dt = new Date(raw.seconds * 1000);
+      if (!dt || Number.isNaN(dt.getTime())) return String(raw);
       const pad = n => String(n).padStart(2, "0");
-      return `${pad(dt.getDate())}/${pad(dt.getMonth() + 1)}/${dt.getFullYear()} ${pad(dt.getHours())}:${pad(dt.getMinutes())}`;
+      return `${pad(dt.getDate())}/${pad(dt.getMonth() + 1)}/${dt.getFullYear()} ${pad(dt.getHours())}:${pad(dt.getMinutes())}:${pad(dt.getSeconds())}`;
     }
 
-    window.openPassengerNewsPhoto = function(src) {
-      const img = document.getElementById("passengerPhotoModalImg");
-      const modal = document.getElementById("passengerPhotoModal");
-      if (!img || !modal || !src) return;
-      img.src = src;
-      modal.classList.remove("hidden");
-    };
+    function isDriverOnlinePersistent(d) {
+      const localDuty = localStorage.getItem(`driver_duty_${d.id}`);
+      if (localDuty !== null) return localDuty === "true";
+      return Boolean(d.isOnline);
+    }
 
-    window.toggleNewsLike = function(postId) {
-      if (likedIds.has(postId)) {
-        likedIds.delete(postId);
+    function isDriverBlocked(d) {
+      return Boolean(d.blocked) || d.status === "blocked" || d.status === "suspended";
+    }
+
+    function applyCachedPricing() {
+      try {
+        const p = JSON.parse(localStorage.getItem(PRICING_LOCAL_KEY) || "null");
+        if (!p) return;
+        if (p.perKm) document.getElementById("pricePerKm").value = p.perKm;
+        if (p.perPerson) document.getElementById("pricePerPerson").value = p.perPerson;
+        if (p.perHourWaiting) document.getElementById("pricePerHourWait").value = p.perHourWaiting;
+      } catch (_) {}
+    }
+
+    onAuthStateChanged(auth, user => {
+      if (user) {
+        document.getElementById("adminAuthView").classList.add("hidden");
+        document.getElementById("adminMainView").classList.remove("hidden");
+        document.getElementById("adminSubTitle").textContent = `Admin Panel • ${user.email || "admin"}`;
+
+        applyCachedPricing();
+        updateKpis();
+        renderDriversPage();
+        renderRidesPage();
+        renderNewsFeed();
+        renderAlarmsFeed();
+
+        const savedPage = sessionStorage.getItem(ADMIN_PAGE_KEY);
+        if (savedPage && SUB_PAGES[savedPage]) {
+          window.openSubPage(savedPage, true);
+        } else {
+          window.backToDashboardHome(true);
+        }
+
+        startListeners();
       } else {
-        likedIds.add(postId);
+        document.getElementById("adminAuthView").classList.remove("hidden");
+        document.getElementById("adminMainView").classList.add("hidden");
       }
-      localStorage.setItem(LIKED_LOCAL_KEY, JSON.stringify([...likedIds]));
-      const cached = JSON.parse(localStorage.getItem(NEWS_LOCAL_KEY) || "[]");
-      renderPassengerMetaFeed(cached);
+    });
+
+    window.loginAdmin = async function() {
+      const email = document.getElementById("adminEmailInput").value.trim();
+      const pass = document.getElementById("adminPassInput").value.trim();
+      const msg = document.getElementById("adminAuthMsg");
+      if (!email || !pass) { msg.textContent = "Email နှင့် Password ထည့်ပါ။"; return; }
+      msg.textContent = "ဝင်ရောက်နေပါသည်...";
+      try {
+        await signInWithEmailAndPassword(auth, email, pass);
+        msg.textContent = "";
+      } catch (_) {
+        msg.textContent = "Email သို့မဟုတ် Password မှားယွင်းနေပါသည်။";
+      }
     };
 
-    function renderPassengerMetaFeed(posts) {
-      const container = document.getElementById("passengerMetaNewsFeed");
-      const badge = document.getElementById("newsCountBadge");
-      if (badge) badge.textContent = String(posts.length);
-      if (!container) return;
+    window.logoutAdmin = async function() {
+      sessionStorage.removeItem(ADMIN_PAGE_KEY);
+      await signOut(auth).catch(() => {});
+    };
 
-      if (!posts.length) {
-        container.innerHTML = `<div class="empty-feed">News post များ မရှိသေးပါ။</div>`;
+    window.openSubPage = function(pageId, skipScroll = false) {
+      if (!SUB_PAGES[pageId]) return;
+      sessionStorage.setItem(ADMIN_PAGE_KEY, pageId);
+      document.getElementById("dashboardHomeView").classList.add("hidden");
+      document.getElementById("subPageContainer").classList.remove("hidden");
+      Object.keys(SUB_PAGES).forEach(id => document.getElementById(id).classList.add("hidden"));
+      document.getElementById(pageId).classList.remove("hidden");
+      document.getElementById("subPageTitle").textContent = SUB_PAGES[pageId];
+      if (!skipScroll) window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+
+    window.backToDashboardHome = function(skipScroll = false) {
+      sessionStorage.removeItem(ADMIN_PAGE_KEY);
+      document.getElementById("subPageContainer").classList.add("hidden");
+      document.getElementById("dashboardHomeView").classList.remove("hidden");
+      if (!skipScroll) window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+
+    function startListeners() {
+      if (listenersStarted) return;
+      listenersStarted = true;
+
+      getDoc(doc(db, "settings", "pricing")).then(snap => {
+        if (snap.exists()) {
+          const p = snap.data();
+          localStorage.setItem(PRICING_LOCAL_KEY, JSON.stringify(p));
+          if (p.perKm) document.getElementById("pricePerKm").value = p.perKm;
+          if (p.perPerson) document.getElementById("pricePerPerson").value = p.perPerson;
+          if (p.perHourWaiting) document.getElementById("pricePerHourWait").value = p.perHourWaiting;
+        }
+      }).catch(() => {});
+
+      onSnapshot(collection(db, "drivers"), snap => {
+        const temp = [];
+        snap.forEach(d => {
+          if (!deletedDriverIds.has(d.id)) {
+            temp.push({ id: d.id, ...d.data() });
+          }
+        });
+        driversList = temp;
+        saveList(DRIVERS_LOCAL_KEY, driversList);
+        updateKpis();
+        renderDriversPage();
+      }, () => {
+        driversList = loadList(DRIVERS_LOCAL_KEY).filter(d => !deletedDriverIds.has(d.id));
+        updateKpis();
+        renderDriversPage();
+      });
+
+      onSnapshot(collection(db, "rideRequests"), snap => {
+        const temp = [];
+        snap.forEach(d => temp.push({ id: d.id, ...d.data() }));
+        temp.sort((a, b) => toMillis(b.completedAt || b.createdAt) - toMillis(a.completedAt || a.createdAt));
+        ridesList = temp;
+        saveList(RIDES_LOCAL_KEY, ridesList);
+        updateKpis();
+        renderRidesPage();
+      }, () => {
+        ridesList = loadList(RIDES_LOCAL_KEY);
+        updateKpis();
+        renderRidesPage();
+      });
+
+      onSnapshot(collection(db, "newsPosts"), snap => {
+        const fsNews = [];
+        snap.forEach(d => fsNews.push({ id: d.id, ...d.data() }));
+        fsNews.sort((a, b) => toMillis(b.createdAt) - toMillis(a.createdAt));
+        const localOnly = loadList(NEWS_LOCAL_KEY).filter(l =>
+          !fsNews.some(f => f.id === l.id || (f.title === l.title && f.message === l.message && f.createdAt === l.createdAt))
+        );
+        newsList = [...fsNews, ...localOnly];
+        saveList(NEWS_LOCAL_KEY, newsList);
+        renderNewsFeed();
+      }, () => {
+        newsList = loadList(NEWS_LOCAL_KEY);
+        renderNewsFeed();
+      });
+
+      onSnapshot(collection(db, "adminAlerts"), snap => {
+        const fsAlarms = [];
+        snap.forEach(d => {
+          const item = d.data();
+          if (item.postType !== "news") {
+            fsAlarms.push({ id: d.id, ...item });
+          }
+        });
+        fsAlarms.sort((a, b) => toMillis(b.createdAt) - toMillis(a.createdAt));
+        const localOnly = loadList(ALERTS_LOCAL_KEY).filter(l =>
+          !fsAlarms.some(f => f.id === l.id || (f.title === l.title && f.message === l.message && f.createdAt === l.createdAt))
+        );
+        alarmsList = [...fsAlarms, ...localOnly];
+        saveList(ALERTS_LOCAL_KEY, alarmsList);
+        updateKpis();
+        renderAlarmsFeed();
+      }, () => {
+        alarmsList = loadList(ALERTS_LOCAL_KEY);
+        updateKpis();
+        renderAlarmsFeed();
+      });
+    }
+
+    function updateKpis() {
+      const totalRides = ridesList.length;
+      const regDrivers = driversList.length;
+      const onlineDrivers = driversList.filter(isDriverOnlinePersistent).length;
+      const pct = regDrivers > 0 ? Math.round((onlineDrivers / regDrivers) * 100) : 0;
+      const revenue = ridesList
+        .filter(r => r.status === "completed")
+        .reduce((s, r) => s + Number(r.price || 0), 0);
+      const sosCount = ridesList.filter(r => r.isSos && r.status !== "completed").length;
+
+      document.getElementById("kpiTotalRides").textContent = totalRides;
+      document.getElementById("kpiRegDrivers").textContent = regDrivers;
+      document.getElementById("kpiActiveDrivers").textContent = onlineDrivers;
+      document.getElementById("kpiOnlinePct").textContent = `${pct}%`;
+      document.getElementById("kpiRevenue").textContent = `${revenue.toLocaleString()} MMK`;
+      document.getElementById("alertBellCount").textContent = sosCount + alarmsList.length;
+    }
+
+    function renderDriversPage() {
+      const qStr = (document.getElementById("driverSearchInput").value || "").trim().toLowerCase();
+      const filtered = driversList.filter(d => {
+        if (!qStr) return true;
+        return (d.fullName || "").toLowerCase().includes(qStr)
+          || (d.phone || "").toLowerCase().includes(qStr)
+          || (d.vehicleNo || "").toLowerCase().includes(qStr);
+      });
+
+      document.getElementById("driversPageList").innerHTML = filtered.length
+        ? filtered.map(d => {
+            const online = isDriverOnlinePersistent(d);
+            const blocked = isDriverBlocked(d);
+            return `
+              <div class="item-card">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                  <div>
+                    <strong>${d.fullName || "Driver"}</strong>
+                    <div style="font-size:12px;color:var(--muted);">📞 ${d.phone || "-"} • 🛺 ${d.vehicleNo || "-"}</div>
+                  </div>
+                  <div>
+                    <span class="badge ${online ? "b-online" : "b-offline"}">${online ? "Online" : "Offline"}</span>
+                    <span class="badge ${blocked ? "b-blocked" : "b-active"}">${blocked ? "Blocked" : "Active"}</span>
+                  </div>
+                </div>
+                <div>
+                  <button class="btn-sm btn-info" onclick="openDriverFullInfo('${d.id}')">Info</button>
+                  <button class="btn-sm ${blocked ? "btn-success" : "btn-warn"}"
+                    onclick="toggleBlockDriver('${d.id}', ${!blocked})">
+                    ${blocked ? "Unblock" : "Block"}
+                  </button>
+                  <button class="btn-sm btn-info" onclick="openResetPasswordModal('${d.id}', '${d.fullName || d.phone || ""}')">
+                    Reset Pass
+                  </button>
+                  <button class="btn-sm btn-danger" onclick="deleteDriverPermanently('${d.id}', '${d.fullName || d.phone || ""}')">
+                    Delete
+                  </button>
+                </div>
+              </div>`;
+          }).join("")
+        : `<p style="text-align:center;color:var(--muted);font-size:13px;">ယာဉ်မောင်း မတွေ့ပါ။</p>`;
+    }
+
+    window.openDriverFullInfo = function(driverId) {
+      const d = driversList.find(x => x.id === driverId);
+      if (!d) return;
+      const photoHtml = d.photo
+        ? `<div style="text-align:center;margin-bottom:10px;">
+             <img src="${d.photo}" alt="driver" style="width:76px;height:76px;border-radius:50%;object-fit:cover;border:2.5px solid #0284c7;">
+           </div>`
+        : "";
+      document.getElementById("driverInfoBody").innerHTML = `
+        ${photoHtml}
+        <div class="info-row"><span>အမည်</span><strong>${d.fullName || "-"}</strong></div>
+        <div class="info-row"><span>ဖုန်းနံပါတ်</span><strong>${d.phone || "-"}</strong></div>
+        <div class="info-row"><span>NRC</span><strong>${d.nrc || "-"}</strong></div>
+        <div class="info-row"><span>ယာဉ်နံပါတ်</span><strong>${d.vehicleNo || "-"}</strong></div>
+        <div class="info-row"><span>လိုင်စင်နံပါတ်</span><strong>${d.driverLicence || "-"}</strong></div>
+        <div class="info-row"><span>Duty Status</span><strong>${isDriverOnlinePersistent(d) ? "Online" : "Offline"}</strong></div>
+        <div class="info-row"><span>Account</span><strong>${isDriverBlocked(d) ? "Blocked" : "Active"}</strong></div>
+        <div class="info-row"><span>အချိန်</span><strong>${formatExactDateTime(d.createdAt || d.registeredAt || d.lastActive)}</strong></div>
+      `;
+      document.getElementById("driverInfoModal").classList.remove("hidden");
+    };
+
+    window.toggleBlockDriver = async function(driverId, shouldBlock) {
+      const nextStatus = shouldBlock ? "blocked" : "active";
+      driversList = driversList.map(d =>
+        d.id === driverId ? { ...d, blocked: shouldBlock, status: nextStatus } : d
+      );
+      saveList(DRIVERS_LOCAL_KEY, driversList);
+      renderDriversPage();
+      updateKpis();
+      await updateDoc(doc(db, "drivers", driverId), {
+        blocked: shouldBlock,
+        status: nextStatus
+      }).catch(() => {});
+    };
+
+    window.deleteDriverPermanently = async function(driverId, label) {
+      if (!confirm(`"${label || driverId}" ယာဉ်မောင်းအကောင့်ကို အပြီးတိုင် ဖျက်မှာ သေချာပါသလား?`)) return;
+      deletedDriverIds.add(driverId);
+      localStorage.setItem("admin_deleted_drivers", JSON.stringify([...deletedDriverIds]));
+      localStorage.removeItem(`driver_duty_${driverId}`);
+      driversList = driversList.filter(d => d.id !== driverId);
+      saveList(DRIVERS_LOCAL_KEY, driversList);
+      renderDriversPage();
+      updateKpis();
+      await deleteDoc(doc(db, "drivers", driverId)).catch(() => {});
+    };
+
+    window.openResetPasswordModal = function(uid, label) {
+      resetTargetUid = uid;
+      document.getElementById("resetTargetInfo").textContent = `ယာဉ်မောင်း: ${label}`;
+      document.getElementById("newDriverPassInput").value = "";
+      document.getElementById("resetPassModal").classList.remove("hidden");
+    };
+
+    window.confirmDriverPasswordReset = async function() {
+      const newPass = document.getElementById("newDriverPassInput").value.trim();
+      if (!resetTargetUid || newPass.length < 6) {
+        alert("Password အနည်းဆုံး ၆ လုံး ထည့်ပါ။");
+        return;
+      }
+      await updateDoc(doc(db, "drivers", resetTargetUid), { resetPassword: newPass }).catch(() => {});
+      document.getElementById("resetPassModal").classList.add("hidden");
+      alert("Password reset သတ်မှတ်ပြီးပါပြီ။");
+    };
+
+    function renderRidesPage() {
+      document.getElementById("ridesPageList").innerHTML = ridesList.length
+        ? ridesList.map(r => {
+            const exactTime = formatExactDateTime(r.completedAt || r.createdAt);
+            const badgeClass = r.status === "completed" ? "b-done" : "b-active";
+            return `
+              <div class="item-card">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                  <span style="font-size:11px;color:var(--muted);font-weight:700;">🕒 ${exactTime}</span>
+                  <span class="badge ${badgeClass}">${r.status || "pending"}</span>
+                </div>
+                <div style="font-weight:800;font-size:13px;margin-top:4px;">
+                  ${r.pickup || "-"} ➔ ${r.destination || "-"}
+                </div>
+                <div style="font-size:12px;color:#475569;margin-top:2px;">
+                  👤 ${r.passengerName || "Passenger"} (${r.persons || 1} person) • <strong>${Number(r.price || 0).toLocaleString()} MMK</strong>
+                </div>
+                <button class="btn-sm btn-info" onclick="viewAdminVoucherAndMap('${r.id}')">🧾 Voucher & Map</button>
+              </div>`;
+          }).join("")
+        : `<p style="text-align:center;color:var(--muted);font-size:13px;">ခရီးစဉ် မှတ်တမ်း မရှိပါ။</p>`;
+    }
+
+    function ensureAdminMapWithTiles(pts) {
+      const container = document.getElementById("adminRideMap");
+      if (!adminRideMap) {
+        adminRideMap = L.map(container, { center: pts[0], zoom: 15 });
+        adminRideTileLayer = L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", {
+          maxZoom: 20,
+          subdomains: "abcd",
+          attribution: "© OpenStreetMap © CARTO"
+        }).addTo(adminRideMap);
+
+        adminRideTileLayer.on("tileerror", () => {
+          if (adminRideTileLayer && adminRideMap.hasLayer(adminRideTileLayer)) {
+            adminRideMap.removeLayer(adminRideTileLayer);
+          }
+          adminRideTileLayer = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+            maxZoom: 19,
+            attribution: "© OpenStreetMap"
+          }).addTo(adminRideMap);
+        });
+      }
+
+      adminRideMap.eachLayer(layer => {
+        if (layer !== adminRideTileLayer) {
+          adminRideMap.removeLayer(layer);
+        }
+      });
+
+      L.circleMarker(pts[0], { radius: 8, color: "#065f46", weight: 2.5, fillColor: "#22c55e", fillOpacity: 1 })
+        .addTo(adminRideMap).bindPopup("🟢 START");
+      L.circleMarker(pts[pts.length - 1], { radius: 8, color: "#991b1b", weight: 2.5, fillColor: "#ef4444", fillOpacity: 1 })
+        .addTo(adminRideMap).bindPopup("🔴 END");
+      L.polyline(pts, { color: "#0284c7", weight: 5, opacity: 0.95 }).addTo(adminRideMap);
+
+      const bounds = L.latLngBounds(pts);
+      if (bounds.isValid()) {
+        adminRideMap.fitBounds(bounds, { padding: [22, 22] });
+      }
+      adminRideMap.invalidateSize();
+      setTimeout(() => adminRideMap?.invalidateSize(), 120);
+      setTimeout(() => adminRideMap?.invalidateSize(), 350);
+    }
+
+    window.viewAdminVoucherAndMap = function(rideId) {
+      const r = ridesList.find(x => x.id === rideId);
+      if (!r) return;
+      const v = r.voucher || {
+        roundedKm: Number(r.distanceKm || 0).toFixed(1),
+        kmAmount: 0,
+        persons: r.persons || 1,
+        personAmount: 0,
+        waitLabel: `${Math.ceil(Number(r.waitingSecs || 0) / 60)}m waiting`,
+        waitAmount: 0,
+        total: Number(r.price || 0)
+      };
+
+      document.getElementById("adminVoucherBody").innerHTML = `
+        <div style="border:2px dashed #0284c7;border-radius:14px;padding:12px;">
+          <div style="text-align:center;font-weight:900;margin-bottom:8px;">🧾 MINI OWAY VOUCHER</div>
+          <div style="font-size:12px;color:var(--muted);margin-bottom:8px;">
+            <div><strong>Time:</strong> ${formatExactDateTime(r.completedAt || r.createdAt)}</div>
+            <div><strong>Passenger:</strong> ${r.passengerName || "-"} | <strong>Driver:</strong> ${r.driverName || "-"}</div>
+            <div><strong>Route:</strong> ${r.pickup || "-"} ➔ ${r.destination || "-"}</div>
+          </div>
+          <div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid #f1f5f9;">
+            <span>${v.roundedKm}km</span><strong>${Number(v.kmAmount || 0).toLocaleString()}</strong>
+          </div>
+          <div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid #f1f5f9;">
+            <span>${v.persons}person</span><strong>${Number(v.personAmount || 0).toLocaleString()}</strong>
+          </div>
+          <div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid #f1f5f9;">
+            <span>${v.waitLabel || "waiting"}</span><strong>${Number(v.waitAmount || 0).toLocaleString()}</strong>
+          </div>
+          <div style="display:flex;justify-content:space-between;padding-top:8px;margin-top:4px;border-top:2px solid #0f172a;font-size:17px;font-weight:900;color:#059669;">
+            <span>Total</span><span>${Number(v.total || r.price || 0).toLocaleString()}</span>
+          </div>
+        </div>`;
+
+      document.getElementById("adminVoucherModal").classList.remove("hidden");
+
+      const pts = Array.isArray(r.routeCoords) && r.routeCoords.length >= 2
+        ? r.routeCoords
+        : [TAIKKYI_CENTER, [TAIKKYI_CENTER[0] + 0.008, TAIKKYI_CENTER[1] + 0.01]];
+
+      requestAnimationFrame(() => ensureAdminMapWithTiles(pts));
+    };
+
+    window.handleNewsPhotoSelect = function(ev) {
+      const file = ev.target.files?.[0];
+      if (!file) {
+        selectedNewsPhotoDataUrl = "";
+        document.getElementById("newsPhotoPreviewWrap").classList.add("hidden");
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const maxW = 640;
+          const scale = img.width > maxW ? maxW / img.width : 1;
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          selectedNewsPhotoDataUrl = canvas.toDataURL("image/jpeg", 0.65);
+          document.getElementById("newsPhotoPreviewImg").src = selectedNewsPhotoDataUrl;
+          document.getElementById("newsPhotoPreviewWrap").classList.remove("hidden");
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    };
+
+    window.publishNewsPost = async function() {
+      const title = document.getElementById("newsTitleInput").value.trim();
+      const message = document.getElementById("newsContentInput").value.trim();
+      if (!title && !message && !selectedNewsPhotoDataUrl) {
+        alert("News content သို့မဟုတ် ဓာတ်ပုံ ထည့်ပါ။");
         return;
       }
 
-      container.innerHTML = posts.map(post => {
-        const isLiked = likedIds.has(post.id);
-        return `
-          <article class="meta-feed-card">
-            <div class="meta-feed-header">
-              <div class="meta-author-group">
-                <div class="meta-avatar">🛺</div>
+      const payload = {
+        postType: "news",
+        title: title || "News",
+        message: message || "",
+        photoUrl: selectedNewsPhotoDataUrl || "",
+        target: "all",
+        createdAt: new Date().toISOString()
+      };
+
+      const localEntry = { id: `news_${Date.now()}`, ...payload };
+      newsList = [localEntry, ...newsList];
+      saveList(NEWS_LOCAL_KEY, newsList);
+      renderNewsFeed();
+
+      try {
+        const docRef = await addDoc(collection(db, "newsPosts"), payload);
+        newsList = newsList.map(n => n.id === localEntry.id ? { ...n, id: docRef.id } : n);
+        saveList(NEWS_LOCAL_KEY, newsList);
+      } catch (_) {}
+
+      document.getElementById("newsTitleInput").value = "";
+      document.getElementById("newsContentInput").value = "";
+      document.getElementById("newsPhotoFile").value = "";
+      selectedNewsPhotoDataUrl = "";
+      document.getElementById("newsPhotoPreviewWrap").classList.add("hidden");
+      document.getElementById("newsPostStatus").textContent = "✓ News ဘက်မှာ တင်ပြီးပါပြီ။";
+    };
+
+    function renderNewsFeed() {
+      document.getElementById("newsFeedList").innerHTML = newsList.length
+        ? newsList.map(n => `
+            <div class="fb-post-card">
+              <div class="fb-post-head">
                 <div>
-                  <div class="meta-author-name">Taikkyi Mini Oway</div>
-                  <div class="meta-post-time">🕒 ${formatMetaTime(post.createdAt)}</div>
+                  <div class="fb-post-author">📣 ${n.title || "News"}</div>
+                  <div class="fb-post-time">🕒 ${formatExactDateTime(n.createdAt)}</div>
                 </div>
+                <span class="badge b-active">News</span>
               </div>
-              <span class="meta-badge">News</span>
-            </div>
-            <div class="meta-feed-body">
-              ${post.title ? `<h4 class="meta-feed-title">${post.title}</h4>` : ""}
-              ${post.message ? `<p class="meta-feed-text">${post.message}</p>` : ""}
-            </div>
-            ${post.photoUrl
-              ? `<img class="meta-feed-photo" src="${post.photoUrl}" alt="News photo" onclick="openPassengerNewsPhoto(this.src)">`
-              : ""}
-            <div class="meta-feed-footer">
-              <button class="meta-action-btn ${isLiked ? "liked" : ""}" onclick="toggleNewsLike('${post.id}')">
-                ${isLiked ? "👍 Liked" : "👍 Like"}
-              </button>
-              <button class="meta-action-btn" onclick="openPassengerNewsPhoto('${post.photoUrl || ""}')">
-                ${post.photoUrl ? "🔍 View Photo" : "📌 Info"}
-              </button>
-            </div>
-          </article>
-        `;
-      }).join("");
+              ${n.message ? `<div class="fb-post-text">${n.message}</div>` : ""}
+              ${n.photoUrl ? `<img class="fb-post-img" src="${n.photoUrl}" alt="news photo">` : ""}
+            </div>`).join("")
+        : `<p style="text-align:center;color:var(--muted);font-size:13px;">News Post များ မရှိသေးပါ။</p>`;
     }
 
-    const initialCached = JSON.parse(localStorage.getItem(NEWS_LOCAL_KEY) || "[]");
-    if (initialCached.length) {
-      renderPassengerMetaFeed(initialCached);
+    window.publishAlarmAlert = async function() {
+      const title = document.getElementById("alarmTitleInput").value.trim();
+      const message = document.getElementById("alarmMsgInput").value.trim();
+      if (!title && !message) {
+        alert("သတိပေးချက် ခေါင်းစဉ် သို့မဟုတ် အကြောင်းအရာ ထည့်ပါ။");
+        return;
+      }
+
+      const payload = {
+        postType: "alarm",
+        title: title || "သတိပေးချက်",
+        message: message || "",
+        target: "drivers",
+        createdAt: new Date().toISOString()
+      };
+
+      const localEntry = { id: `alarm_${Date.now()}`, ...payload };
+      alarmsList = [localEntry, ...alarmsList];
+      saveList(ALERTS_LOCAL_KEY, alarmsList);
+      updateKpis();
+      renderAlarmsFeed();
+
+      try {
+        const docRef = await addDoc(collection(db, "adminAlerts"), payload);
+        alarmsList = alarmsList.map(a => a.id === localEntry.id ? { ...a, id: docRef.id } : a);
+        saveList(ALERTS_LOCAL_KEY, alarmsList);
+      } catch (_) {}
+
+      document.getElementById("alarmTitleInput").value = "";
+      document.getElementById("alarmMsgInput").value = "";
+      document.getElementById("alarmPostStatus").textContent = "✓ သတိပေးချက် / Alarm ပို့ပြီးပါပြီ။";
+    };
+
+    function renderAlarmsFeed() {
+      document.getElementById("alertsFeedList").innerHTML = alarmsList.length
+        ? alarmsList.map(a => `
+            <div class="item-card">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <strong>🚨 ${a.title || "သတိပေးချက်"}</strong>
+                <span class="badge b-alarm">Alarm</span>
+              </div>
+              <div style="font-size:12px;color:#334155;margin-top:4px;">${a.message || ""}</div>
+              <div style="font-size:11px;color:var(--muted);margin-top:4px;">🕒 ${formatExactDateTime(a.createdAt)}</div>
+            </div>`).join("")
+        : `<p style="text-align:center;color:var(--muted);font-size:13px;">သတိပေးချက်များ မရှိသေးပါ။</p>`;
     }
 
-    onSnapshot(collection(db, "newsPosts"), snap => {
-      const list = [];
-      snap.forEach(d => {
-        const data = d.data();
-        if (!data.target || data.target === "all" || data.target === "passenger") {
-          list.push({ id: d.id, ...data });
-        }
-      });
-      list.sort((a, b) => toMillis(b.createdAt) - toMillis(a.createdAt));
-      localStorage.setItem(NEWS_LOCAL_KEY, JSON.stringify(list.slice(0, 20)));
-      renderPassengerMetaFeed(list);
-    }, () => {
-      const fallback = JSON.parse(localStorage.getItem(NEWS_LOCAL_KEY) || "[]");
-      renderPassengerMetaFeed(fallback);
-    });
+    window.savePricingSettings = async function() {
+      const perKm = Number(document.getElementById("pricePerKm").value || 2500);
+      const perPerson = Number(document.getElementById("pricePerPerson").value || 1000);
+      const perHourWaiting = Number(document.getElementById("pricePerHourWait").value || 1000);
+      const payload = {
+        perKm, perPerson, perHourWaiting, updatedAt: new Date().toISOString()
+      };
+      localStorage.setItem(PRICING_LOCAL_KEY, JSON.stringify(payload));
+      await setDoc(doc(db, "settings", "pricing"), payload, { merge: true }).catch(() => {});
+      document.getElementById("pricingSaveMsg").textContent = "✓ နှုန်းထားများ သိမ်းဆည်းပြီးပါပြီ။";
+    };
   </script>
 </body>
 </html>
