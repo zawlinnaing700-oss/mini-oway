@@ -141,7 +141,6 @@
     .quick-tile .q-ico { font-size: 22px; margin-bottom: 5px; }
     .quick-tile span { font-size: 12px; font-weight: 700; color: #1e293b; }
 
-    /* ON TRIP INSIDE MAP TAB */
     .sub-topbar {
       background: var(--grad-main); color: #fff; padding: 14px 16px;
       display: flex; align-items: center; justify-content: space-between; font-weight: 800; font-size: 17px;
@@ -205,6 +204,12 @@
       display: flex; align-items: center; justify-content: center;
       font-size: 20px; transition: transform 0.25s ease-out;
     }
+    .start-pin-badge {
+      background: #16a34a; color: #ffffff; border: 2.5px solid #ffffff;
+      border-radius: 999px; padding: 2px 7px; font-size: 11px; font-weight: 800;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.25); white-space: nowrap;
+      transform: translate(-18px, -12px);
+    }
 
     .metrics-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 0 14px 12px; }
     .m-card {
@@ -256,7 +261,6 @@
       color: #059669; font-weight: 800; font-size: 15px; cursor: pointer;
     }
 
-    /* VOUCHER / RECEIPT CARD */
     .voucher-paper {
       background: #ffffff; border: 2px dashed #0284c7; border-radius: 18px;
       padding: 16px; margin-bottom: 14px; text-align: left;
@@ -329,7 +333,6 @@
   </div>
 
   <div id="driverMainApp" class="app-shell hidden">
-    <!-- HOME TAB -->
     <div id="tabHome">
       <div class="driver-header">
         <div class="brand-row">
@@ -393,7 +396,6 @@
       </div>
     </div>
 
-    <!-- MAP TAB (CONTAINS ON TRIP & COMPLETED VOUCHER EXCLUSIVELY) -->
     <div id="tabMap" class="hidden">
       <div id="mapIdleView">
         <div class="sub-topbar">
@@ -457,7 +459,6 @@
           </div>
         </div>
 
-        <!-- Stage 1: Start / Arrived at Pickup -> Stage 2: Waiting <-> Restart -->
         <button class="btn-grad" style="width:calc(100% - 28px);margin:0 14px;border-radius:16px;padding:14px;" id="btnStartOrArrived" onclick="markTripStarted()">
           🏁 Start / Arrived at Pickup
         </button>
@@ -465,7 +466,7 @@
           ⏸️ Waiting
         </button>
 
-        <button class="btn-outline-mint" onclick="completeCurrentTrip()">✓ Complete Trip</button>
+        <button class="btn-outline-mint" id="btnCompleteTrip" onclick="completeCurrentTrip()">✓ Complete Trip</button>
       </div>
 
       <div id="tripCompletedScreen" class="hidden">
@@ -482,7 +483,6 @@
       </div>
     </div>
 
-    <!-- HISTORY TAB -->
     <div id="tabHistory" class="hidden">
       <div class="sub-topbar">🕒 Trip History (ဘောက်ချာ & လမ်းကြောင်း)</div>
       <div id="historyListContainer" style="padding:12px 14px;">
@@ -490,7 +490,6 @@
       </div>
     </div>
 
-    <!-- ACCOUNT TAB -->
     <div id="tabAccount" class="hidden">
       <div class="sub-topbar">👤 Driver Account</div>
       <div class="card-panel" style="margin-top:14px;">
@@ -515,7 +514,6 @@
     </nav>
   </div>
 
-  <!-- HISTORY VOUCHER & ROUTE MODAL -->
   <div id="historyDetailModal" class="modal-bg hidden">
     <div class="modal-box">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
@@ -615,13 +613,13 @@
 
     let tripMap = null, areaMap = null, histMap = null;
     let tripTileLayer = null, areaTileLayer = null, histTileLayer = null;
-    let tripMarker = null, startMarker = null, destMarker = null, routeHaloLine = null, routeLine = null;
+    let tripMarker = null, startPinMarker = null, startDotMarker = null, destMarker = null, routeHaloLine = null, routeLine = null;
     let routeCoords = [];
+    let startPointLatLng = null;
     let currentHeadingDeg = 0;
 
     let gpsWatchId = null, meterInterval = null;
     let elapsedSecs = 60, tripKm = 0, lastCoords = null;
-    // Rate defaults: perKm, perPerson, perHourWaiting
     let pricing = { baseFare: 2000, perKm: 2500, perPerson: 1000, perHourWaiting: 1000, surge: 1 };
     let latestDriverAlerts = [];
 
@@ -650,6 +648,15 @@
         : `<p style="color:var(--muted);text-align:center;">သတိပေးချက်အသစ် မရှိသေးပါ။</p>`;
       document.getElementById("dAlertsModal").classList.remove("hidden");
     };
+
+    function createStartBadgeIcon() {
+      return L.divIcon({
+        className: "",
+        iconSize: [64, 24],
+        iconAnchor: [10, 12],
+        html: `<div class="start-pin-badge">🟢 START</div>`
+      });
+    }
 
     function createThreeWheelerDivIcon(headingDeg) {
       return L.divIcon({
@@ -853,7 +860,6 @@
 
       const kmAmount = Math.round(roundedKm * kmRate);
       const personAmount = Math.round(persons * personRate);
-      // Charge waiting proportionally by hours (minimum 100 MMK if any waiting occurred)
       const waitAmount = waitSecsVal > 0 ? Math.max(100, Math.round(waitHours * waitHourRate)) : 0;
       const total = kmAmount + personAmount + waitAmount;
 
@@ -1000,18 +1006,18 @@
         ? { id: rideId, ...found.data, status: "accepted" }
         : { id: rideId, passengerName: "Zaw Lin Naing", persons: 2, pickup: "Taikkyi Center", destination: "Home", price: 8200, status: "accepted" };
 
-      await updateDoc(doc(db, "rideRequests", rideId), {
+      openActiveTripScreen(rideObj, true);
+
+      updateDoc(doc(db, "rideRequests", rideId), {
         status: "accepted",
         driverUid,
         driverName: driverData.fullName || "Driver"
       }).catch(() => {});
-
-      openActiveTripScreen(rideObj, true);
     };
 
     function drawDrivingRoute(coords, solidMode) {
       if (!tripMap || !coords.length) return;
-      const sPt = coords[0];
+      const sPt = startPointLatLng || coords[0];
       const dPt = [sPt[0] + 0.014, sPt[1] + 0.016];
       const curPt = coords[coords.length - 1];
 
@@ -1019,16 +1025,12 @@
         currentHeadingDeg = computeBearingDeg(coords[coords.length - 2], curPt);
       }
 
-      if (startMarker) tripMap.removeLayer(startMarker);
+      if (startPinMarker) tripMap.removeLayer(startPinMarker);
+      if (startDotMarker) tripMap.removeLayer(startDotMarker);
       if (destMarker) tripMap.removeLayer(destMarker);
       if (tripMarker) tripMap.removeLayer(tripMarker);
       if (routeHaloLine) tripMap.removeLayer(routeHaloLine);
       if (routeLine) tripMap.removeLayer(routeLine);
-
-      startMarker = L.circleMarker(sPt, { radius: 8, color: "#065f46", weight: 2, fillColor: "#22c55e", fillOpacity: 1 })
-        .addTo(tripMap).bindPopup(`Start: ${activeRide?.pickup || "Pickup"}`);
-      destMarker = L.circleMarker(dPt, { radius: 8, color: "#991b1b", weight: 2, fillColor: "#ef4444", fillOpacity: 1 })
-        .addTo(tripMap).bindPopup(`Destination: ${activeRide?.destination || "Drop-off"}`);
 
       const pathPts = solidMode ? coords : [sPt, [sPt[0] + 0.007, sPt[1] + 0.004], dPt];
       routeHaloLine = L.polyline(pathPts, { color: "#ffffff", weight: 8, opacity: 0.9 }).addTo(tripMap);
@@ -1038,6 +1040,16 @@
         opacity: 0.95,
         dashArray: solidMode ? null : "7,7"
       }).addTo(tripMap);
+
+      // Start marker placed clearly at start point
+      startDotMarker = L.circleMarker(sPt, { radius: 8, color: "#065f46", weight: 2.5, fillColor: "#22c55e", fillOpacity: 1 })
+        .addTo(tripMap).bindPopup(`Start: ${activeRide?.pickup || "Pickup"}`);
+      if (solidMode) {
+        startPinMarker = L.marker(sPt, { icon: createStartBadgeIcon(), zIndexOffset: 300 }).addTo(tripMap);
+      }
+
+      destMarker = L.circleMarker(dPt, { radius: 8, color: "#991b1b", weight: 2, fillColor: "#ef4444", fillOpacity: 1 })
+        .addTo(tripMap).bindPopup(`Destination: ${activeRide?.destination || "Drop-off"}`);
 
       tripMarker = L.marker(curPt, { icon: createThreeWheelerDivIcon(currentHeadingDeg), zIndexOffset: 500 })
         .addTo(tripMap).bindPopup("🛺 Mini Oway");
@@ -1103,6 +1115,7 @@
       updateMetersUI();
 
       const savedPts = Array.isArray(ride.routeCoords) && ride.routeCoords.length ? ride.routeCoords : [TAIKKYI_CENTER];
+      startPointLatLng = tripStarted ? savedPts[0] : null;
       routeCoords = savedPts;
 
       if (!tripMap) {
@@ -1186,8 +1199,7 @@
       return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
     }
 
-    // 1) Start / Arrived at Pickup -> switches button to Waiting & marks start point
-    window.markTripStarted = async function() {
+    window.markTripStarted = function() {
       if (!activeRide) return;
       tripStarted = true;
       isWaitingPaused = false;
@@ -1195,33 +1207,31 @@
       accumulatedWaitingSecs = 0;
 
       const startPt = lastCoords ? [lastCoords.lat, lastCoords.lng] : TAIKKYI_CENTER;
-      routeCoords = [startPt];
+      startPointLatLng = startPt;
+      routeCoords = [startPt, [startPt[0] + 0.00018, startPt[1] + 0.00022]];
       drawDrivingRoute(routeCoords, true);
-      if (followCamera) tripMap?.setView(startPt, 15);
+      if (followCamera) tripMap?.setView(startPt, 16);
 
       syncActionButtonsUI();
       document.getElementById("activeTripHeadline").textContent = "On Trip";
-      document.getElementById("activeTripSub").textContent = "Start marked • Driving route active";
+      document.getElementById("activeTripSub").textContent = "🟢 Start marked • Driving route active";
       startTripMeters();
 
-      await updateDoc(doc(db, "rideRequests", activeRide.id), {
+      updateDoc(doc(db, "rideRequests", activeRide.id), {
         status: "started",
         routeCoords
       }).catch(() => {});
     };
 
-    // 2) Waiting <-> Restart toggle + tracks waiting duration
     window.toggleWaitingState = function() {
       if (!activeRide || !tripStarted) return;
 
       if (!isWaitingPaused) {
-        // Switching Waiting -> Restart: start counting wait duration
         isWaitingPaused = true;
         waitingStartedAt = Date.now();
         document.getElementById("activeTripHeadline").textContent = "Waiting";
         document.getElementById("activeTripSub").textContent = "စောင့်ဆိုင်းချိန် မှတ်တမ်းတင်နေပါသည်...";
       } else {
-        // Switching Restart -> Waiting: finalize current wait block & resume trip
         if (waitingStartedAt) {
           accumulatedWaitingSecs += Math.max(0, Math.floor((Date.now() - waitingStartedAt) / 1000));
           waitingStartedAt = null;
@@ -1235,9 +1245,14 @@
       updateMetersUI();
     };
 
-    // 3) Complete Trip -> builds itemized voucher & saves route/breakdown
-    window.completeCurrentTrip = async function() {
-      if (!activeRide) return;
+    window.completeCurrentTrip = function() {
+      const currentTrip = activeRide || {
+        id: "local-trip",
+        passengerName: document.getElementById("tripPassengerName").textContent || "Passenger",
+        persons: Number(document.getElementById("tripPersonsCount").textContent || 1),
+        pickup: document.getElementById("tripPickupText").textContent || "Pickup",
+        destination: document.getElementById("tripDestText").textContent || "Destination"
+      };
 
       if (isWaitingPaused && waitingStartedAt) {
         accumulatedWaitingSecs += Math.max(0, Math.floor((Date.now() - waitingStartedAt) / 1000));
@@ -1248,7 +1263,7 @@
 
       const finalKm = Math.max(Number(tripKm.toFixed(1)), 0.1);
       const mins = Math.max(1, Math.ceil(elapsedSecs / 60));
-      const bd = computeFareBreakdown(finalKm, activeRide.persons || 1, accumulatedWaitingSecs);
+      const bd = computeFareBreakdown(finalKm, currentTrip.persons || 1, accumulatedWaitingSecs);
       const savedRoute = routeCoords.length ? routeCoords : [TAIKKYI_CENTER];
 
       const voucherData = {
@@ -1262,24 +1277,26 @@
         total: bd.total
       };
 
-      await updateDoc(doc(db, "rideRequests", activeRide.id), {
-        status: "completed",
-        price: bd.total,
-        distanceKm: finalKm,
-        durationMin: mins,
-        waitingSecs: accumulatedWaitingSecs,
-        routeCoords: savedRoute,
-        voucher: voucherData
-      }).catch(() => {});
-
-      const finishedRide = { ...activeRide, voucher: voucherData, routeCoords: savedRoute };
       activeRide = null;
       tripStarted = false;
+      startPointLatLng = null;
 
       document.getElementById("tripCompletedScreen").dataset.activeVoucher = "1";
-      document.getElementById("doneRouteSummary").textContent = `${finishedRide.pickup || "Pickup"} ➔ ${finishedRide.destination || "Destination"}`;
-      document.getElementById("completedVoucherBox").innerHTML = renderVoucherHtml(finishedRide, bd);
+      document.getElementById("doneRouteSummary").textContent = `${currentTrip.pickup || "Pickup"} ➔ ${currentTrip.destination || "Destination"}`;
+      document.getElementById("completedVoucherBox").innerHTML = renderVoucherHtml(currentTrip, bd);
       syncMapSubViews();
+
+      if (currentTrip.id && currentTrip.id !== "local-trip") {
+        updateDoc(doc(db, "rideRequests", currentTrip.id), {
+          status: "completed",
+          price: bd.total,
+          distanceKm: finalKm,
+          durationMin: mins,
+          waitingSecs: accumulatedWaitingSecs,
+          routeCoords: savedRoute,
+          voucher: voucherData
+        }).catch(() => {});
+      }
     };
 
     window.backToDriverDashboard = function() {
@@ -1288,7 +1305,6 @@
       window.switchDriverTab("tabHome", document.getElementById("dnav-tabHome"));
     };
 
-    // HISTORY VOUCHER & ROUTE VIEWERS
     window.openHistoryVoucher = function(rideId) {
       const r = historyCacheById[rideId];
       if (!r) return;
@@ -1323,9 +1339,10 @@
         histMap.eachLayer(layer => {
           if (layer !== histTileLayer) histMap.removeLayer(layer);
         });
-        L.circleMarker(pts[0], { radius: 7, color: "#065f46", fillColor: "#22c55e", fillOpacity: 1 })
+        L.circleMarker(pts[0], { radius: 8, color: "#065f46", weight: 2.5, fillColor: "#22c55e", fillOpacity: 1 })
           .addTo(histMap).bindPopup("Start");
-        L.circleMarker(pts[pts.length - 1], { radius: 7, color: "#991b1b", fillColor: "#ef4444", fillOpacity: 1 })
+        L.marker(pts[0], { icon: createStartBadgeIcon() }).addTo(histMap);
+        L.circleMarker(pts[pts.length - 1], { radius: 8, color: "#991b1b", weight: 2, fillColor: "#ef4444", fillOpacity: 1 })
           .addTo(histMap).bindPopup("End");
         L.polyline(pts, { color: "#0284c7", weight: 5 }).addTo(histMap);
         L.marker(pts[pts.length - 1], { icon: createThreeWheelerDivIcon(0) }).addTo(histMap);
