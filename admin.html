@@ -437,7 +437,7 @@
     } from "https://www.gstatic.com/firebasejs/13.0.0/firebase-auth.js";
     import {
       getFirestore, collection, doc, getDoc, setDoc, updateDoc, deleteDoc, addDoc,
-      query, orderBy, onSnapshot
+      onSnapshot
     } from "https://www.gstatic.com/firebasejs/13.0.0/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -454,7 +454,6 @@
     const db = getFirestore(app);
 
     const TAIKKYI_CENTER = [17.3167, 95.8833];
-    const ADMIN_SESSION_KEY = "minioway_admin_session";
     const ADMIN_PAGE_KEY = "minioway_admin_page";
     const SHARED_NEWS_KEY = "minioway_shared_news_posts";
 
@@ -486,8 +485,20 @@
 
     function saveSharedNews(list) {
       try {
-        localStorage.setItem(SHARED_NEWS_KEY, JSON.stringify(list.slice(0, 30)));
+        localStorage.setItem(SHARED_NEWS_KEY, JSON.stringify(list.slice(0, 20)));
       } catch (_) {}
+    }
+
+    function toMillis(raw) {
+      if (!raw) return 0;
+      if (typeof raw === "number") return raw;
+      if (typeof raw === "string") {
+        const t = Date.parse(raw);
+        return Number.isNaN(t) ? 0 : t;
+      }
+      if (typeof raw.toMillis === "function") return raw.toMillis();
+      if (typeof raw.seconds === "number") return raw.seconds * 1000;
+      return 0;
     }
 
     function formatExactDateTime(raw) {
@@ -512,35 +523,22 @@
       return Boolean(d.blocked) || d.status === "blocked" || d.status === "suspended";
     }
 
-    function showAuthenticatedAdmin(emailLabel) {
-      document.getElementById("adminAuthView").classList.add("hidden");
-      document.getElementById("adminMainView").classList.remove("hidden");
-      if (emailLabel) {
-        document.getElementById("adminSubTitle").textContent = `Admin Panel • ${emailLabel}`;
-      }
-
-      const savedPage = sessionStorage.getItem(ADMIN_PAGE_KEY);
-      if (savedPage && SUB_PAGES[savedPage]) {
-        window.openSubPage(savedPage, true);
-      } else {
-        window.backToDashboardHome(true);
-      }
-
-      renderNewsFeed();
-      startListeners();
-    }
-
-    // Page refresh လုပ်ချိန် ချက်ချင်း session ပြန်ဖော်ပြရန်
-    const cachedAdminEmail = localStorage.getItem(ADMIN_SESSION_KEY);
-    if (cachedAdminEmail) {
-      showAuthenticatedAdmin(cachedAdminEmail);
-    }
-
     onAuthStateChanged(auth, user => {
       if (user) {
-        localStorage.setItem(ADMIN_SESSION_KEY, user.email || "admin");
-        showAuthenticatedAdmin(user.email || "admin");
-      } else if (!localStorage.getItem(ADMIN_SESSION_KEY)) {
+        document.getElementById("adminAuthView").classList.add("hidden");
+        document.getElementById("adminMainView").classList.remove("hidden");
+        document.getElementById("adminSubTitle").textContent = `Admin Panel • ${user.email || "admin"}`;
+
+        const savedPage = sessionStorage.getItem(ADMIN_PAGE_KEY);
+        if (savedPage && SUB_PAGES[savedPage]) {
+          window.openSubPage(savedPage, true);
+        } else {
+          window.backToDashboardHome(true);
+        }
+
+        renderNewsFeed();
+        startListeners();
+      } else {
         document.getElementById("adminAuthView").classList.remove("hidden");
         document.getElementById("adminMainView").classList.add("hidden");
       }
@@ -551,22 +549,18 @@
       const pass = document.getElementById("adminPassInput").value.trim();
       const msg = document.getElementById("adminAuthMsg");
       if (!email || !pass) { msg.textContent = "Email နှင့် Password ထည့်ပါ။"; return; }
+      msg.textContent = "ဝင်ရောက်နေပါသည်...";
       try {
-        const cred = await signInWithEmailAndPassword(auth, email, pass);
-        const signedEmail = cred.user?.email || email;
-        localStorage.setItem(ADMIN_SESSION_KEY, signedEmail);
-        showAuthenticatedAdmin(signedEmail);
+        await signInWithEmailAndPassword(auth, email, pass);
+        msg.textContent = "";
       } catch (_) {
         msg.textContent = "Email သို့မဟုတ် Password မှားယွင်းနေပါသည်။";
       }
     };
 
     window.logoutAdmin = async function() {
-      localStorage.removeItem(ADMIN_SESSION_KEY);
       sessionStorage.removeItem(ADMIN_PAGE_KEY);
       await signOut(auth).catch(() => {});
-      document.getElementById("adminMainView").classList.add("hidden");
-      document.getElementById("adminAuthView").classList.remove("hidden");
     };
 
     window.openSubPage = function(pageId, skipScroll = false) {
@@ -609,19 +603,28 @@
         });
         updateKpis();
         renderDriversPage();
-      }, () => {});
+      }, err => {
+        console.warn("drivers snapshot:", err);
+      });
 
-      onSnapshot(query(collection(db, "rideRequests"), orderBy("createdAt", "desc")), snap => {
-        ridesList = [];
-        snap.forEach(d => ridesList.push({ id: d.id, ...d.data() }));
+      onSnapshot(collection(db, "rideRequests"), snap => {
+        const temp = [];
+        snap.forEach(d => temp.push({ id: d.id, ...d.data() }));
+        temp.sort((a, b) => toMillis(b.completedAt || b.createdAt) - toMillis(a.completedAt || a.createdAt));
+        ridesList = temp;
         updateKpis();
         renderRidesPage();
-      }, () => {});
+      }, err => {
+        console.warn("rides snapshot:", err);
+      });
 
-      onSnapshot(query(collection(db, "adminAlerts"), orderBy("createdAt", "desc")), snap => {
+      onSnapshot(collection(db, "adminAlerts"), snap => {
         const fsItems = [];
         snap.forEach(d => fsItems.push({ id: d.id, ...d.data() }));
-        const localOnly = loadSharedNews().filter(l => !fsItems.some(f => f.id === l.id || (f.title === l.title && f.message === l.message && f.createdAt === l.createdAt)));
+        fsItems.sort((a, b) => toMillis(b.createdAt) - toMillis(a.createdAt));
+        const localOnly = loadSharedNews().filter(l =>
+          !fsItems.some(f => f.id === l.id || (f.title === l.title && f.message === l.message && f.createdAt === l.createdAt))
+        );
         newsList = [...fsItems, ...localOnly];
         saveSharedNews(newsList);
         renderNewsFeed();
@@ -851,14 +854,14 @@
       reader.onload = function(e) {
         const img = new Image();
         img.onload = function() {
-          const maxW = 720;
+          const maxW = 640;
           const scale = img.width > maxW ? maxW / img.width : 1;
           const canvas = document.createElement("canvas");
           canvas.width = Math.round(img.width * scale);
           canvas.height = Math.round(img.height * scale);
           const ctx = canvas.getContext("2d");
           ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-          selectedNewsPhotoDataUrl = canvas.toDataURL("image/jpeg", 0.68);
+          selectedNewsPhotoDataUrl = canvas.toDataURL("image/jpeg", 0.65);
           document.getElementById("newsPhotoPreviewImg").src = selectedNewsPhotoDataUrl;
           document.getElementById("newsPhotoPreviewWrap").classList.remove("hidden");
         };
