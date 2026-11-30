@@ -605,6 +605,7 @@
     let driverData = {};
     let allRideDocs = [];
     let historyCacheById = {};
+    let completedRideIdSet = new Set();
     let activeRide = null;
     let tripStarted = false;
     let isWaitingPaused = false;
@@ -622,6 +623,43 @@
     let elapsedSecs = 60, tripKm = 0, lastCoords = null;
     let pricing = { baseFare: 2000, perKm: 2500, perPerson: 1000, perHourWaiting: 1000, surge: 1 };
     let latestDriverAlerts = [];
+
+    function getCompletedIdsKey() {
+      return `minioway_completed_ids_${driverUid || "guest"}`;
+    }
+    function getLocalHistoryKey() {
+      return `minioway_local_history_${driverUid || "guest"}`;
+    }
+    function loadCompletedIds() {
+      try {
+        const arr = JSON.parse(localStorage.getItem(getCompletedIdsKey()) || "[]");
+        completedRideIdSet = new Set(Array.isArray(arr) ? arr : []);
+      } catch (_) {
+        completedRideIdSet = new Set();
+      }
+    }
+    function markRideIdCompletedLocally(rideId, fullRecord) {
+      if (!rideId) return;
+      completedRideIdSet.add(rideId);
+      localStorage.setItem(getCompletedIdsKey(), JSON.stringify([...completedRideIdSet]));
+
+      if (fullRecord) {
+        try {
+          const existing = JSON.parse(localStorage.getItem(getLocalHistoryKey()) || "[]");
+          const filtered = existing.filter(item => item.id !== rideId);
+          filtered.unshift(fullRecord);
+          localStorage.setItem(getLocalHistoryKey(), JSON.stringify(filtered.slice(0, 60)));
+        } catch (_) {}
+      }
+    }
+    function getLocalHistoryList() {
+      try {
+        const arr = JSON.parse(localStorage.getItem(getLocalHistoryKey()) || "[]");
+        return Array.isArray(arr) ? arr : [];
+      } catch (_) {
+        return [];
+      }
+    }
 
     getDoc(doc(db, "settings", "pricing")).then(s => {
       if (s.exists()) pricing = { ...pricing, ...s.data() };
@@ -716,6 +754,7 @@
     onAuthStateChanged(auth, async user => {
       if (user) {
         driverUid = user.uid;
+        loadCompletedIds();
         const snap = await getDoc(doc(db, "drivers", user.uid));
         driverData = snap.exists() ? snap.data() : { fullName: user.email, phone: "-" };
         if (driverData.resetPassword) {
@@ -788,8 +827,8 @@
       document.getElementById("dutySwitch").checked = isOn;
       applyDutyVisuals(isOn);
 
-      const hasOngoing = allRideDocs.some(({ data: r }) =>
-        r.driverUid === driverUid && (r.status === "accepted" || r.status === "started")
+      const hasOngoing = allRideDocs.some(({ id, data: r }) =>
+        !completedRideIdSet.has(id) && r.driverUid === driverUid && (r.status === "accepted" || r.status === "started")
       );
       const savedTab = sessionStorage.getItem("minioway_d_tab");
       const targetTab = hasOngoing ? "tabMap" : (D_TABS.includes(savedTab) ? savedTab : "tabHome");
@@ -846,6 +885,8 @@
         } else if (tripMap) {
           setTimeout(() => tripMap.invalidateSize(), 200);
         }
+      } else if (tabId === "tabHistory") {
+        renderRidesSnapshot();
       }
     };
 
@@ -912,39 +953,32 @@
       let pendingCount = 0, completedCount = 0, earningsSum = 0, kmSum = 0;
       let ongoingRide = null;
       historyCacheById = {};
+      const mergedCompletedMap = new Map();
+
+      // Add local completed rides first
+      getLocalHistoryList().forEach(item => {
+        if (item && item.id) {
+          completedRideIdSet.add(item.id);
+          mergedCompletedMap.set(item.id, { ...item, status: "completed" });
+        }
+      });
 
       allRideDocs.forEach(({ id, data: r }) => {
-        const fare = Number(r.price || 2000);
+        const isCompleted = r.status === "completed" || completedRideIdSet.has(id);
+        if (isCompleted) {
+          completedRideIdSet.add(id);
+          mergedCompletedMap.set(id, { id, ...r, status: "completed" });
+          return;
+        }
 
         if (r.driverUid === driverUid && (r.status === "accepted" || r.status === "started")) {
           ongoingRide = { id, ...r };
         }
 
-        if (r.driverUid === driverUid && r.status === "completed") {
-          completedCount++;
-          earningsSum += fare;
-          kmSum += Number(r.distanceKm || 0);
-          historyCacheById[id] = { id, ...r };
-
-          historyHtml += `
-            <div class="card-panel" style="margin:0 0 10px;">
-              <div style="display:flex;justify-content:space-between;font-weight:800;font-size:14px;">
-                <span>🟢 ${r.pickup} ➔ 🔴 ${r.destination}</span>
-                <span style="color:#059669;">${fare.toLocaleString()} MMK</span>
-              </div>
-              <div style="font-size:12px;color:var(--muted);margin-top:4px;">
-                👤 ${r.passengerName || "Passenger"} • ${r.persons || 1} person • ${Number(r.distanceKm || 0).toFixed(1)} km
-              </div>
-              <div class="hist-actions">
-                <button class="btn-sm-voucher" onclick="openHistoryVoucher('${id}')">🧾 ဘောက်ချာကြည့်ရန်</button>
-                <button class="btn-sm-route" onclick="openHistoryRoute('${id}')">🗺️ လမ်းကြောင်းကြည့်ရန်</button>
-              </div>
-            </div>`;
-        }
-
         if (r.status === "pending") {
           pendingCount++;
           if (isOnline) {
+            const fare = Number(r.price || 2000);
             pendingHtml += `
               <div class="req-item">
                 <div class="req-route-row">
@@ -962,6 +996,29 @@
               </div>`;
           }
         }
+      });
+
+      mergedCompletedMap.forEach((r, id) => {
+        const fare = Number(r.price || 2000);
+        completedCount++;
+        earningsSum += fare;
+        kmSum += Number(r.distanceKm || 0);
+        historyCacheById[id] = r;
+
+        historyHtml += `
+          <div class="card-panel" style="margin:0 0 10px;">
+            <div style="display:flex;justify-content:space-between;font-weight:800;font-size:14px;">
+              <span>🟢 ${r.pickup || "Pickup"} ➔ 🔴 ${r.destination || "Destination"}</span>
+              <span style="color:#059669;">${fare.toLocaleString()} MMK</span>
+            </div>
+            <div style="font-size:12px;color:var(--muted);margin-top:4px;">
+              👤 ${r.passengerName || "Passenger"} • ${r.persons || 1} person • ${Number(r.distanceKm || 0).toFixed(1)} km
+            </div>
+            <div class="hist-actions">
+              <button class="btn-sm-voucher" onclick="openHistoryVoucher('${id}')">🧾 ဘောက်ချာကြည့်ရန်</button>
+              <button class="btn-sm-route" onclick="openHistoryRoute('${id}')">🗺️ လမ်းကြောင်းကြည့်ရန်</button>
+            </div>
+          </div>`;
       });
 
       document.getElementById("reqBellCount").textContent = pendingCount;
@@ -1041,7 +1098,6 @@
         dashArray: solidMode ? null : "7,7"
       }).addTo(tripMap);
 
-      // Start marker placed clearly at start point
       startDotMarker = L.circleMarker(sPt, { radius: 8, color: "#065f46", weight: 2.5, fillColor: "#22c55e", fillOpacity: 1 })
         .addTo(tripMap).bindPopup(`Start: ${activeRide?.pickup || "Pickup"}`);
       if (solidMode) {
@@ -1219,6 +1275,7 @@
 
       updateDoc(doc(db, "rideRequests", activeRide.id), {
         status: "started",
+        driverUid,
         routeCoords
       }).catch(() => {});
     };
@@ -1247,7 +1304,7 @@
 
     window.completeCurrentTrip = function() {
       const currentTrip = activeRide || {
-        id: "local-trip",
+        id: `trip_${Date.now()}`,
         passengerName: document.getElementById("tripPassengerName").textContent || "Passenger",
         persons: Number(document.getElementById("tripPersonsCount").textContent || 1),
         pickup: document.getElementById("tripPickupText").textContent || "Pickup",
@@ -1264,7 +1321,7 @@
       const finalKm = Math.max(Number(tripKm.toFixed(1)), 0.1);
       const mins = Math.max(1, Math.ceil(elapsedSecs / 60));
       const bd = computeFareBreakdown(finalKm, currentTrip.persons || 1, accumulatedWaitingSecs);
-      const savedRoute = routeCoords.length ? routeCoords : [TAIKKYI_CENTER];
+      const savedRoute = routeCoords.length ? routeCoords : [TAIKKYI_CENTER, [TAIKKYI_CENTER[0] + 0.008, TAIKKYI_CENTER[1] + 0.01]];
 
       const voucherData = {
         roundedKm: bd.roundedKm,
@@ -1277,6 +1334,21 @@
         total: bd.total
       };
 
+      const completedRecord = {
+        ...currentTrip,
+        driverUid,
+        status: "completed",
+        price: bd.total,
+        distanceKm: finalKm,
+        durationMin: mins,
+        waitingSecs: accumulatedWaitingSecs,
+        routeCoords: savedRoute,
+        voucher: voucherData,
+        completedAt: Date.now()
+      };
+
+      markRideIdCompletedLocally(currentTrip.id, completedRecord);
+
       activeRide = null;
       tripStarted = false;
       startPointLatLng = null;
@@ -1285,10 +1357,12 @@
       document.getElementById("doneRouteSummary").textContent = `${currentTrip.pickup || "Pickup"} ➔ ${currentTrip.destination || "Destination"}`;
       document.getElementById("completedVoucherBox").innerHTML = renderVoucherHtml(currentTrip, bd);
       syncMapSubViews();
+      renderRidesSnapshot();
 
-      if (currentTrip.id && currentTrip.id !== "local-trip") {
+      if (currentTrip.id && !currentTrip.id.startsWith("trip_")) {
         updateDoc(doc(db, "rideRequests", currentTrip.id), {
           status: "completed",
+          driverUid,
           price: bd.total,
           distanceKm: finalKm,
           durationMin: mins,
